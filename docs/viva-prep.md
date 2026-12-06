@@ -30,7 +30,7 @@ query, with one script per claim.
 | Pipeline speed on CPU (4-thread Xeon, whole loop: read, YOLO + ByteTrack, rules, draw, JPEG) | **26 FPS** at 640 px (38 ms median), 36 FPS at 480 px: 5 cameras at 5 fps per process | `research/metrics/benchmark/` (`ml/eval/benchmark.py`) |
 | Temporal rule (6 of 10 frames vs alert on any single frame, simulated clips) | wrong alerts **29 → 2**, precision **0.861 → 0.987**; recall 0.644 → 0.495; median delay 1.0 s | `research/metrics/rule-ablation/` (`ml/eval/rule_ablation.py`) |
 | Heatmap focus (EigenCAM, 200 val images, ground-truth boxes) | median lift person **2.03×**, head 2.89×, torso 2.80×; pointing game **85.5 %** vs 38.7 % chance; randomised weights: 0.77× and 38.0 % (fails, as it should) | `research/metrics/xai/` (`ml/eval/xai_eval.py`) |
-| Retrieval (Copilot) | see `research/metrics/rag/RESULTS.md` | `python -m app.rag.eval` (CI job `rag-smoke`) |
+| Retrieval, 34 questions over the SOP + a demo week of incidents (real models, CI run 47675375649) | hybrid + reranker MRR@10 **0.848**, Hit@1 0.824 vs BM25 0.718 / dense 0.681 / hybrid 0.783; exact-term questions: dense 0.083, hybrid + reranker 1.000; reranking costs ~1.1 s per question on a CI runner | `research/metrics/rag/` (`python -m app.rag.eval`) |
 | Report numbers | 0 mismatches between the PDF text and the database (validator) | `tests/test_reports.py` |
 | Tests | backend 189 tests, 93 % coverage; frontend 89 tests, 73 % of lines; Playwright end-to-end (sign in, live alert, resolve); full-stack `docker compose` smoke test | CI |
 
@@ -73,8 +73,12 @@ have not measured that. "3 of 5 frames" is the setting to choose if recall matte
 **Why hybrid retrieval? Why a reranker?**
 SOPs contain exact codes (IS 2925, EN ISO 20471) that dense embeddings blur, and people also ask in paraphrase
 ("someone collapsed" for "person-down alert"), which BM25 misses. Reciprocal Rank Fusion combines the two without
-tuning, and a cross-encoder reranker then rescores the top 20. The RAG table splits the results into paraphrase and
-exact-term questions to show each effect.
+tuning, and a cross-encoder reranker then rescores the top 20. Measured on 34 questions: dense retrieval found the
+exact-term questions only once in four (MRR 0.083) while BM25 found all four; dense beat BM25 on incident lookups
+(P@5 0.850 vs 0.650). Hybrid + reranker had the best overall MRR (0.848 vs 0.718 for BM25 and 0.681 for
+dense) and kept the exact-term score at 1.000. The price is latency: about 1.1 s per question for the reranker on a
+GitHub-hosted CI runner, against 12 ms for hybrid without it. That is acceptable next to an LLM call of several
+seconds; on a slow server, plain hybrid (`mode="hybrid"` in `retrieve`) is the fallback.
 
 **Can the LLM make up numbers?**
 Counts come from a tool (`count_incidents`) that runs a MongoDB aggregation, and the answer cites that tool result

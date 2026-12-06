@@ -35,6 +35,7 @@ Measured by scripts in this repository; every table, with the command to re-run 
 | Alert latency, frame to browser | median 87 ms, p95 177 ms |
 | Temporal rule (6 of 10 frames) vs single-frame alerts, simulated clips | wrong alerts 29 → 2, precision 0.861 → 0.987, recall 0.644 → 0.495 |
 | EigenCAM focus on ground-truth objects | pointing game 85.5 % (chance 38.7 %); randomised weights fall to chance |
+| Copilot retrieval, 34 questions (hybrid + reranker vs BM25 / dense) | MRR@10 0.848 vs 0.718 / 0.681 |
 | Report narrative vs database | 0 mismatched numbers (validator) |
 
 More: [API reference](docs/api.md) · [EC2 deployment](docs/deploy-ec2.md) · [demo video script](docs/demo-video-script.md) ·

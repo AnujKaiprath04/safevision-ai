@@ -4,7 +4,7 @@
     "torch": "2.15.0+cu132",
     "device": "cpu",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-    "threads": 3
+    "threads": 4
   },
   "clips": 200,
   "gt_boxes": 309,

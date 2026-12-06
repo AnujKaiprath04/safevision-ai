@@ -8,6 +8,8 @@ written by the evaluation scripts, in a fixed order, and notes which are missing
 
 from __future__ import annotations
 
+import re
+
 from common import METRICS, ROOT
 
 SECTIONS = [
@@ -17,6 +19,10 @@ SECTIONS = [
     ("Explainability (EigenCAM)", METRICS / "xai" / "RESULTS.md", "python ml/eval/xai_eval.py --dataset <dir>"),
     ("Retrieval (Safety Copilot)", METRICS / "rag" / "RESULTS.md", "cd backend && python -m app.rag.eval"),
 ]
+# Where the committed numbers came from, when not from the build machine.
+NOTES = {
+    "Retrieval (Safety Copilot)": "These numbers: GitHub Actions run 47675375649 (job rag-smoke) with the real models.",
+}
 
 
 def demote(md: str) -> str:
@@ -39,9 +45,11 @@ def main() -> None:
     ]
     for title, path, cmd in SECTIONS:
         parts += [f"## {title}", "", f"Re-run: `{cmd}`", ""]
+        if title in NOTES:
+            parts += [NOTES[title], ""]
         if path.exists():
             body = path.read_text()
-            body = "\n".join(line for line in body.splitlines() if not line.startswith("<!--"))
+            body = re.sub(r"<!--.*?-->\s*", "", body, flags=re.S)  # provenance comments stay in the source files
             parts += [demote(body).strip(), ""]
         else:
             parts += ["_Not generated yet._", ""]

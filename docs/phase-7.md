@@ -38,8 +38,16 @@ Detector accuracy comes from Phase 2b (`ml/training/evaluate.py`, `research/metr
   **85.5 %** of the time, against 38.7 % for a random point.
   - With randomised weights both measures collapse to chance (0.77×, 38.0 %), so the maps reflect what the model learned.
   - Without the Phase 3 border fix, the pointing game drops to 66.5 %.
-- **Retrieval:** see `research/metrics/rag/RESULTS.md`. The numbers come from the CI run with the real models and are
-  copied in with the run link.
+- **Retrieval** (real models, CI run 47675375649; 34 questions over the SOP and 197 demo incident summaries):
+  - Hybrid + reranker scored the best MRR@10, **0.848**, against 0.718 for BM25, 0.681 for dense and 0.783 for hybrid
+    without the reranker.
+  - Dense retrieval alone missed exact codes such as "EN ISO 20471" (exact-term MRR 0.083) but beat BM25 on incident
+    lookups (P@5 0.850 vs 0.650).
+  - The hybrid modes keep both strengths.
+  - The reranker costs about 1.1 s per question on a CI runner, against 12 ms for hybrid without it.
+  - Four questions found nothing relevant in the top 10 with the reranker. Two of them failed in every mode:
+    "Someone has collapsed…" (the SOP says "person-down alert") and "The camera flagged a worker who was wearing a
+    helmet…". Every question's rank is in `results.json`.
 
 ### How the rule ablation works (and its limit)
 

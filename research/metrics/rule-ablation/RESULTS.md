@@ -11,4 +11,4 @@
 | 6 of 10 frames (default) | 155 | 465 | 153 | 0 | 2 | 0.987 | 0.495 | 1.0 |
 | 8 of 10 frames | 143 | 429 | 141 | 0 | 2 | 0.986 | 0.456 | 1.4 |
 
-Correct = evidence box matches a ground-truth violation (IoU >= 0.3). Duplicate = another alert for a violation that already had one (usually a tracker ID switch). Wrong = no matching ground truth.
+Correct = evidence box matches a ground-truth violation (IoU >= 0.3). Duplicate = another alert for a violation that already had one (usually a tracker ID switch). Wrong = no matching ground truth. Every row keeps ByteTrack and the 60 s cooldown per subject, so 'single frame' means one sighting is enough to alert, not one alert per frame.

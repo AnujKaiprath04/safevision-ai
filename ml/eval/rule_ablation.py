@@ -198,7 +198,9 @@ def main() -> None:
                 rows,
             ),
             "Correct = evidence box matches a ground-truth violation (IoU >= 0.3). Duplicate = another alert for a "
-            "violation that already had one (usually a tracker ID switch). Wrong = no matching ground truth.",
+            "violation that already had one (usually a tracker ID switch). Wrong = no matching ground truth. Every row keeps "
+            "ByteTrack and the 60 s cooldown per subject, so 'single frame' means one sighting is enough to alert, "
+            "not one alert per frame.",
         ]
     )
     write(
