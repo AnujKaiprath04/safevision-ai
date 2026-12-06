@@ -1,0 +1,127 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.15.0+cu132",
+    "device": "cpu",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "threads": 4
+  },
+  "results": [
+    {
+      "weights": "ppe-yolo26n.pt",
+      "imgsz": 640,
+      "frames": 300,
+      "ms": {
+        "read": {
+          "median": 0.6,
+          "p95": 1.2
+        },
+        "detect_track": {
+          "median": 38.1,
+          "p95": 55.6
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 3.5,
+          "p95": 4.5
+        },
+        "total": {
+          "median": 42.5,
+          "p95": 61.5
+        }
+      },
+      "fps": 23.6,
+      "streams_at_5fps": 4
+    },
+    {
+      "weights": "ppe-yolo26n.pt",
+      "imgsz": 480,
+      "frames": 300,
+      "ms": {
+        "read": {
+          "median": 0.5,
+          "p95": 1.0
+        },
+        "detect_track": {
+          "median": 23.8,
+          "p95": 30.8
+        },
+        "zones_rules": {
+          "median": 0.0,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 3.2,
+          "p95": 4.0
+        },
+        "total": {
+          "median": 27.6,
+          "p95": 35.1
+        }
+      },
+      "fps": 36.2,
+      "streams_at_5fps": 7
+    },
+    {
+      "weights": "ppe-yolov8n.pt",
+      "imgsz": 640,
+      "frames": 300,
+      "ms": {
+        "read": {
+          "median": 0.6,
+          "p95": 0.9
+        },
+        "detect_track": {
+          "median": 34.0,
+          "p95": 49.4
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 3.2,
+          "p95": 4.2
+        },
+        "total": {
+          "median": 37.9,
+          "p95": 54.8
+        }
+      },
+      "fps": 26.4,
+      "streams_at_5fps": 5
+    },
+    {
+      "weights": "ppe-yolov8n.pt",
+      "imgsz": 480,
+      "frames": 300,
+      "ms": {
+        "read": {
+          "median": 0.6,
+          "p95": 1.0
+        },
+        "detect_track": {
+          "median": 23.9,
+          "p95": 32.6
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 3.3,
+          "p95": 4.0
+        },
+        "total": {
+          "median": 28.0,
+          "p95": 37.3
+        }
+      },
+      "fps": 35.7,
+      "streams_at_5fps": 7
+    }
+  ]
+}

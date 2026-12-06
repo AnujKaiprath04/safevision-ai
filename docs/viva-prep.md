@@ -27,12 +27,12 @@ query, with one script per claim.
 | Weakest classes | no_goggle mAP50-95 0.118, no_gloves 0.399, no_helmet 0.407 | same file, per class |
 | Baseline (Phase 2, 7 epochs) | mAP50-95 0.463, so training to convergence gave **+0.081** | `research/metrics/comparison.md` |
 | Alert latency (frame captured to WebSocket) | median **87 ms**, p95 177 ms, 100 % under 1 s (84 alerts) | `docs/phase-3.md`, `GET /api/v1/incidents/latency` |
-| Pipeline speed on CPU | see `research/metrics/benchmark/RESULTS.md` | `ml/eval/benchmark.py` |
-| Temporal rule | see `research/metrics/rule-ablation/RESULTS.md` | `ml/eval/rule_ablation.py` |
-| Heatmap focus (EigenCAM) | see `research/metrics/xai/RESULTS.md` | `ml/eval/xai_eval.py` |
+| Pipeline speed on CPU (4-thread Xeon, whole loop: read, YOLO + ByteTrack, rules, draw, JPEG) | **26 FPS** at 640 px (38 ms median), 36 FPS at 480 px: 5 cameras at 5 fps per process | `research/metrics/benchmark/` (`ml/eval/benchmark.py`) |
+| Temporal rule (6 of 10 frames vs alert on any single frame, simulated clips) | wrong alerts **29 → 2**, precision **0.861 → 0.987**; recall 0.644 → 0.495; median delay 1.0 s | `research/metrics/rule-ablation/` (`ml/eval/rule_ablation.py`) |
+| Heatmap focus (EigenCAM, 200 val images, ground-truth boxes) | median lift person **2.03×**, head 2.89×, torso 2.80×; pointing game **85.5 %** vs 38.7 % chance; randomised weights: 0.77× and 38.0 % (fails, as it should) | `research/metrics/xai/` (`ml/eval/xai_eval.py`) |
 | Retrieval (Copilot) | see `research/metrics/rag/RESULTS.md` | `python -m app.rag.eval` (CI job `rag-smoke`) |
 | Report numbers | 0 mismatches between the PDF text and the database (validator) | `tests/test_reports.py` |
-| Test coverage | backend 94 %, frontend 73 % of lines; one Playwright end-to-end test | CI |
+| Tests | backend 189 tests, 93 % coverage; frontend 89 tests, 73 % of lines; Playwright end-to-end (sign in, live alert, resolve); full-stack `docker compose` smoke test | CI |
 
 ## Likely questions
 
@@ -48,9 +48,9 @@ Construction-PPE EDA (`research/eda/construction-ppe/`) shows the class imbalanc
 rule exists: a single uncertain frame should not raise an alert.
 
 **How do you know the heatmaps are not just edge detectors?**
-The model-randomisation test (Adebayo et al., 2018). The same EigenCAM on a network with re-initialised weights
-should lose its focus on objects, and the XAI table shows how far it falls. We also report the pointing game against
-chance, and an ablation of the one-cell border fix, which was needed because zero padding made the borders light up.
+The model-randomisation test (Adebayo et al., 2018). With re-initialised weights the same EigenCAM drops from a median
+2.03× lift on people to 0.77×, and the pointing game falls from 85.5 % to 38.0 %, which is chance (38.7 %). So the
+maps depend on what the model learned. The one-cell border fix matters too: without it the pointing game is 66.5 %.
 
 **Why EigenCAM and not Grad-CAM?**
 A detector has no single class score to differentiate, and EigenCAM needs no gradients, so it runs in the background
@@ -64,8 +64,11 @@ detector confidence and persistence. The weights are visible on every alert and 
 Future work: fit the weights to officers' acknowledge times or false-positive labels, which the system already stores.
 
 **What does the temporal rule cost?**
-Some delay: the alert waits until the violation has been seen in 6 of the last 10 frames, which is about 1.2 s at
-5 frames/s. The ablation reports the precision gained and the recall and time lost for each setting.
+Delay and some recall. On 200 simulated clips the default rule cut wrong alerts from 29 to 2 (precision 0.861 to
+0.987) compared with alerting on any single frame, but found 49.5 % of the ground-truth violations instead of 64.4 %,
+and the median alert came 1.0 s later. The lost recall is mostly violations the detector only sees in a few frames;
+on a real site the same person stays in view for longer than a 6-second clip, so we expect less loss there, but we
+have not measured that. "3 of 5 frames" is the setting to choose if recall matters more (0.970 / 0.521).
 
 **Why hybrid retrieval? Why a reranker?**
 SOPs contain exact codes (IS 2925, EN ISO 20471) that dense embeddings blur, and people also ask in paraphrase

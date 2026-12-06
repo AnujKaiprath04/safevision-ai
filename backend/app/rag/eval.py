@@ -250,12 +250,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         import os
 
-        from app.core.config import Settings
+        from app.core.config import Settings as AppSettings
         from app.rag.models import FastEmbedEmbedder, FastEmbedReranker
 
         # The production defaults, overridable like the app's own settings (no JWT secret etc. needed here).
-        embed = os.environ.get("EMBED_MODEL", Settings.model_fields["embed_model"].default)
-        rerank = os.environ.get("RERANK_MODEL", Settings.model_fields["rerank_model"].default)
+        embed = os.environ.get("EMBED_MODEL", AppSettings.model_fields["embed_model"].default)
+        rerank = os.environ.get("RERANK_MODEL", AppSettings.model_fields["rerank_model"].default)
         set_models(FastEmbedEmbedder(embed), FastEmbedReranker(rerank))
         models = f"{embed} embeddings, {rerank} reranker"
     try:

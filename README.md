@@ -5,7 +5,7 @@ SafeVision AI watches camera feeds, detects PPE and restricted-zone violations, 
 with a heatmap and a readable rule trace, ranks alerts by risk, and lets managers question the
 incident history in plain English.
 
-> Final-year B.Tech project (CSE, Data Science, AI & ML). Built in phases; this README tracks what is live.
+> Final-year B.Tech project (CSE, Data Science, AI & ML). Built in seven phases; all are now in review.
 
 ## Status
 
@@ -18,10 +18,27 @@ incident history in plain English.
 | 4 | Analytics dashboard, CSV export | **In review** |
 | 5 | RAG Safety Copilot, LLM incident reports | **In review** |
 | 6 | Video analysis, settings + model selector, audit log, landing page, onboarding tour | **In review** |
-| 7 | Tests, evaluation scripts, deployment | Planned |
+| 7 | Evaluation scripts and results, end-to-end test, deploy smoke test, release docs | **In review** |
 
 The full blueprint (problem statement, architecture, schema, API list) is in the project's blueprint doc.
 Per-phase notes are in [`docs/`](docs/).
+
+## Results
+
+Measured by scripts in this repository; every table, with the command to re-run it, is in
+[`research/RESULTS.md`](research/RESULTS.md).
+
+| Claim | Result |
+| --- | --- |
+| Detector (YOLOv8n, Construction-PPE validation, 12 classes) | mAP50 0.771, mAP50-95 0.544 |
+| Live pipeline on a 4-thread CPU (640 px) | 26 FPS end to end: 5 cameras at 5 fps per process |
+| Alert latency, frame to browser | median 87 ms, p95 177 ms |
+| Temporal rule (6 of 10 frames) vs single-frame alerts, simulated clips | wrong alerts 29 → 2, precision 0.861 → 0.987, recall 0.644 → 0.495 |
+| EigenCAM focus on ground-truth objects | pointing game 85.5 % (chance 38.7 %); randomised weights fall to chance |
+| Report narrative vs database | 0 mismatched numbers (validator) |
+
+More: [API reference](docs/api.md) · [EC2 deployment](docs/deploy-ec2.md) · [demo video script](docs/demo-video-script.md) ·
+[viva prep](docs/viva-prep.md) · phase notes in [`docs/`](docs/).
 
 ## Screenshots
 
@@ -89,12 +106,16 @@ npm run dev                    # http://localhost:5173 (proxies /api to :8000)
 cd backend && ruff check . && ruff format --check . && pytest --cov
 
 # Frontend
-cd frontend && npm run lint && npm run typecheck && npm test && npm run build
+cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build
+
+# End-to-end (API on :8000 and Vite on :5173 running, users seeded)
+cd frontend && E2E_PYTHON=../backend/.venv/bin/python npx playwright test
 ```
 
-GitHub Actions runs all of the above on every push and pull request, plus a Docker image build.
+GitHub Actions runs all of the above on every pull request, plus the real-model retrieval smoke test and evaluation,
+and a deployment smoke test that builds every image and runs the whole stack with `docker compose`.
 
-## Architecture (as built so far)
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -136,7 +157,7 @@ safevision-ai/
     src/pages/        one file per page
     src/lib/          API client, types, validation
     src/stores/       Zustand stores (auth, UI preferences)
-  ml/                 training scripts, demo-video builder, PPE weights
+  ml/                 training, evaluation scripts (ml/eval), demo-video builder, PPE weights
   research/           metrics and figures for the paper
   docs/               phase notes, screenshots
   docker-compose.yml

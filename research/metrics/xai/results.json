@@ -1,0 +1,68 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.15.0+cu132",
+    "device": "cpu",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "threads": 1
+  },
+  "images": 200,
+  "weights": "ppe-yolov8n.pt",
+  "chance_pointing": 0.387,
+  "results": {
+    "Trained model": {
+      "Person": {
+        "boxes": 481,
+        "median_lift": 2.03,
+        "share_above_1": 0.877
+      },
+      "Head (helmet / no_helmet)": {
+        "boxes": 473,
+        "median_lift": 2.89,
+        "share_above_1": 0.913
+      },
+      "Torso (vest / no_vest)": {
+        "boxes": 470,
+        "median_lift": 2.8,
+        "share_above_1": 0.923
+      },
+      "pointing_game": 0.855
+    },
+    "Trained, no border fix": {
+      "Person": {
+        "boxes": 481,
+        "median_lift": 1.65,
+        "share_above_1": 0.755
+      },
+      "Head (helmet / no_helmet)": {
+        "boxes": 473,
+        "median_lift": 2.35,
+        "share_above_1": 0.888
+      },
+      "Torso (vest / no_vest)": {
+        "boxes": 470,
+        "median_lift": 2.17,
+        "share_above_1": 0.851
+      },
+      "pointing_game": 0.665
+    },
+    "Randomised weights": {
+      "Person": {
+        "boxes": 481,
+        "median_lift": 0.77,
+        "share_above_1": 0.368
+      },
+      "Head (helmet / no_helmet)": {
+        "boxes": 473,
+        "median_lift": 1.12,
+        "share_above_1": 0.531
+      },
+      "Torso (vest / no_vest)": {
+        "boxes": 470,
+        "median_lift": 0.71,
+        "share_above_1": 0.372
+      },
+      "pointing_game": 0.38
+    }
+  }
+}
