@@ -1,4 +1,4 @@
-"""File storage for uploaded videos (and, from Phase 3, snapshots and heatmaps).
+"""File storage: uploaded videos, incident snapshots and heatmaps, knowledge documents and report PDFs.
 
 Files live under STORAGE_DIR, which docker-compose mounts into both the api and
 vision containers. Keys look like "videos/3f2a....mp4". A key is always
@@ -32,13 +32,13 @@ def path_for(key: str) -> Path:
     return full
 
 
-async def save_video(upload: UploadFile) -> tuple[str, int]:
+async def save_upload(upload: UploadFile, prefix: str, extensions: set[str], max_mb: int) -> tuple[str, int]:
     """Stream an upload to disk in 1 MB chunks, enforcing type and size limits."""
     ext = Path(upload.filename or "").suffix.lower()
-    if ext not in VIDEO_EXTENSIONS:
-        raise AppError(f"Unsupported file type. Use one of: {', '.join(sorted(VIDEO_EXTENSIONS))}", code="unsupported_file")
-    max_bytes = get_settings().max_upload_mb * CHUNK
-    key = f"videos/{uuid.uuid4().hex}{ext}"
+    if ext not in extensions:
+        raise AppError(f"Unsupported file type. Use one of: {', '.join(sorted(extensions))}", code="unsupported_file")
+    max_bytes = max_mb * CHUNK
+    key = f"{prefix}/{uuid.uuid4().hex}{ext}"
     dest = path_for(key)
     dest.parent.mkdir(parents=True, exist_ok=True)
     size = 0
@@ -47,7 +47,7 @@ async def save_video(upload: UploadFile) -> tuple[str, int]:
             while chunk := await upload.read(CHUNK):
                 size += len(chunk)
                 if size > max_bytes:
-                    raise AppError(f"File is larger than {get_settings().max_upload_mb} MB", code="file_too_large")
+                    raise AppError(f"File is larger than {max_mb} MB", code="file_too_large")
                 fh.write(chunk)
     except Exception:
         dest.unlink(missing_ok=True)
@@ -56,6 +56,10 @@ async def save_video(upload: UploadFile) -> tuple[str, int]:
         dest.unlink(missing_ok=True)
         raise AppError("The file is empty", code="empty_file")
     return key, size
+
+
+async def save_video(upload: UploadFile) -> tuple[str, int]:
+    return await save_upload(upload, "videos", VIDEO_EXTENSIONS, get_settings().max_upload_mb)
 
 
 def delete(key: str) -> None:

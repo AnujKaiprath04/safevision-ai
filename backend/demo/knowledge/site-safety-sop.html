@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SAMPLE Site PPE and Zone Safety SOP</title>
+<style>
+@page { size: A4; margin: 22mm 20mm; @bottom-center { content: "SAMPLE document for the SafeVision AI demo. Not a real site procedure.  Page " counter(page) " of " counter(pages); font-size: 8pt; color: #666; } }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d2430; }
+h1 { font-size: 18pt; margin: 0 0 4pt; } h2 { font-size: 13pt; margin: 16pt 0 4pt; page-break-after: avoid; }
+.banner { border: 1.5pt solid #b45309; color: #7c2d12; padding: 6pt 9pt; margin: 8pt 0 12pt; font-weight: bold; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0; } td, th { border: 0.6pt solid #9aa3af; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+.pb { page-break-before: always; }
+</style></head><body>
+<h1>Site PPE and Zone Safety SOP</h1>
+<p>Document SV-SOP-001, revision 3. Owner: Site Safety Manager.</p>
+<div class="banner">SAMPLE DOCUMENT. Written for the SafeVision AI demo so the Safety Copilot has something to cite. It is not a real procedure. Replace it with your site's own SOPs before any real use.</div>
+
+<h2>1. Purpose and scope</h2>
+<p>This procedure sets the personal protective equipment (PPE) and zone rules for the demo site: the main gate, the loading bay (Dock 2) and the warehouse aisles. It applies to employees, contractors and visitors. Supervisors enforce it on their shift. The SafeVision AI system monitors compliance from cameras and raises incidents, but it does not replace supervision.</p>
+
+<h2>2. Required PPE by zone</h2>
+<table>
+<tr><th>Zone</th><th>Required PPE</th><th>Notes</th></tr>
+<tr><td>Main gate yard</td><td>Safety helmet, high-visibility vest</td><td>From the yellow line inwards.</td></tr>
+<tr><td>Dock apron (loading bay)</td><td>Safety helmet, high-visibility vest</td><td>Vehicles reverse here. Vests are mandatory at all hours.</td></tr>
+<tr><td>Forklift lane</td><td>Restricted: authorised forklift operators only</td><td>Pedestrians must use the marked walkway.</td></tr>
+<tr><td>Picking aisle</td><td>Safety helmet, high-visibility vest, dust mask</td><td>Masks because of cardboard and pallet dust.</td></tr>
+</table>
+
+<h2>3. Head protection (safety helmets)</h2>
+<p>3.1 A safety helmet must be worn at all times in every zone listed in section 2 except the forklift lane, where pedestrians are not allowed at all.</p>
+<p>3.2 Helmets must meet EN 397 (or IS 2925), be inspected before each shift, and be replaced after any impact or every 3 years, whichever comes first.</p>
+<p>3.3 A helmet carried in the hand, worn backwards with the chin strap loose, or pushed back on the head counts as not worn.</p>
+<p>3.4 Responding to a helmet violation: the supervisor stops the person, explains the rule and records a verbal warning. A second violation by the same person in the same week is a written warning. A third leads to removal from site for the rest of the shift.</p>
+<p>3.5 If one zone has more than 10 helmet violations in a week, the zone supervisor holds a 10-minute toolbox talk at the start of every shift the following week and checks that spare helmets are stocked at the zone entrance.</p>
+
+<h2>4. High-visibility vests</h2>
+<p>4.1 Class 2 (EN ISO 20471) vests are required in the main gate yard, on the dock apron and in the picking aisles.</p>
+<p>4.2 Vests must be fastened and not covered by other clothing. Dirty or faded vests are replaced from the store.</p>
+<p>4.3 Vest violations are handled in the same way as helmet violations (section 3.4).</p>
+
+<h2 class="pb">5. Respiratory protection (dust masks)</h2>
+<p>5.1 FFP2 dust masks are required in the picking aisles while picking, wrapping or breaking down pallets.</p>
+<p>5.2 Masks are single use and must be replaced each shift or sooner if damaged or wet.</p>
+
+<h2>6. Restricted zones</h2>
+<p>6.1 Only authorised forklift operators may enter the forklift lane. Any other person in the lane is a high-severity incident.</p>
+<p>6.2 On a restricted-zone alert the supervisor must clear the lane immediately, stop forklift movement until it is clear, and record the incident within 30 minutes.</p>
+<p>6.3 Repeated restricted-zone entries in the same area are reviewed by the Site Safety Manager, who decides whether barriers or signage need to change.</p>
+
+<h2>7. Falls and person-down alerts</h2>
+<p>7.1 A person-down alert is treated as a medical emergency until proven otherwise. The nearest first-aider goes to the location at once and the supervisor calls the site emergency number.</p>
+<p>7.2 Do not move the person unless they are in further danger.</p>
+
+<h2>8. Using SafeVision AI alerts</h2>
+<p>8.1 Critical and high-severity alerts must be acknowledged within 5 minutes and resolved or escalated within 30 minutes.</p>
+<p>8.2 Medium and low alerts must be acknowledged within 30 minutes during the shift.</p>
+<p>8.3 If an alert is wrong (for example a helmet that the camera missed), mark it as a false positive with a short note. These notes are used to retrain the detection model.</p>
+<p>8.4 Supervisors review the weekly safety report every Monday. Any zone with compliance below 85% gets an action owner and a date.</p>
+
+<h2>9. Records</h2>
+<p>Incidents, acknowledgements and notes are kept in SafeVision AI for at least 12 months. Weekly reports are exported to PDF and filed with the site safety minutes.</p>
+</body></html>

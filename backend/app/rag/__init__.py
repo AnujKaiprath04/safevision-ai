@@ -1,1 +1,1 @@
-"""Placeholder package: implemented in a later phase (see docs/blueprint)."""
+"""Retrieval-augmented Safety Copilot (Phase 5): ingestion, hybrid retrieval, grounded answers."""

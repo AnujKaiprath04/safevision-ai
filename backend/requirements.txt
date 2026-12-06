@@ -10,3 +10,12 @@ pyjwt>=2.15,<3.0
 bcrypt>=5.1,<6.0
 structlog>=26.1
 python-multipart>=0.0.34
+# Phase 5: Safety Copilot (RAG) and reports
+groq>=1.7,<2.0              # LLM API (OpenAI-compatible tool calling)
+chromadb>=1.5,<2.0          # vector store (HTTP client to the chroma service, or embedded)
+fastembed>=0.9,<1.0         # ONNX embeddings + cross-encoder reranker, no PyTorch needed
+rank-bm25>=0.2.2,<0.3       # keyword half of hybrid retrieval
+pypdf>=7.0,<8.0             # PDF text extraction
+celery[redis]>=5.7,<6.0     # background jobs: indexing, reports
+jinja2>=3.1,<4.0            # report HTML template
+weasyprint>=70,<80          # HTML -> PDF (needs pango, installed in the Dockerfile)

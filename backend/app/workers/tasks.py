@@ -1,0 +1,50 @@
+"""Celery tasks. Each one is a thin wrapper so the real work stays testable without Celery."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from pymongo import AsyncMongoClient, MongoClient
+
+from app.core.config import get_settings
+from app.rag import indexing
+from app.workers.celery_app import celery
+
+
+def _sync_db() -> Any:
+    s = get_settings()
+    return MongoClient(s.mongo_uri, tz_aware=True)[s.mongo_db]
+
+
+@celery.task(name="app.workers.tasks.index_document", max_retries=2)
+def index_document(doc_id: str) -> int:
+    db = _sync_db()
+    try:
+        return indexing.index_document(db, doc_id)
+    finally:
+        db.client.close()
+
+
+@celery.task(name="app.workers.tasks.index_incidents")
+def index_incidents() -> int:
+    db = _sync_db()
+    try:
+        return indexing.index_incidents(db)
+    finally:
+        db.client.close()
+
+
+@celery.task(name="app.workers.tasks.generate_report")
+def generate_report(report_id: str) -> str:
+    from app.reports.service import run_report
+
+    async def main() -> str:
+        s = get_settings()
+        client: AsyncMongoClient = AsyncMongoClient(s.mongo_uri, tz_aware=True)
+        try:
+            return await run_report(client[s.mongo_db], report_id)
+        finally:
+            await client.close()
+
+    return asyncio.run(main())

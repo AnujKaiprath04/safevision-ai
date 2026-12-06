@@ -33,6 +33,9 @@ async def list_incidents(
     rule: Rule | None = None,
     since: datetime | None = None,
     until: datetime | None = None,
+    violation: Annotated[str | None, Query(pattern="^[a-z_]{2,32}$")] = None,
+    zone: Annotated[str | None, Query(max_length=80, description="Exact zone name")] = None,
+    camera_name: Annotated[str | None, Query(max_length=80)] = None,
     sort: str | None = "-detected_at",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -45,6 +48,9 @@ async def list_incidents(
         rule=rule,
         since=since,
         until=until,
+        violation=violation,
+        zone_name=zone,
+        camera_name=camera_name,
     )
     order = parse_sort(sort, SORTABLE, "-detected_at")
     items, total = await incident_service.list_incidents(db, filt, p.skip, p.page_size, order)
