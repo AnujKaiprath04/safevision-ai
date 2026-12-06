@@ -11,16 +11,18 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import CurrentUser, Db
+from app.api.deps import CurrentUser, Db, require_roles
 from app.core.errors import FieldValidationError
 from app.core.rate_limit import client_ip
 from app.models.analytics import CameraComparison, Heatmap, Kpis, Range, Trends, ViolationBreakdown
 from app.models.common import parse_object_id
+from app.models.user import Role
 from app.services import analytics_service as svc
 from app.services import audit_service
 from app.services.analytics_service import Scope
 
-router = APIRouter(prefix="/analytics", tags=["analytics"])
+# Managers and admins only, matching the navigation (officers work from the dashboard and alerts).
+router = APIRouter(prefix="/analytics", tags=["analytics"], dependencies=[Depends(require_roles(Role.ADMIN, Role.MANAGER))])
 
 MAX_SPAN = timedelta(days=366)
 

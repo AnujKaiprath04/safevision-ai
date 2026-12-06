@@ -38,6 +38,16 @@
   --sev-medium: oklch(0.6 0.14 75);
   --sev-low: oklch(0.52 0.13 150);
   --sev-ok: oklch(0.52 0.13 150);
+  /* Charts (Phase 4): hairline grid, baseline, and a one-hue sequential ramp (light -> dark). */
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #6aabf1;
+  --seq-4: #338ced;
+  --seq-5: #2370cd;
+  --seq-6: #1757ac;
+  --seq-7: #0e3d7e;
 }
 
 .dark {
@@ -67,6 +77,16 @@
   --sev-medium: oklch(0.82 0.14 85);
   --sev-low: oklch(0.75 0.14 150);
   --sev-ok: oklch(0.75 0.14 150);
+  /* Dark ramp runs the other way: more incidents = brighter, i.e. more contrast with the surface. */
+  --chart-grid: #303030;
+  --chart-axis: #474747;
+  --seq-1: #0e3d7e;
+  --seq-2: #1757ac;
+  --seq-3: #2370cd;
+  --seq-4: #338ced;
+  --seq-5: #6aabf1;
+  --seq-6: #9dc8f7;
+  --seq-7: #cce3fd;
 }
 
 @theme inline {

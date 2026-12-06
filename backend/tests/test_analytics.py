@@ -52,7 +52,7 @@ def mean_s(values: list[float]) -> float | None:
 
 
 async def test_kpis_match_direct_computation(client):
-    _, h = await auth_headers(client, Role.OFFICER)
+    _, h = await auth_headers(client, Role.MANAGER)
     inc, comp = await seed()
     r = await client.get("/api/v1/analytics/kpis", headers=h, params=PARAMS)
     assert r.status_code == 200
@@ -76,7 +76,7 @@ async def test_kpis_match_direct_computation(client):
 
 
 async def test_trends_bucket_by_local_day(client):
-    _, h = await auth_headers(client, Role.OFFICER)
+    _, h = await auth_headers(client, Role.MANAGER)
     inc, comp = await seed()
     body = (await client.get("/api/v1/analytics/trends", headers=h, params=PARAMS)).json()
     assert body["unit"] == "day"
@@ -94,7 +94,7 @@ async def test_trends_bucket_by_local_day(client):
 
 
 async def test_trends_use_hours_for_short_ranges(client):
-    _, h = await auth_headers(client, Role.OFFICER)
+    _, h = await auth_headers(client, Role.MANAGER)
     inc, _ = await seed()
     params = {**PARAMS, "from": (UNTIL - timedelta(days=1)).isoformat()}
     body = (await client.get("/api/v1/analytics/trends", headers=h, params=params)).json()
@@ -105,7 +105,7 @@ async def test_trends_use_hours_for_short_ranges(client):
 
 
 async def test_heatmap_zone_by_local_hour(client):
-    _, h = await auth_headers(client, Role.OFFICER)
+    _, h = await auth_headers(client, Role.MANAGER)
     inc, _ = await seed()
     body = (await client.get("/api/v1/analytics/heatmap", headers=h, params=PARAMS)).json()
     z = ZoneInfo(TZ)
@@ -119,7 +119,7 @@ async def test_heatmap_zone_by_local_hour(client):
 
 
 async def test_cameras_and_violation_types(client):
-    _, h = await auth_headers(client, Role.OFFICER)
+    _, h = await auth_headers(client, Role.MANAGER)
     inc, comp = await seed()
     cams = (await client.get("/api/v1/analytics/cameras", headers=h, params=PARAMS)).json()["cameras"]
     assert [c["camera_name"] for c in cams] == sorted(
@@ -140,7 +140,7 @@ async def test_cameras_and_violation_types(client):
 
 
 async def test_empty_range_is_calm(client):
-    _, h = await auth_headers(client, Role.OFFICER)
+    _, h = await auth_headers(client, Role.MANAGER)
     k = (await client.get("/api/v1/analytics/kpis", headers=h)).json()
     assert k["incidents"] == 0 and k["compliance"] is None and k["mtta_s"] is None and k["false_positive_rate"] is None
     t = (await client.get("/api/v1/analytics/trends", headers=h)).json()
@@ -150,8 +150,11 @@ async def test_empty_range_is_calm(client):
 
 
 async def test_validation_and_auth(client):
-    _, h = await auth_headers(client, Role.OFFICER)
+    _, h = await auth_headers(client, Role.MANAGER)
     assert (await client.get("/api/v1/analytics/kpis")).status_code == 401
+    _, oh = await auth_headers(client, Role.OFFICER)
+    assert (await client.get("/api/v1/analytics/kpis", headers=oh)).status_code == 403
+    assert (await client.get("/api/v1/analytics/export.csv", headers=oh)).status_code == 403
     bad = [
         {"tz": "Mars/Olympus"},
         {"from": UNTIL.isoformat(), "to": SINCE.isoformat()},
