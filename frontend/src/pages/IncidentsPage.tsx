@@ -1,4 +1,4 @@
-import { Bell, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { Bell, ChevronLeft, ChevronRight, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
@@ -20,6 +20,19 @@ import { RULE_LABELS, SEVERITY_LABELS, type IncidentRule, type Severity } from "
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 15;
+const LINKED_FILTERS = ["since", "until", "violation", "zone", "camera_name"] as const;
+
+function linkedSummary(p: URLSearchParams): string {
+  const parts: string[] = [];
+  const v = p.get("violation");
+  if (v) parts.push(v.replace(/^no_/, "no ").replace(/_/g, " "));
+  if (p.get("zone")) parts.push(`zone ${p.get("zone")}`);
+  if (p.get("camera_name")) parts.push(`camera ${p.get("camera_name")}`);
+  const since = p.get("since");
+  const until = p.get("until");
+  if (since || until) parts.push(`${since ? formatDateTime(since) : "the start"} to ${until ? formatDateTime(until) : "now"}`);
+  return parts.join(" · ");
+}
 const TABS = [
   { value: "active", label: "Needs attention" },
   { value: "resolved", label: "Resolved" },
@@ -36,6 +49,15 @@ export function IncidentsPage() {
   const rule = (params.get("rule") ?? "all") as IncidentRule | "all";
   const [page, setPage] = useState(1);
   const cameras = useCameras();
+  // Extra filters arrive from a Copilot source link ("the incidents behind this count").
+  const linked = Object.fromEntries(LINKED_FILTERS.map((k) => [k, params.get(k) ?? undefined]));
+  const hasLinked = LINKED_FILTERS.some((k) => params.get(k));
+  const clearLinked = () => {
+    const next = new URLSearchParams(params);
+    LINKED_FILTERS.forEach((k) => next.delete(k));
+    setParams(next, { replace: true });
+    setPage(1);
+  };
 
   const set = (key: string, value: string, fallback: string) => {
     const next = new URLSearchParams(params);
@@ -50,12 +72,13 @@ export function IncidentsPage() {
     severity: severity === "all" ? undefined : severity,
     camera_id: camera === "all" ? undefined : camera,
     rule: rule === "all" ? undefined : rule,
+    ...linked,
     page,
     page_size: PAGE_SIZE,
   });
   const data = query.data;
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
-  const filtered = severity !== "all" || camera !== "all" || rule !== "all";
+  const filtered = severity !== "all" || camera !== "all" || rule !== "all" || hasLinked;
 
   return (
     <>
@@ -78,6 +101,16 @@ export function IncidentsPage() {
               </button>
             ))}
           </div>
+          {hasLinked && (
+            <div className="flex flex-col gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                <span className="font-medium">Filtered by a Copilot answer:</span> {linkedSummary(params)}
+              </span>
+              <Button variant="ghost" size="sm" onClick={clearLinked}>
+                <X /> Clear
+              </Button>
+            </div>
+          )}
           <div className="flex flex-col gap-3 sm:flex-row">
             <Select value={severity} onValueChange={(v) => set("severity", v, "all")}>
               <SelectTrigger className="sm:w-44" aria-label="Filter by severity">

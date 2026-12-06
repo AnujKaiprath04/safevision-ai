@@ -35,3 +35,8 @@ export function previousLabel(preset: RangePreset): string {
   // The comparison period is always the same length, ending where this one starts.
   return preset === "today" ? "the same span before midnight" : `the previous ${preset.replace("d", "")} days`;
 }
+
+/** Today's date in the viewer's time zone, as YYYY-MM-DD. */
+export function localToday(now: Date = new Date(), tz: string = viewerTimeZone()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}

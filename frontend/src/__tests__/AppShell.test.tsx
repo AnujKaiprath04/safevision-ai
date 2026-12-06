@@ -34,8 +34,8 @@ describe("AppShell", () => {
     signIn();
     renderRoutes(routes, "/dashboard");
     const nav = screen.getAllByRole("navigation", { name: "Main" })[0];
-    expect(within(nav).queryByRole("link", { name: /Safety Copilot/ })).not.toBeInTheDocument();
-    expect(within(nav).getByText("Safety Copilot").closest("[aria-disabled]")).toHaveAttribute("aria-disabled", "true");
+    expect(within(nav).queryByRole("link", { name: /Video analysis/ })).not.toBeInTheDocument();
+    expect(within(nav).getByText("Video analysis").closest("[aria-disabled]")).toHaveAttribute("aria-disabled", "true");
   });
 
   it("search jumps to a page with the keyboard", async () => {

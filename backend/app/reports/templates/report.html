@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>{{ r.title }}</title>
 <style>
-  @page { size: A4; margin: 18mm 16mm 20mm; @bottom-left { content: "SafeVision AI · {{ r.title }}"; font-size: 8pt; color: #666; }
-          @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #666; } }
+  @page { size: A4; margin: 18mm 16mm 20mm; @bottom-left { content: "SafeVision AI · {{ r.title }}"; font-family: "DejaVu Sans", Arial, sans-serif; font-size: 8pt; color: #666; }
+          @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: "DejaVu Sans", Arial, sans-serif; font-size: 8pt; color: #666; } }
   body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5pt; color: #191919; line-height: 1.45; }
   h1 { font-size: 18pt; margin: 0 0 2pt; } h2 { font-size: 12pt; margin: 16pt 0 6pt; border-bottom: 1px solid #e7e7e7; padding-bottom: 3pt; }
   .muted { color: #666; } .small { font-size: 8pt; }

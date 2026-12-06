@@ -17,6 +17,11 @@ export interface IncidentFilters {
   severity?: Severity;
   camera_id?: string;
   rule?: IncidentRule;
+  since?: string;
+  until?: string;
+  violation?: string;
+  zone?: string;
+  camera_name?: string;
   page?: number;
   page_size?: number;
   sort?: string;
