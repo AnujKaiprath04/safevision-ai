@@ -30,7 +30,7 @@ query, with one script per claim.
 | Pipeline speed on CPU (4-thread Xeon, whole loop: read, YOLO + ByteTrack, rules, draw, JPEG) | **26 FPS** at 640 px (38 ms median), 36 FPS at 480 px: 5 cameras at 5 fps per process | `research/metrics/benchmark/` (`ml/eval/benchmark.py`) |
 | Temporal rule (6 of 10 frames vs alert on any single frame, simulated clips) | wrong alerts **29 → 2**, precision **0.861 → 0.987**; recall 0.644 → 0.495; median delay 1.0 s | `research/metrics/rule-ablation/` (`ml/eval/rule_ablation.py`) |
 | Heatmap focus (EigenCAM, 200 val images, ground-truth boxes) | median lift person **2.03×**, head 2.89×, torso 2.80×; pointing game **85.5 %** vs 38.7 % chance; randomised weights: 0.77× and 38.0 % (fails, as it should) | `research/metrics/xai/` (`ml/eval/xai_eval.py`) |
-| Retrieval, 34 questions over the SOP + a demo week of incidents (real models, CI run 47675375649) | hybrid + reranker MRR@10 **0.848**, Hit@1 0.824 vs BM25 0.718 / dense 0.681 / hybrid 0.783; exact-term questions: dense 0.083, hybrid + reranker 1.000; reranking costs ~1.1 s per question on a CI runner | `research/metrics/rag/` (`python -m app.rag.eval`) |
+| Retrieval, 82 questions (48 held out) over the SOP + a demo week of incidents (real models, CI run 47679987227) | hybrid + reranker MRR@10 **0.839** [95% CI 0.76–0.91], Hit@1 0.805 vs BM25 0.678 / dense 0.657 / hybrid 0.730; held-out questions 0.833; exact-term questions: dense 0.233, hybrid + reranker 1.000; reranker vs hybrid +0.109 (p = 0.001); reranking costs ~1 s per question on a CI runner | `research/metrics/rag/` (`python -m app.rag.eval`) |
 | Report numbers | 0 mismatches between the PDF text and the database (validator) | `tests/test_reports.py` |
 | Tests | backend 189 tests, 93 % coverage; frontend 89 tests, 73 % of lines; Playwright end-to-end (sign in, live alert, resolve); full-stack `docker compose` smoke test | CI |
 
@@ -73,11 +73,13 @@ have not measured that. "3 of 5 frames" is the setting to choose if recall matte
 **Why hybrid retrieval? Why a reranker?**
 SOPs contain exact codes (IS 2925, EN ISO 20471) that dense embeddings blur, and people also ask in paraphrase
 ("someone collapsed" for "person-down alert"), which BM25 misses. Reciprocal Rank Fusion combines the two without
-tuning, and a cross-encoder reranker then rescores the top 20. Measured on 34 questions: dense retrieval found the
-exact-term questions only once in four (MRR 0.083) while BM25 found all four; dense beat BM25 on incident lookups
-(P@5 0.850 vs 0.650). Hybrid + reranker had the best overall MRR (0.848 vs 0.718 for BM25 and 0.681 for
-dense) and kept the exact-term score at 1.000. The price is latency: about 1.1 s per question for the reranker on a
-GitHub-hosted CI runner, against 12 ms for hybrid without it. That is acceptable next to an LLM call of several
+tuning, and a cross-encoder reranker then rescores the top 20. Measured on 82 questions, 48 of them written after the
+retriever was frozen: dense retrieval scored MRR 0.233 on exact-term questions while BM25 scored 0.917; dense beat BM25
+on incident lookups (P@5 0.767 vs 0.589). Hybrid + reranker had the best overall MRR (0.839 vs 0.678 for BM25 and 0.657
+for dense), 0.833 on the held-out questions, and 1.000 on exact terms. Be precise about what is significant: the
+reranker's gain over hybrid is (+0.109, p = 0.001), but hybrid fusion alone over BM25 is not (+0.053, p = 0.14).
+The price is latency: about 1 s per question for the reranker on a GitHub-hosted CI runner, against 10 ms for hybrid
+without it. That is acceptable next to an LLM call of several
 seconds; on a slow server, plain hybrid (`mode="hybrid"` in `retrieve`) is the fallback.
 
 **Can the LLM make up numbers?**
@@ -105,7 +107,7 @@ sources only.
 - The rule ablation uses simulated camera noise on still images, not real video.
 - The demo week of incidents is generated (and labelled as demo data). Analytics on it show that the features
   work; they say nothing about a real site.
-- The retrieval set has 34 questions over one sample SOP. That is enough to compare the methods on this corpus, not
-  enough to claim general results.
+- The retrieval set has 82 questions (48 held out) over one sample SOP that we wrote, and the questions were written
+  by the same team. That is enough to compare the methods on this corpus, not enough to claim general results.
 - EC2 deployment is documented and the full stack is tested with `docker compose` in CI, but it has not been run on
   AWS from this repository.
