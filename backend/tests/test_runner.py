@@ -218,6 +218,9 @@ class FakeSink:
     def seen(self, incident_id, at, hits):
         self.seen_calls.append(incident_id)
 
+    def compliance(self, camera_id, frame_ts, counts):
+        self.compliance_calls = [*getattr(self, "compliance_calls", []), counts]
+
 
 def test_runner_turns_detections_into_incidents():
     from app.ml.rules import RuleEngine, RuleSettings

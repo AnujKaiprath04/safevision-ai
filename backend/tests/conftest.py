@@ -52,7 +52,7 @@ async def clean_state(app):
     """Each test starts with empty collections and an empty Redis."""
     db = get_db()
     await db.users.delete_many({})
-    for name in ("audit_logs", "cameras", "zones", "detections", "incidents", "feedback"):
+    for name in ("audit_logs", "cameras", "zones", "detections", "incidents", "feedback", "compliance"):
         await db[name].delete_many({})
     fresh_redis()
     yield

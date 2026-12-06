@@ -20,6 +20,7 @@ TRANSITIONS: dict[Action, tuple[set[str], str]] = {
     Action.FALSE_POSITIVE: ({IncidentStatus.OPEN, IncidentStatus.ACKNOWLEDGED}, IncidentStatus.FALSE_POSITIVE),
     Action.REOPEN: ({IncidentStatus.RESOLVED, IncidentStatus.FALSE_POSITIVE}, IncidentStatus.OPEN),
 }
+CLOSING = {Action.RESOLVE, Action.FALSE_POSITIVE}
 PAST_TENSE = {
     Action.ACKNOWLEDGE: "acknowledged",
     Action.RESOLVE: "resolved",
@@ -29,7 +30,7 @@ PAST_TENSE = {
 
 
 def to_summary(doc: dict[str, Any]) -> dict[str, Any]:
-    return {**doc, "has_heatmap": bool(doc.get("heatmap_key"))}
+    return {**doc, "has_heatmap": bool(doc.get("heatmap_key")), "has_snapshot": bool(doc.get("snapshot_key"))}
 
 
 def build_filter(
@@ -87,10 +88,16 @@ async def apply_action(
     now = datetime.now(UTC)
     entry = {"action": action.value, "at": now, "by": user["_id"], "by_name": user.get("name"), "note": note}
     update: dict[str, Any] = {"$set": {"status": new_status, "updated_at": now}, "$push": {"history": entry}}
+    # Timestamps for MTTA / MTTR (Phase 4). Closing without acknowledging counts as acknowledging.
+    if action == Action.ACKNOWLEDGE or (action in CLOSING and not doc.get("acknowledged_at")):
+        update["$set"]["acknowledged_at"] = now
+    if action in CLOSING:
+        update["$set"]["closed_at"] = now
     if action == Action.FALSE_POSITIVE:
         update["$set"]["feedback"] = {"label": "false_positive", "note": note, "by": user["_id"], "at": now}
     if action == Action.REOPEN:
         update["$set"]["feedback"] = None
+        update["$set"]["closed_at"] = None
     # Guard on the old status so two people clicking at once can't both win.
     after = await db.incidents.find_one_and_update(
         {"_id": incident_id, "status": doc["status"]}, update, return_document=ReturnDocument.AFTER

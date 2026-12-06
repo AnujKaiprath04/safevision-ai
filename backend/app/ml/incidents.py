@@ -21,6 +21,7 @@ from typing import Any
 
 import numpy as np
 from bson import ObjectId
+from pymongo import UpdateOne
 
 from app.core.logging import get_logger
 from app.ml import annotate
@@ -77,6 +78,8 @@ def build_incident(
         "severity": risk["severity"],
         "risk_score": risk["score"],
         "status": "open",
+        "acknowledged_at": None,
+        "closed_at": None,
         "first_seen": datetime.fromtimestamp(alert.first_seen, UTC),
         "detected_at": frame_ts,
         "created_at": now,
@@ -96,6 +99,13 @@ def build_incident(
         "history": [{"action": "created", "at": now, "by": None, "by_name": "SafeVision", "note": None}],
         "feedback": None,
     }
+
+
+COMPLIANCE_BUCKET_MIN = 15  # fine enough for half- and quarter-hour time zones (IST is UTC+5:30)
+
+
+def compliance_bucket(ts: datetime) -> datetime:
+    return ts.replace(minute=ts.minute - ts.minute % COMPLIANCE_BUCKET_MIN, second=0, microsecond=0)
 
 
 def event_payload(doc: dict[str, Any], kind: str = "incident.created") -> str:
@@ -180,6 +190,8 @@ class IncidentWriter:
         self.redis = redis
         self.db = db
         self.explainer = Explainer(model_path, imgsz, self._heatmap_done) if heatmaps and model_path else None
+        self._compliance: dict[tuple[str, str, datetime], list[int]] = {}
+        self._compliance_lock = threading.Lock()
 
     def repeats_24h(self, camera_id: str, violation: str) -> int:
         since = datetime.now(UTC) - timedelta(hours=24)
@@ -210,6 +222,31 @@ class IncidentWriter:
             {"_id": ObjectId(incident_id)},
             {"$set": {"last_seen": datetime.fromtimestamp(at, UTC)}, "$inc": {"sightings": hits}},
         )
+
+    def compliance(self, camera_id: str, frame_ts: datetime, counts: dict[str, list[int]]) -> None:
+        """Add one frame's person counts to its 15-minute bucket (flushed by `flush_compliance`)."""
+        bucket = compliance_bucket(frame_ts)
+        with self._compliance_lock:
+            for zone_id, (people, compliant) in counts.items():
+                row = self._compliance.setdefault((camera_id, zone_id, bucket), [0, 0])
+                row[0] += people
+                row[1] += compliant
+
+    def flush_compliance(self) -> int:
+        with self._compliance_lock:
+            pending, self._compliance = self._compliance, {}
+        if not pending:
+            return 0
+        ops = [
+            UpdateOne(
+                {"camera_id": ObjectId(cam), "zone_id": ObjectId(zone), "bucket": bucket},
+                {"$inc": {"person_frames": people, "compliant_frames": compliant}},
+                upsert=True,
+            )
+            for (cam, zone, bucket), (people, compliant) in pending.items()
+        ]
+        self.db.compliance.bulk_write(ops, ordered=False)
+        return len(ops)
 
     def _heatmap_done(self, incident_id: ObjectId, key: str, xai: dict) -> None:
         trace_line = (

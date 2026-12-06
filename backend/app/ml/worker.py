@@ -176,6 +176,10 @@ class VisionWorker:
                 self.publisher.flush()
             except Exception:  # noqa: BLE001
                 log.exception("detection_flush_failed")
+            try:
+                self.incidents.flush_compliance()
+            except Exception:  # noqa: BLE001
+                log.exception("compliance_flush_failed")
 
     def run(self) -> None:
         log.info("vision_worker_started", model=self.settings.model_path)
@@ -192,6 +196,7 @@ class VisionWorker:
             r.stop()
         time.sleep(0.5)
         self.publisher.flush()
+        self.incidents.flush_compliance()
         log.info("vision_worker_stopped")
 
     def shutdown(self, *_: Any) -> None:
