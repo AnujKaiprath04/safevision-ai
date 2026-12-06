@@ -29,7 +29,22 @@ Every run is evaluated by the same script, so all the numbers land in one compar
   image. The biggest class has 7.2 times the instances of the smallest. 56 % of boxes are large, 27 % medium and 17 % small.
 - `research/metrics/phase2-baseline-y26n/`: the Phase 2 demo weights, re-scored with the new evaluator:
   mAP50 0.677, mAP50-95 0.463, F1 0.71, 44 ms per frame on a 4-core Xeon CPU.
-- The CPU comparison (YOLO26n, YOLO11n and YOLOv8n, 3.5 h each) is added to `research/metrics/` when the GitHub run finishes.
+- **CPU comparison, 3.5 h each on GitHub Actions** ([run 47619971735](https://github.com/AnujKaiprath04/safevision-ai/actions/runs/47619971735);
+  full table in `research/metrics/comparison.md`):
+
+  | Model | Epochs | mAP50 | mAP50-95 | F1 | Latency ms (own runner) |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | YOLOv8n | 95 | 0.771 | 0.544 | 0.788 | 37 |
+  | YOLO11n | 51 | 0.763 | 0.542 | 0.771 | 73 |
+  | YOLO26n | 58 | 0.749 | 0.532 | 0.766 | 50 |
+  | Phase 2 baseline (YOLO26n) | 7 | 0.677 | 0.463 | 0.710 | 44 |
+
+  - All three beat the Phase 2 demo model by about 0.07 to 0.08 mAP50-95.
+  - The three runs are within 0.012 mAP50-95 of each other.
+  - `no_goggle` is still the weakest class (0.06 to 0.12 mAP50-95), then `no_helmet` and `no_gloves` (about 0.4).
+  - **Caveat:** GitHub gave each job a different CPU, so the epoch counts and latencies depend on the hardware too.
+    Do not quote these latencies as model speed. The per-run metrics, figures and `best.pt` files are in the run's
+    artifacts, which are kept for 30 days.
 
 ## Decisions and assumptions
 
