@@ -1,0 +1,25 @@
+{
+  "_comment": "Evaluation metrics for the weights in this folder, shown on the Settings page. Copied from research/metrics/comparison.md (validation split, CPU training runs).",
+  "ppe-yolov8n.pt": {
+    "label": "YOLOv8n PPE (95 epochs, CPU)",
+    "base": "yolov8n.pt",
+    "epochs": 95,
+    "precision": 0.876,
+    "recall": 0.7157,
+    "map50": 0.7706,
+    "map50_95": 0.5442,
+    "latency_ms": 37.49,
+    "source": "GitHub Actions run 47619971735 (cpu-yolov8n)"
+  },
+  "ppe-yolo26n.pt": {
+    "label": "YOLO26n PPE baseline (7 epochs)",
+    "base": "yolo26n.pt",
+    "epochs": 7,
+    "precision": 0.8659,
+    "recall": 0.6016,
+    "map50": 0.6766,
+    "map50_95": 0.4628,
+    "latency_ms": 44.45,
+    "source": "Phase 2 baseline (phase2-baseline-y26n)"
+  }
+}
