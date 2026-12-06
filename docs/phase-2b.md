@@ -42,6 +42,9 @@ Every run is evaluated by the same script, so all the numbers land in one compar
   - All three beat the Phase 2 demo model by about 0.07 to 0.08 mAP50-95.
   - The three runs are within 0.012 mAP50-95 of each other.
   - `no_goggle` is still the weakest class (0.06 to 0.12 mAP50-95), then `no_helmet` and `no_gloves` (about 0.4).
+  - **The app now uses the YOLOv8n run** (`ml/weights/ppe-yolov8n.pt`, the default `MODEL_PATH`). It has the best
+    accuracy of the three. Re-validated in the sandbox, it gives the same mAP50 0.771 / mAP50-95 0.544. The Phase 2
+    `ppe-yolo26n.pt` stays in the repo for comparison. To switch back, set `MODEL_PATH`.
   - **Caveat:** GitHub gave each job a different CPU, so the epoch counts and latencies depend on the hardware too.
     Do not quote these latencies as model speed. The per-run metrics, figures and `best.pt` files are in the run's
     artifacts, which are kept for 30 days.

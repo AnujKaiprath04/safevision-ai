@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     # --- Vision pipeline -----------------------------------------------------
     # Fine-tuned PPE weights; if missing, the worker falls back to `fallback_model`
     # (COCO-pretrained, detects people only) and reports that in camera status.
-    model_path: str = "../ml/weights/ppe-yolo26n.pt"
+    model_path: str = "../ml/weights/ppe-yolov8n.pt"
     fallback_model: str = "yolo26n.pt"
     detect_confidence: float = Field(0.35, ge=0.05, le=0.95)
     detect_imgsz: int = 640
