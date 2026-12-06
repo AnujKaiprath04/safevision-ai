@@ -225,8 +225,12 @@ def main() -> None:
     for metric, fn in (("Precision", precision), ("Recall", recall), ("Wrong alerts / hour", wrong_per_hour)):
         d, lo, hi, pv = paired_bootstrap(default, base, fn)
         tests.append({"metric": metric, "difference": round(d, 3), "ci95": [round(lo, 3), round(hi, 3)], "p": pv})
+
+    def f(t: dict, v: float) -> str:
+        return f"{v:+.0f}" if t["metric"].startswith("Wrong") else f"{v:+.3f}"
+
     test_rows = [
-        [t["metric"], f"{t['difference']:+.3f}", f"[{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}]", fmt_p(t["p"])] for t in tests
+        [t["metric"], f(t, t["difference"]), f"[{f(t, t['ci95'][0])}, {f(t, t['ci95'][1])}]", fmt_p(t["p"])] for t in tests
     ]
 
     # Robustness to the simulated noise itself: the same images, re-noised with other seeds.

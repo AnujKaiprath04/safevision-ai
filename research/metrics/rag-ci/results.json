@@ -1,124 +1,124 @@
 {
-  "source": "GitHub Actions run 47675375649, job rag-smoke (https://github.com/AnujKaiprath04/safevision-ai/actions/runs/47675375649/job/146163921504), 2026-12-06",
-  "questions": 34,
+  "source": "GitHub Actions run 47679987227, job rag-smoke (https://github.com/AnujKaiprath04/safevision-ai/actions/runs/47679987227/job/146178552292), 2026-12-06",
+  "questions": 82,
   "modes": {
     "bm25": {
       "hit@1": {
-        "value": 0.588,
+        "value": 0.573,
         "ci95": [
-          0.412,
-          0.735
+          0.463,
+          0.683
         ]
       },
       "hit@5": {
-        "value": 0.882,
+        "value": 0.805,
         "ci95": [
-          0.765,
-          0.971
+          0.707,
+          0.89
         ]
       },
       "mrr@10": {
-        "value": 0.718,
+        "value": 0.678,
         "ci95": [
-          0.589,
-          0.837
+          0.585,
+          0.763
         ]
       },
       "incident_p@5": {
-        "value": 0.65,
+        "value": 0.589,
         "ci95": [
-          0.425,
-          0.85
+          0.422,
+          0.744
         ]
       }
     },
     "dense": {
       "hit@1": {
-        "value": 0.647,
+        "value": 0.598,
         "ci95": [
-          0.471,
-          0.794
+          0.488,
+          0.695
         ]
       },
       "hit@5": {
-        "value": 0.735,
+        "value": 0.72,
         "ci95": [
-          0.588,
-          0.882
+          0.622,
+          0.817
         ]
       },
       "mrr@10": {
-        "value": 0.681,
+        "value": 0.657,
         "ci95": [
-          0.529,
-          0.824
+          0.56,
+          0.751
         ]
       },
       "incident_p@5": {
-        "value": 0.85,
+        "value": 0.767,
         "ci95": [
-          0.65,
-          1.0
+          0.6,
+          0.911
         ]
       }
     },
     "hybrid": {
       "hit@1": {
-        "value": 0.706,
+        "value": 0.659,
         "ci95": [
-          0.529,
-          0.853
+          0.549,
+          0.756
         ]
       },
       "hit@5": {
-        "value": 0.853,
+        "value": 0.805,
         "ci95": [
-          0.735,
-          0.971
+          0.72,
+          0.878
         ]
       },
       "mrr@10": {
-        "value": 0.783,
+        "value": 0.73,
         "ci95": [
-          0.651,
-          0.897
+          0.638,
+          0.812
         ]
       },
       "incident_p@5": {
-        "value": 0.85,
+        "value": 0.744,
         "ci95": [
-          0.65,
-          0.975
+          0.589,
+          0.878
         ]
       }
     },
     "hybrid_rerank": {
       "hit@1": {
-        "value": 0.824,
+        "value": 0.805,
         "ci95": [
-          0.676,
-          0.941
+          0.707,
+          0.89
         ]
       },
       "hit@5": {
-        "value": 0.882,
+        "value": 0.89,
         "ci95": [
-          0.765,
-          0.971
-        ]
-      },
-      "mrr@10": {
-        "value": 0.848,
-        "ci95": [
-          0.721,
+          0.817,
           0.951
         ]
       },
-      "incident_p@5": {
-        "value": 0.875,
+      "mrr@10": {
+        "value": 0.839,
         "ci95": [
-          0.675,
-          1.0
+          0.759,
+          0.911
+        ]
+      },
+      "incident_p@5": {
+        "value": 0.767,
+        "ci95": [
+          0.6,
+          0.922
         ]
       }
     }
@@ -128,45 +128,45 @@
       "a": "hybrid_rerank",
       "b": "hybrid",
       "metric": "mrr@10",
-      "difference": 0.065,
+      "difference": 0.109,
       "ci95": [
-        -0.03,
-        0.169
+        0.044,
+        0.181
       ],
-      "p": 0.198
+      "p": 0.001
     },
     {
       "a": "hybrid",
       "b": "bm25",
       "metric": "mrr@10",
-      "difference": 0.065,
+      "difference": 0.053,
       "ci95": [
-        -0.046,
-        0.17
+        -0.014,
+        0.122
       ],
-      "p": 0.267
+      "p": 0.139
     },
     {
       "a": "hybrid",
       "b": "dense",
       "metric": "mrr@10",
-      "difference": 0.101,
+      "difference": 0.073,
       "ci95": [
-        -0.045,
-        0.257
+        -0.01,
+        0.159
       ],
-      "p": 0.181
+      "p": 0.082
     },
     {
       "a": "hybrid_rerank",
       "b": "bm25",
       "metric": "mrr@10",
-      "difference": 0.13,
+      "difference": 0.161,
       "ci95": [
-        0.024,
-        0.243
+        0.09,
+        0.238
       ],
-      "p": 0.024
+      "p": 0.0
     }
   ]
 }

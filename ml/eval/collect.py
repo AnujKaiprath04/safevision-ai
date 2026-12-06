@@ -32,7 +32,7 @@ SECTIONS = [
 ]
 # Where the committed numbers came from, when not from the build machine.
 NOTES = {
-    "Retrieval (Safety Copilot)": "These numbers: GitHub Actions run 47675375649 (job rag-smoke) with the real models.",
+    "Retrieval (Safety Copilot)": "These numbers: GitHub Actions run 47679987227 (job rag-smoke) with the real models.",
     "Detector speed on one machine": "These numbers: GitHub Actions run 47679068795 (Benchmark), one runner for every "
     "model, weights from Train run 47619971735. Use this table, not the Detector table, to compare latency.",
 }
