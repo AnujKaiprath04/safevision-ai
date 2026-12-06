@@ -13,7 +13,7 @@ incident history in plain English.
 | --- | --- | --- |
 | 1 | Repo, Docker, auth + RBAC, layout shell, design system | **Done** |
 | 2 | Cameras, zones, YOLO inference, live feed | **Done** |
-| 2b | Full model training and comparison on GPU (Colab) | Next |
+| 2b | Dataset merge + EDA, training on GitHub (CPU) and Colab (GPU), model comparison | **In review** |
 | 3 | WebSocket alerts, incident detail, XAI heatmaps, risk scoring | Planned |
 | 4 | Analytics dashboard, CSV export | Planned |
 | 5 | RAG Safety Copilot, LLM incident reports | Planned |
