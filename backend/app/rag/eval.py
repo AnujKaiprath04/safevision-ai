@@ -50,6 +50,7 @@ class Question:
     kind: str  # "sop" or "incident"
     style: str  # "paraphrase", "keyword" or "lookup"
     relevant: Callable[[str, dict[str, Any]], bool]
+    batch: str = "v1"  # "v1" = written while building the copilot; "v2" = held out, written after it was frozen
 
 
 def phrase(p: str) -> Callable[[str, dict[str, Any]], bool]:
@@ -70,12 +71,20 @@ def incidents(violation: str | None = None, zone: str | None = None, text: str |
     return ok
 
 
-def sop(q: str, answer_phrase: str, style: str = "paraphrase") -> Question:
-    return Question(q, "sop", style, phrase(answer_phrase))
+def sop(q: str, answer_phrase: str, style: str = "paraphrase", batch: str = "v1") -> Question:
+    return Question(q, "sop", style, phrase(answer_phrase), batch)
 
 
-def inc(q: str, *args: str | None, **kwargs: str | None) -> Question:
-    return Question(q, "incident", "lookup", incidents(*args, **kwargs))
+def inc(q: str, *args: str | None, batch: str = "v1", **kwargs: str | None) -> Question:
+    return Question(q, "incident", "lookup", incidents(*args, **kwargs), batch)
+
+
+def sop2(q: str, answer_phrase: str, style: str = "paraphrase") -> Question:
+    return sop(q, answer_phrase, style, batch="v2")
+
+
+def inc2(q: str, *args: str | None, **kwargs: str | None) -> Question:
+    return inc(q, *args, batch="v2", **kwargs)
 
 
 QUESTIONS: list[Question] = [
@@ -113,6 +122,56 @@ QUESTIONS: list[Question] = [
     inc("Vest violations in the warehouse aisle", "no_vest", "Picking aisle"),
     inc("Incidents where the worker was briefed and given the missing gear", text="Worker briefed"),
     inc("Critical incidents at the loading bay", text="severity critical", title="Loading bay"),
+    # v2: held-out questions, written after the retriever and its settings were frozen (Phase 8), so they could not
+    # have shaped any design choice. Most are worded to share few words with the passage that answers them.
+    sop2("Do contractors and visitors have to follow these rules too?", "employees, contractors and visitors"),
+    sop2("Which parts of the site does this procedure cover?", "the main gate, the loading bay"),
+    sop2("Who makes sure people follow the rules during a shift?", "supervisors enforce it on their shift"),
+    sop2("Who is responsible for this document?", "owner: site safety manager"),
+    sop2("Do forklift drivers need a hard hat in their lane?", "except the forklift lane"),
+    sop2("Do hard hats need checking before work starts?", "inspected before each shift"),
+    sop2("My hard hat took a knock from falling material. Can I keep using it?", "replaced after any impact"),
+    sop2("Does it count if I wear my hard hat back to front?", "worn backwards"),
+    sop2("Is an undone chin strap a problem?", "chin strap loose"),
+    sop2("What happens the first time a worker is caught without head protection?", "records a verbal warning"),
+    sop2("A worker was caught twice this week without a hard hat. What now?", "written warning"),
+    sop2("How long should the briefing be when a zone keeps breaking the helmet rule?", "10-minute toolbox talk"),
+    sop2("Where should we keep extra hard hats?", "stocked at the zone entrance"),
+    sop2("My hi-vis is filthy and the colour has gone. What should I do?", "dirty or faded vests are replaced"),
+    sop2("Can I leave my reflective vest open?", "vests must be fastened"),
+    sop2("Do people at the entrance yard need hi-vis?", "vests are required in the main gate yard"),
+    sop2("Do I need face protection while shrink-wrapping loads?", "wrapping or breaking down pallets"),
+    sop2("My face covering got soaked. Can I keep it on?", "damaged or wet"),
+    sop2("What filter rating should the dust masks have?", "ffp2 dust masks"),
+    sop2("How serious is it when a pedestrian walks into the truck lane?", "high-severity incident"),
+    sop2("Should trucks keep driving while someone is in their lane?", "stop forklift movement"),
+    sop2("How long do we have to log a lane intrusion?", "record the incident within 30 minutes"),
+    sop2("Who looks at repeated intrusions into the same area?", "reviewed by the site safety manager"),
+    sop2("A worker fell off a ladder. Who should go to them first?", "nearest first-aider"),
+    sop2("Who should the supervisor phone after a fall?", "site emergency number"),
+    sop2("Can we carry a fallen worker out of the way?", "unless they are in further danger"),
+    sop2("By when must a high-severity alert be closed or passed up the chain?", "resolved or escalated within 30 minutes"),
+    sop2("How fast must a medium alert be picked up?", "acknowledged within 30 minutes during the shift"),
+    sop2("What happens to the notes we add to wrong alerts?", "used to retrain the detection model"),
+    sop2("Which zones get an owner and a deadline after the weekly review?", "compliance below 85%"),
+    sop2("Where do the weekly reports end up?", "filed with the site safety minutes"),
+    sop2("Is this an actual site procedure?", "it is not a real procedure"),
+    sop2("EN 397", "en 397", "keyword"),
+    sop2("FFP2", "ffp2", "keyword"),
+    sop2("toolbox talk", "toolbox talk", "keyword"),
+    sop2("first-aider", "first-aider", "keyword"),
+    sop2("verbal warning", "verbal warning", "keyword"),
+    sop2("Dock 2", "dock 2", "keyword"),
+    inc2("Who went into the truck lane at the loading bay?", "restricted_zone", "Forklift lane"),
+    inc2("No hard hat in the warehouse aisle", "no_helmet", "Picking aisle"),
+    inc2("Hi-vis missing on the dock apron", "no_vest", "Dock apron"),
+    inc2("False alarms in the picking aisle", zone="Picking aisle", text="Shadow / partial view"),
+    inc2("Has anyone been reported lying on the floor?", "fall"),
+    inc2("Pickers working without a respirator", "no_mask"),
+    inc2("Helmet incidents that have been resolved", "no_helmet", text="status resolved"),
+    inc2("Which incidents are still open?", text="status open"),
+    inc2("High-risk incidents in the forklift lane", zone="Forklift lane", text="severity high"),
+    inc2("Vest problems that turned out to be false positives", "no_vest", text="status false positive"),
 ]
 
 
@@ -162,6 +221,7 @@ def evaluate(store: KnowledgeStore, corpus: list[Chunk], questions: list[Questio
                     "q": q.q,
                     "kind": q.kind,
                     "style": q.style,
+                    "batch": q.batch,
                     "first_relevant_rank": None if first is None else first + 1,
                     "p_at_5": sum(rel[:5]) / 5,
                 }
@@ -189,6 +249,8 @@ def summarise(per_q: list[dict[str, Any]]) -> dict[str, Any]:
         "sop_paraphrase": block([r for r in per_q if r["kind"] == "sop" and r["style"] == "paraphrase"]),
         "sop_keyword": block([r for r in per_q if r["kind"] == "sop" and r["style"] == "keyword"]),
         "incident": block([r for r in per_q if r["kind"] == "incident"]),
+        "v1": block([r for r in per_q if r.get("batch", "v1") == "v1"]),
+        "v2_held_out": block([r for r in per_q if r.get("batch") == "v2"]),
     }
 
 
@@ -209,17 +271,20 @@ def table(results: dict[str, Any], corpus: list[Chunk], models: str) -> str:
         f"Corpus: {sop_n} SOP passages + {len(corpus) - sop_n} incident summaries (one generated demo week). "
         f"{first['all']['n']} hand-written questions: {first['sop']['n']} about the SOP "
         f"({first['sop_paraphrase']['n']} paraphrased, {first['sop_keyword']['n']} exact terms), "
-        f"{first['incident']['n']} about incidents. Models: {models}.",
+        f"{first['incident']['n']} about incidents; {first['v2_held_out']['n']} of them held out (written after the "
+        f"retriever was frozen). Models: {models}.",
         "",
-        "| Mode | Hit@1 | Hit@3 | Hit@5 | MRR@10 | SOP paraphrase MRR | SOP exact-term MRR | Incident P@5 | Median ms |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Mode | Hit@1 | Hit@3 | Hit@5 | MRR@10 | SOP paraphrase MRR | SOP exact-term MRR | Incident P@5 "
+        "| MRR v1 | MRR held-out | Median ms |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for m in MODES:
         r = results[m]
         lines.append(
             f"| {LABELS[m]} | {r['all']['hit@1']:.3f} | {r['all']['hit@3']:.3f} | {r['all']['hit@5']:.3f} | "
             f"{r['all']['mrr@10']:.3f} | {r['sop_paraphrase']['mrr@10']:.3f} | {r['sop_keyword']['mrr@10']:.3f} | "
-            f"{r['incident']['p@5']:.3f} | {r['median_ms']} |"
+            f"{r['incident']['p@5']:.3f} | {r['v1']['mrr@10']:.3f} | {r['v2_held_out']['mrr@10']:.3f} | "
+            f"{r['median_ms']} |"
         )
     lines += [
         "",

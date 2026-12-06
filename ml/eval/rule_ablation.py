@@ -29,6 +29,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from common import ROOT, VIOLATIONS, environment, iou, load_val, md_table, write
+from stats import bootstrap_ci, fmt_ci, fmt_p, paired_bootstrap
 
 FPS = 5
 FRAMES = 30  # 6 s per clip
@@ -93,19 +94,19 @@ def detect_all(dataset: Path, weights: str, seed: int) -> dict:
     return {"weights": Path(weights).name, "seed": seed, "clips": clips}
 
 
-def replay(cache: dict, window: int, min_hits: int, min_conf: float) -> dict:
+def replay_clips(cache: dict, window: int, min_hits: int, min_conf: float) -> list[dict]:
+    """Replay one rule over every cached clip. Returns per-clip counts so results can be bootstrapped by clip."""
     from app.ml.detector import Detection
     from app.ml.rules import RuleEngine, RuleSettings
     from app.ml.runner import assign_zones
     from app.ml.video import whole_frame_zone
 
     zone = whole_frame_zone(["helmet", "vest"])
-    alerts = correct = dup = 0
-    gt_total = gt_found = 0
-    delays: list[float] = []
+    out = []
     for clip in cache["clips"]:
         engine = RuleEngine(RuleSettings(window=window, min_hits=min_hits, cooldown_s=60, min_confidence=min_conf))
-        gt_total += len(clip["gt"])
+        alerts = correct = dup = 0
+        delays: list[float] = []
         found: set[int] = set()
         for n, fr in enumerate(clip["frames"]):
             dets = [Detection(c, conf, tuple(b), tid) for c, conf, b, tid in fr["dets"]]
@@ -129,37 +130,79 @@ def replay(cache: dict, window: int, min_hits: int, min_conf: float) -> dict:
                         found.add(best)
                         correct += 1
                         delays.append(n / FPS)
-        gt_found += len(found)
-    hours = len(cache["clips"]) * FRAMES / FPS / 3600
+        out.append(
+            {"alerts": alerts, "correct": correct, "dup": dup, "gt": len(clip["gt"]), "found": len(found), "delays": delays}
+        )
+    return out
+
+
+def precision(clips: list[dict]) -> float | None:
+    a = sum(c["alerts"] for c in clips)
+    return sum(c["correct"] for c in clips) / a if a else None
+
+
+def recall(clips: list[dict]) -> float | None:
+    g = sum(c["gt"] for c in clips)
+    return sum(c["found"] for c in clips) / g if g else None
+
+
+def wrong_per_hour(clips: list[dict]) -> float:
+    wrong = sum(c["alerts"] - c["correct"] - c["dup"] for c in clips)
+    return wrong / (len(clips) * FRAMES / FPS / 3600)
+
+
+def summarise(clips: list[dict]) -> dict:
+    alerts = sum(c["alerts"] for c in clips)
+    correct = sum(c["correct"] for c in clips)
+    dup = sum(c["dup"] for c in clips)
+    delays = [d for c in clips for d in c["delays"]]
+    hours = len(clips) * FRAMES / FPS / 3600
+    p, r = precision(clips), recall(clips)
     return {
         "alerts": alerts,
         "alerts_per_hour": round(alerts / hours),
         "correct": correct,
         "duplicates": dup,
         "wrong": alerts - correct - dup,
-        "precision": round(correct / alerts, 3) if alerts else None,
-        "recall": round(gt_found / gt_total, 3) if gt_total else None,
+        "precision": round(p, 3) if p is not None else None,
+        "recall": round(r, 3) if r is not None else None,
         "median_time_to_alert_s": round(float(np.median(delays)), 2) if delays else None,
+        "precision_ci95": [round(v, 3) for v in bootstrap_ci(clips, precision)],
+        "recall_ci95": [round(v, 3) for v in bootstrap_ci(clips, recall)],
+        "wrong_per_hour": round(wrong_per_hour(clips), 1),
+        "wrong_per_hour_ci95": [round(v, 1) for v in bootstrap_ci(clips, wrong_per_hour)],
     }
+
+
+def replay(cache: dict, window: int, min_hits: int, min_conf: float) -> dict:
+    return summarise(replay_clips(cache, window, min_hits, min_conf))
+
+
+def load_or_detect(dataset: Path, weights: str, seed: int, reuse: bool) -> dict:
+    path = CACHE if seed == 7 else CACHE.with_name(f"{CACHE.stem}-seed{seed}.json")
+    if reuse and path.exists():
+        return json.loads(path.read_text())
+    cache = detect_all(dataset, weights, seed)
+    path.write_text(json.dumps(cache))
+    return cache
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", type=Path, required=True)
     ap.add_argument("--weights", default=str(ROOT / "ml/weights/ppe-yolov8n.pt"))
-    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--seed", type=int, default=7, help="noise seed of the main table")
+    ap.add_argument("--extra-seeds", type=int, nargs="*", default=[8, 9], help="re-simulate the noise with these seeds as well")
     ap.add_argument("--reuse-cache", action="store_true", help="skip detection and replay the cached detections")
     args = ap.parse_args()
 
-    if args.reuse_cache and CACHE.exists():
-        cache = json.loads(CACHE.read_text())
-    else:
-        cache = detect_all(args.dataset, args.weights, args.seed)
-        CACHE.write_text(json.dumps(cache))
+    cache = load_or_detect(args.dataset, args.weights, args.seed, args.reuse_cache)
 
-    rows, results = [], []
+    rows, results, per_clip = [], [], {}
     for label, window, hits, conf in CONFIGS:
-        r = replay(cache, window, hits, conf)
+        clips_out = replay_clips(cache, window, hits, conf)
+        per_clip[label] = clips_out
+        r = summarise(clips_out)
         results.append({"config": label, "window": window, "min_hits": hits, "min_confidence": conf, **r})
         rows.append(
             [
@@ -169,10 +212,36 @@ def main() -> None:
                 r["correct"],
                 r["duplicates"],
                 r["wrong"],
-                r["precision"],
-                r["recall"],
+                fmt_ci(r["precision"], r["precision_ci95"]),
+                fmt_ci(r["recall"], r["recall_ci95"]),
+                f"{r['wrong_per_hour']:.0f} [{r['wrong_per_hour_ci95'][0]:.0f}, {r['wrong_per_hour_ci95'][1]:.0f}]",
                 r["median_time_to_alert_s"],
             ]
+        )
+
+    # Paired comparison on the same clips: the default rule against alerting on one sighting.
+    base, default = per_clip[CONFIGS[1][0]], per_clip[CONFIGS[4][0]]
+    tests = []
+    for metric, fn in (("Precision", precision), ("Recall", recall), ("Wrong alerts / hour", wrong_per_hour)):
+        d, lo, hi, pv = paired_bootstrap(default, base, fn)
+        tests.append({"metric": metric, "difference": round(d, 3), "ci95": [round(lo, 3), round(hi, 3)], "p": pv})
+    test_rows = [
+        [t["metric"], f"{t['difference']:+.3f}", f"[{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}]", fmt_p(t["p"])] for t in tests
+    ]
+
+    # Robustness to the simulated noise itself: the same images, re-noised with other seeds.
+    seed_runs = {args.seed: {r["config"]: r for r in results}}
+    for sd in args.extra_seeds:
+        c = load_or_detect(args.dataset, args.weights, sd, args.reuse_cache)
+        seed_runs[sd] = {label: replay(c, w, h, cf) for label, w, h, cf in CONFIGS}
+    seeds = list(seed_runs)
+    seed_rows = []
+    for label, *_ in CONFIGS:
+        ps = [seed_runs[sd][label]["precision"] for sd in seeds]
+        rs = [seed_runs[sd][label]["recall"] for sd in seeds]
+        ws = [seed_runs[sd][label]["wrong"] for sd in seeds]
+        seed_rows.append(
+            [label, " / ".join(f"{v:.3f}" for v in ps), " / ".join(f"{v:.3f}" for v in rs), " / ".join(str(v) for v in ws)]
         )
     clips = len(cache["clips"])
     gt = sum(len(c["gt"]) for c in cache["clips"])
@@ -191,12 +260,20 @@ def main() -> None:
                     "Correct",
                     "Duplicate",
                     "Wrong",
-                    "Precision",
-                    "Recall",
+                    "Precision [95% CI]",
+                    "Recall [95% CI]",
+                    "Wrong / hour [95% CI]",
                     "Median time to alert (s)",
                 ],
                 rows,
             ),
+            "95% CI: percentile bootstrap over clips (2,000 resamples), so one clip's alerts move together.",
+            "## Default rule against single-frame alerting (paired, same clips)",
+            "Difference = 6 of 10 frames minus single frame at conf >= 0.45, bootstrapped over the same clips.",
+            md_table(["Metric", "Difference", "95% CI", "p (two-sided)"], test_rows),
+            f"## Noise seeds {', '.join(str(x) for x in seeds)}",
+            "Same images and detector, camera noise re-simulated with each seed. Values per seed, in that order.",
+            md_table(["Rule", "Precision", "Recall", "Wrong alerts"], seed_rows),
             "Correct = evidence box matches a ground-truth violation (IoU >= 0.3). Duplicate = another alert for a "
             "violation that already had one (usually a tracker ID switch). Wrong = no matching ground truth. Every row keeps "
             "ByteTrack and the 60 s cooldown per subject, so 'single frame' means one sighting is enough to alert, "
@@ -214,6 +291,8 @@ def main() -> None:
             "match_iou": MATCH_IOU,
             "weights": cache["weights"],
             "results": results,
+            "paired_default_vs_single_frame": tests,
+            "seeds": {str(sd): seed_runs[sd] for sd in seeds},
         },
         table,
     )

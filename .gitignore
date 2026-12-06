@@ -26,6 +26,8 @@ ml/weights/*.pt
 ml/data/
 runs/
 /datasets/
+# Real site footage for docs/real-footage-test.md: people's faces, never committed
+/data/
 *.cache
 
 # Editors / OS
