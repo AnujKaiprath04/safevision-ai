@@ -62,6 +62,8 @@ jobs:
       - name: Retrieval evaluation (BM25 vs dense vs hybrid vs reranked)
         env:
           MONGO_URI: mongodb://localhost:27017
+          JWT_SECRET: ci-only-not-a-secret-but-long-enough-0123456789  # app settings load for the model cache path
+          STORAGE_DIR: /tmp/sv-storage
         run: |
           python -m app.rag.eval --out /tmp/rag-eval
           cat /tmp/rag-eval/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
