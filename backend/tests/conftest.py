@@ -1,0 +1,73 @@
+"""Test fixtures.
+
+Tests run against a real MongoDB (a throwaway database per test session; in CI
+it is a service container) and an in-memory fakeredis, so auth flows are
+exercised end to end without mocks of our own code.
+"""
+
+import os
+import uuid
+
+os.environ.setdefault("JWT_SECRET", "test-secret-" + "x" * 40)
+os.environ.setdefault("ENVIRONMENT", "test")
+os.environ.setdefault("BCRYPT_ROUNDS", "4")  # fast hashing in tests
+os.environ["MONGO_DB"] = f"safevision_test_{uuid.uuid4().hex[:8]}"
+
+import fakeredis  # noqa: E402
+import pytest  # noqa: E402
+from asgi_lifespan import LifespanManager  # noqa: E402
+from httpx import ASGITransport, AsyncClient  # noqa: E402
+
+from app.core import redis as redis_module  # noqa: E402
+from app.core.database import get_client, get_db  # noqa: E402
+from app.main import create_app  # noqa: E402
+from app.models.user import Role, UserCreate  # noqa: E402
+from app.services import user_service  # noqa: E402
+
+PASSWORD = "Passw0rd!"
+
+
+@pytest.fixture(scope="session")
+async def app():
+    redis_module.set_redis(fakeredis.FakeAsyncRedis(decode_responses=True))
+    application = create_app()
+    async with LifespanManager(application):
+        yield application
+    # The lifespan closed the client; open a fresh one to drop the test database.
+    await get_client().drop_database(os.environ["MONGO_DB"])
+
+
+@pytest.fixture(autouse=True)
+async def clean_state(app):
+    """Each test starts with empty collections and an empty Redis."""
+    db = get_db()
+    await db.users.delete_many({})
+    await db.audit_logs.delete_many({})
+    redis_module.set_redis(fakeredis.FakeAsyncRedis(decode_responses=True))
+    yield
+
+
+@pytest.fixture
+async def client(app):
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        yield c
+
+
+async def make_user(role: Role = Role.OFFICER, email: str | None = None, password: str = PASSWORD) -> dict:
+    email = email or f"{role.value}-{uuid.uuid4().hex[:6]}@example.com"
+    return await user_service.create_user(
+        get_db(), UserCreate(name=f"Test {role.value}", email=email, role=role, password=password)
+    )
+
+
+async def login(client: AsyncClient, email: str, password: str = PASSWORD) -> str:
+    r = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert r.status_code == 200, r.text
+    return r.json()["access_token"]
+
+
+@pytest.fixture
+async def admin(client):
+    user = await make_user(Role.ADMIN)
+    token = await login(client, user["email"])
+    return user, {"Authorization": f"Bearer {token}"}

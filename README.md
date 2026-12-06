@@ -1,3 +1,131 @@
 # SafeVision AI
 
-Real-time, explainable workplace safety monitoring. Final-year B.Tech project.
+Real-time, explainable workplace safety monitoring for construction sites, factories and warehouses.
+SafeVision AI watches camera feeds, detects PPE and restricted-zone violations, explains every alert
+with a heatmap and a readable rule trace, ranks alerts by risk, and lets managers question the
+incident history in plain English.
+
+> Final-year B.Tech project (CSE, Data Science, AI & ML). Built in phases; this README tracks what is live.
+
+## Status
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | Repo, Docker, auth + RBAC, layout shell, design system | **Done** |
+| 2 | Cameras, zones, YOLO inference, live feed | Next |
+| 3 | WebSocket alerts, incident detail, XAI heatmaps, risk scoring | Planned |
+| 4 | Analytics dashboard, CSV export | Planned |
+| 5 | RAG Safety Copilot, LLM incident reports | Planned |
+| 6 | Video analysis, settings, audit log page, landing page | Planned |
+| 7 | Tests, evaluation scripts, deployment | Planned |
+
+The full blueprint (problem statement, architecture, schema, API list) is in the project's blueprint doc.
+Per-phase notes are in [`docs/`](docs/).
+
+## Screenshots
+
+| Sign in | Dashboard |
+| --- | --- |
+| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| **User management** | **Dark mode** |
+| ![Users](docs/screenshots/users.png) | ![Users, dark](docs/screenshots/users-dark.png) |
+
+## Quick start (Docker)
+
+Requirements: Docker with Compose v2.
+
+```bash
+cp .env.example .env
+# Edit .env: set JWT_SECRET and SEED_ADMIN_PASSWORD
+python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as JWT_SECRET
+
+docker compose up --build -d
+docker compose exec api python -m app.scripts.seed               # creates 3 demo users
+```
+
+Open http://localhost:8080 and sign in with one of the demo accounts (password = `SEED_ADMIN_PASSWORD`):
+
+| Email | Role |
+| --- | --- |
+| admin@safevision.example.com | Admin |
+| manager@safevision.example.com | Site Manager |
+| officer@safevision.example.com | Safety Officer |
+
+API docs (OpenAPI): http://localhost:8080/docs
+
+## Local development (without Docker for the app)
+
+```bash
+# Databases only
+docker run -d --name sv-mongo -p 27017:27017 mongo:7
+docker run -d --name sv-redis -p 6379:6379 redis:7-alpine
+
+# Backend (Python 3.11+)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp ../.env.example .env        # set JWT_SECRET, SEED_ADMIN_PASSWORD, FRONTEND_URL=http://localhost:5173
+python -m app.scripts.seed
+uvicorn app.main:app --reload  # http://localhost:8000/docs
+
+# Frontend (Node 22)
+cd frontend
+npm install
+npm run dev                    # http://localhost:5173 (proxies /api to :8000)
+```
+
+## Tests and checks
+
+```bash
+# Backend: needs MongoDB on localhost:27017 (Redis is faked in tests)
+cd backend && ruff check . && ruff format --check . && pytest --cov
+
+# Frontend
+cd frontend && npm run lint && npm run typecheck && npm test && npm run build
+```
+
+GitHub Actions runs all of the above on every push and pull request, plus a Docker image build.
+
+## Architecture (Phase 1 slice)
+
+```mermaid
+flowchart LR
+  B["Browser: React 18 + Vite"] -->|"/api, /docs"| N["Nginx (frontend container)"]
+  N --> A["FastAPI /api/v1"]
+  A --> M[("MongoDB: users, audit_logs")]
+  A --> R[("Redis: refresh tokens, rate limits, reset tokens")]
+```
+
+The complete target architecture (vision pipeline, Celery workers, RAG Copilot, MinIO) is in the blueprint.
+
+## Project structure
+
+```
+safevision-ai/
+  backend/            FastAPI service
+    app/api/          HTTP routes (v1) and dependencies (auth, roles)
+    app/core/         config, logging, errors, security, Mongo/Redis clients, rate limiter
+    app/models/       Pydantic schemas
+    app/services/     business logic (auth, users, audit)
+    app/ml|rag|workers  filled in Phases 2 to 6
+    tests/            pytest suite
+  frontend/           React 18 + TypeScript + Vite + Tailwind + shadcn/ui
+    src/components/   ui (design system), layout (shell), states (empty/error/loading), auth guards
+    src/pages/        one file per page
+    src/lib/          API client, types, validation
+    src/stores/       Zustand stores (auth, UI preferences)
+  ml/                 training code, notebooks, weights (Phase 2b)
+  research/           metrics and figures for the paper
+  docs/               phase notes, screenshots
+  docker-compose.yml
+```
+
+## Security notes
+
+- Secrets only come from `.env` (git-ignored). The API refuses to start without a 32+ character `JWT_SECRET`.
+- Passwords are hashed with bcrypt. Access tokens live 15 minutes in memory only; refresh tokens are httpOnly
+  cookies scoped to `/api/v1/auth`, rotated on every use, and revoked on logout, password reset or deactivation.
+  Reusing an old refresh token revokes every session for that user.
+- Login and password-reset endpoints are rate-limited per IP and per email (Redis).
+- CORS is locked to the origins in `CORS_ORIGINS`.
+- Demo accounts are for local use only: change or deactivate them before deploying anywhere public.
