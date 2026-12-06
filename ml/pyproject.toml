@@ -1,6 +1,8 @@
 [tool.ruff]
 line-length = 130
 target-version = "py311"
+# Colab notebooks use shell magics and cell-local imports; lint the scripts, not the notebooks.
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
