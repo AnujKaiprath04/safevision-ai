@@ -248,12 +248,16 @@ def main(argv: list[str] | None = None) -> int:
         set_models(HashingEmbedder(), OverlapReranker())
         models = "offline stand-ins (hashing embedder, word-overlap reranker): NOT the production models"
     else:
-        from app.core.config import get_settings
+        import os
+
+        from app.core.config import Settings
         from app.rag.models import FastEmbedEmbedder, FastEmbedReranker
 
-        s = get_settings()
-        set_models(FastEmbedEmbedder(s.embed_model), FastEmbedReranker(s.rerank_model))
-        models = f"{s.embed_model} embeddings, {s.rerank_model} reranker"
+        # The production defaults, overridable like the app's own settings (no JWT secret etc. needed here).
+        embed = os.environ.get("EMBED_MODEL", Settings.model_fields["embed_model"].default)
+        rerank = os.environ.get("RERANK_MODEL", Settings.model_fields["rerank_model"].default)
+        set_models(FastEmbedEmbedder(embed), FastEmbedReranker(rerank))
+        models = f"{embed} embeddings, {rerank} reranker"
     try:
         client = chromadb.EphemeralClient(settings=Settings(anonymized_telemetry=False, allow_reset=True))
         with contextlib.suppress(Exception):
