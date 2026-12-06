@@ -2,8 +2,7 @@
 #   cp .env.example .env   (then set JWT_SECRET and SEED_ADMIN_PASSWORD)
 #   docker compose up --build
 # App: http://localhost:8080   API docs: http://localhost:8080/docs
-# Later phases add: minio (object storage, Phase 2), vision (inference worker),
-# worker (Celery) and chroma (vector store).
+# Later phases add: worker (Celery) and chroma (vector store).
 
 name: safevision
 
@@ -33,13 +32,34 @@ services:
     build: ./backend
     restart: unless-stopped
     env_file: .env
-    environment:
+    environment: &backend-env
       MONGO_URI: mongodb://mongo:27017
       REDIS_URL: redis://redis:6379/0
+      STORAGE_DIR: /data/storage
+      MODEL_PATH: /models/ppe-yolo26n.pt
+    volumes:
+      - storage:/data/storage
     depends_on:
       mongo: { condition: service_healthy }
       redis: { condition: service_healthy }
     ports: ["8000:8000"]
+
+  vision:
+    # One thread per enabled camera: read frames, detect + track, draw, publish.
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.vision
+    restart: unless-stopped
+    env_file: .env
+    environment: *backend-env
+    volumes:
+      - storage:/data/storage
+      - ./ml/weights:/models:ro
+    # To use a USB webcam on a Linux host, uncomment:
+    # devices: ["/dev/video0:/dev/video0"]
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   frontend:
     build: ./frontend
@@ -50,3 +70,4 @@ services:
 volumes:
   mongo-data:
   redis-data:
+  storage:

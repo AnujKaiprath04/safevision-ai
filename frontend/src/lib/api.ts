@@ -75,6 +75,8 @@ type Query = Record<string, string | number | boolean | null | undefined>;
 
 export interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
+  /** Send multipart form data instead of JSON (file uploads). */
+  form?: FormData;
   query?: Query;
   /** Skip the auto-refresh retry (used by the auth endpoints themselves). */
   noRetry?: boolean;
@@ -92,7 +94,7 @@ function buildUrl(path: string, query?: Query): string {
 }
 
 export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
-  const { body, query, noRetry, headers, ...rest } = opts;
+  const { body, form, query, noRetry, headers, ...rest } = opts;
   const send = () => {
     const token = useAuthStore.getState().accessToken;
     return fetch(buildUrl(path, query), {
@@ -103,7 +105,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
   };
 
@@ -120,4 +122,10 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
   if (!res.ok) throw await toApiError(res);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+/** URL for an <img> that needs auth (MJPEG stream, snapshot): the token goes in the query. */
+export function authedMediaUrl(path: string, extra: Record<string, string | number> = {}): string {
+  const token = useAuthStore.getState().accessToken ?? "";
+  return buildUrl(path, { token, ...extra });
 }

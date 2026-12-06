@@ -49,3 +49,21 @@ def require_roles(*roles: Role) -> Callable[..., Coroutine[Any, Any, dict[str, A
 
 
 AdminUser = Annotated[dict[str, Any], Depends(require_roles(Role.ADMIN))]
+
+
+async def get_user_from_query_token(db: Db, token: str | None = None) -> dict[str, Any]:
+    """For <img> / MJPEG requests, which cannot send an Authorization header.
+
+    The short-lived access token is passed as ?token=. Our request logger records
+    only the path, never the query string, so the token does not end up in logs.
+    """
+    if not token:
+        raise AuthError("Please sign in", code="not_authenticated")
+    payload = decode_token(token, "access")
+    user = await db.users.find_one({"_id": parse_object_id(payload["sub"], "User")})
+    if not user or not user.get("is_active", True):
+        raise AuthError("Please sign in", code="not_authenticated")
+    return user
+
+
+StreamUser = Annotated[dict[str, Any], Depends(get_user_from_query_token)]

@@ -12,7 +12,8 @@ incident history in plain English.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Repo, Docker, auth + RBAC, layout shell, design system | **Done** |
-| 2 | Cameras, zones, YOLO inference, live feed | Next |
+| 2 | Cameras, zones, YOLO inference, live feed | **Done** |
+| 2b | Full model training and comparison on GPU (Colab) | Next |
 | 3 | WebSocket alerts, incident detail, XAI heatmaps, risk scoring | Planned |
 | 4 | Analytics dashboard, CSV export | Planned |
 | 5 | RAG Safety Copilot, LLM incident reports | Planned |
@@ -24,9 +25,11 @@ Per-phase notes are in [`docs/`](docs/).
 
 ## Screenshots
 
-| Sign in | Dashboard |
+| Live monitoring | One camera |
 | --- | --- |
-| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| ![Live grid](docs/screenshots/p2-live-grid.png) | ![Live camera](docs/screenshots/p2-live-camera.png) |
+| **Drawing a zone** | **Cameras** |
+| ![Zone editor](docs/screenshots/p2-zone-editor.png) | ![Cameras](docs/screenshots/p2-cameras.png) |
 | **User management** | **Dark mode** |
 | ![Users](docs/screenshots/users.png) | ![Users, dark](docs/screenshots/users-dark.png) |
 
@@ -40,7 +43,7 @@ cp .env.example .env
 python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as JWT_SECRET
 
 docker compose up --build -d
-docker compose exec api python -m app.scripts.seed               # creates 3 demo users
+docker compose exec api python -m app.scripts.seed               # 3 demo users + a demo camera
 ```
 
 Open http://localhost:8080 and sign in with one of the demo accounts (password = `SEED_ADMIN_PASSWORD`):
@@ -86,17 +89,22 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 
 GitHub Actions runs all of the above on every push and pull request, plus a Docker image build.
 
-## Architecture (Phase 1 slice)
+## Architecture (as built so far)
 
 ```mermaid
 flowchart LR
   B["Browser: React 18 + Vite"] -->|"/api, /docs"| N["Nginx (frontend container)"]
   N --> A["FastAPI /api/v1"]
-  A --> M[("MongoDB: users, audit_logs")]
-  A --> R[("Redis: refresh tokens, rate limits, reset tokens")]
+  A --> M[("MongoDB: users, cameras, zones, detections, audit_logs")]
+  A --> R[("Redis: tokens, rate limits, live frames, camera status")]
+  C["Cameras: RTSP / HTTP / file / webcam"] --> V["Vision worker: YOLO26 + ByteTrack"]
+  V --> R
+  V --> M
+  A --- S[("Storage volume: uploaded videos")]
+  V --- S
 ```
 
-The complete target architecture (vision pipeline, Celery workers, RAG Copilot, MinIO) is in the blueprint.
+The complete target architecture (Celery workers, RAG Copilot) is in the blueprint.
 
 ## Project structure
 
@@ -107,14 +115,15 @@ safevision-ai/
     app/core/         config, logging, errors, security, Mongo/Redis clients, rate limiter
     app/models/       Pydantic schemas
     app/services/     business logic (auth, users, audit)
-    app/ml|rag|workers  filled in Phases 2 to 6
+    app/ml/           vision pipeline: geometry, detector, runner, worker
+    app/rag|workers   filled in Phases 5 and 6
     tests/            pytest suite
   frontend/           React 18 + TypeScript + Vite + Tailwind + shadcn/ui
     src/components/   ui (design system), layout (shell), states (empty/error/loading), auth guards
     src/pages/        one file per page
     src/lib/          API client, types, validation
     src/stores/       Zustand stores (auth, UI preferences)
-  ml/                 training code, notebooks, weights (Phase 2b)
+  ml/                 training scripts, demo-video builder, PPE weights
   research/           metrics and figures for the paper
   docs/               phase notes, screenshots
   docker-compose.yml
@@ -129,3 +138,10 @@ safevision-ai/
 - Login and password-reset endpoints are rate-limited per IP and per email (Redis).
 - CORS is locked to the origins in `CORS_ORIGINS`.
 - Demo accounts are for local use only: change or deactivate them before deploying anywhere public.
+
+## Credits
+
+- Detection model and training: [Ultralytics](https://docs.ultralytics.com) YOLO26.
+- Dataset and demo video images: Ultralytics Construction-PPE Dataset, Ultralytics team, November 2026,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: images letterboxed and joined into a
+  video (`ml/training/make_demo_video.py`).

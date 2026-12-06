@@ -1,0 +1,26 @@
+# SafeVision AI vision worker: reads cameras, runs YOLO + ByteTrack, publishes frames.
+# Uses the CPU build of PyTorch to keep the image small. For an NVIDIA GPU, swap
+# the base image for an nvidia/cuda runtime and drop the CPU index URL.
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    YOLO_CONFIG_DIR=/tmp/ultralytics
+
+# OpenCV needs these shared libraries; ffmpeg libs come with the opencv wheel.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt requirements-vision.txt ./
+RUN pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-vision.txt
+
+COPY app ./app
+
+RUN useradd --create-home --uid 1000 safevision \
+    && mkdir -p /data/storage && chown safevision /data/storage /app
+USER safevision
+
+CMD ["python", "-m", "app.ml.worker"]

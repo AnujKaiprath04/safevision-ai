@@ -1,0 +1,7 @@
+# Vision worker (python -m app.ml.worker). Installs PyTorch; use the CPU wheel
+# index in Docker to keep the image small:
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-vision.txt
+-r requirements.txt
+ultralytics>=8.4,<9.0
+lap>=0.5   # linear assignment used by ByteTrack
+# ultralytics pulls in opencv-python and numpy.
