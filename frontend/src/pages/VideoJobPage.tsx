@@ -146,7 +146,8 @@ function Results({ job }: { job: VideoJob }) {
     const v = player.current;
     if (!v) return;
     v.currentTime = t;
-    if (play) void v.play().catch(() => undefined);
+    // play() returns undefined in some environments (older browsers, jsdom), so guard before .catch.
+    if (play) void v.play()?.catch(() => undefined);
   };
   const open = (f: VideoFinding) => {
     setSelected(f.id);
