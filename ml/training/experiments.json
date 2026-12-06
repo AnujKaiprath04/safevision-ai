@@ -1,0 +1,12 @@
+{
+  "_comment": "Runs for .github/workflows/train.yml. Same data, image size, seed and time budget for every model, so the comparison is fair on CPU.",
+  "data": "construction-ppe.yaml",
+  "hours": 3.5,
+  "imgsz": 640,
+  "batch": 16,
+  "runs": [
+    {"name": "cpu-yolo26n", "model": "yolo26n.pt"},
+    {"name": "cpu-yolo11n", "model": "yolo11n.pt"},
+    {"name": "cpu-yolov8n", "model": "yolov8n.pt"}
+  ]
+}

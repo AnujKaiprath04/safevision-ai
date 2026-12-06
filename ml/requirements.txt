@@ -1,0 +1,4 @@
+# Training / evaluation (GPU: install the CUDA torch build first, e.g. on Colab it is preinstalled).
+# CPU-only machines: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r ml/requirements.txt
+ultralytics>=8.4,<9.0
+-r requirements-tools.txt

@@ -1,0 +1,88 @@
+name: Train
+
+# Long CPU training runs. Push a branch named train/<anything> (or run it by hand)
+# and every entry in ml/training/experiments.json trains in parallel with the same
+# time budget, then a final job builds the comparison table and figures.
+# GitHub-hosted runners have no GPU: bigger models (s/m) go through the Colab notebook.
+on:
+  push:
+    branches: ["train/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: train-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.read.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "runs=$(jq -c '.runs' ml/training/experiments.json)" >> "$GITHUB_OUTPUT"
+
+  train:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml/requirements*.txt
+      - name: Install
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r ml/requirements.txt
+      - name: Train and evaluate
+        env:
+          YOLO_CONFIG_DIR: ${{ runner.temp }}/ultralytics
+        run: |
+          cfg=ml/training/experiments.json
+          python ml/training/train.py \
+            --model "${{ matrix.run.model }}" --name "${{ matrix.run.name }}" \
+            --data "$(jq -r .data $cfg)" --time "$(jq -r .hours $cfg)" \
+            --imgsz "$(jq -r .imgsz $cfg)" --batch "$(jq -r .batch $cfg)" \
+            --workers 2 --device cpu
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ matrix.run.name }}
+          path: |
+            research/metrics/${{ matrix.run.name }}/
+            ml/runs/${{ matrix.run.name }}/weights/best.pt
+          retention-days: 30
+
+  compare:
+    needs: train
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r ml/requirements-tools.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: run-*
+          path: artifacts
+      - name: Collect metrics
+        run: |
+          for d in artifacts/run-*; do
+            [ -d "$d/research/metrics" ] && cp -r "$d"/research/metrics/* research/metrics/ || true
+          done
+          python ml/training/compare.py
+          cat research/metrics/comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comparison
+          path: research/metrics/
+          retention-days: 30

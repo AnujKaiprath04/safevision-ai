@@ -25,6 +25,8 @@ ml/weights/*.pt
 !ml/weights/ppe-*.pt
 ml/data/
 runs/
+datasets/
+*.cache
 
 # Editors / OS
 .DS_Store
