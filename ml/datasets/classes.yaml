@@ -1,0 +1,10 @@
+# SafeVision unified PPE schema (7 classes). Every source dataset maps onto this.
+# Order matters: the index of a name is its YOLO class id in merged datasets.
+names:
+  - person
+  - helmet
+  - no_helmet
+  - vest
+  - no_vest
+  - mask
+  - no_mask

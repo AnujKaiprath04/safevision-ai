@@ -25,7 +25,7 @@ ml/weights/*.pt
 !ml/weights/ppe-*.pt
 ml/data/
 runs/
-datasets/
+/datasets/
 *.cache
 
 # Editors / OS
