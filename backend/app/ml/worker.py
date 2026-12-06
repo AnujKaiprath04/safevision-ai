@@ -19,7 +19,9 @@ from redis import Redis
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging, get_logger
-from app.ml.detector import Detection, Detector
+from app.ml.detector import Detection, Detector, resolve_model_path
+from app.ml.fall import PoseFallConfirmer
+from app.ml.incidents import IncidentWriter
 from app.ml.keys import (
     CONTROL_CHANNEL,
     FRAME_TTL_SECONDS,
@@ -29,6 +31,7 @@ from app.ml.keys import (
     snapshot_key,
     status_key,
 )
+from app.ml.rules import RuleEngine, RuleSettings
 from app.ml.runner import CameraConfig, CameraRunner
 from app.services.storage import path_for
 
@@ -112,6 +115,11 @@ class VisionWorker:
         self.db = MongoClient(s.mongo_uri, tz_aware=True)[s.mongo_db]
         self.redis = Redis.from_url(s.redis_url)
         self.publisher = RedisMongoPublisher(self.redis, self.db)
+        model_file, _ = resolve_model_path(s.model_path, s.fallback_model)
+        self.incidents = IncidentWriter(self.redis, self.db, model_file, s.detect_imgsz, heatmaps=s.enable_heatmaps)
+        self.rule_settings = RuleSettings(
+            window=s.rule_window_frames, min_hits=s.rule_min_hits, cooldown_s=s.alert_cooldown_seconds
+        )
         self.runners: dict[str, CameraRunner] = {}
         self.wake = threading.Event()
         self.stopping = threading.Event()
@@ -138,7 +146,15 @@ class VisionWorker:
             if cid in self.runners:
                 self.runners[cid].set_zones(zones_by_cam[cid])  # live zone update
                 continue
-            runner = CameraRunner(camera_config(cam, zones_by_cam[cid]), self.make_detector, self.publisher)
+            pose = PoseFallConfirmer(self.settings.fall_pose_model) if self.settings.fall_pose_model else None
+            runner = CameraRunner(
+                camera_config(cam, zones_by_cam[cid]),
+                self.make_detector,
+                self.publisher,
+                rules=RuleEngine(self.rule_settings, confirm_fall=pose),
+                incidents=self.incidents,
+                pose=pose,
+            )
             runner.start()
             self.runners[cid] = runner
             log.info("camera_started", camera=cid, name=cam["name"])

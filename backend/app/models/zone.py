@@ -26,6 +26,7 @@ class PPEItem(StrEnum):
     GLOVES = "gloves"
     BOOTS = "boots"
     GOGGLES = "goggles"
+    MASK = "mask"
 
 
 Polygon = list[tuple[float, float]]

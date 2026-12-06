@@ -24,3 +24,10 @@ def snapshot_key(camera_id: str) -> str:
 
 def status_key(camera_id: str) -> str:
     return STATUS_KEY.format(camera_id=camera_id)
+
+
+# Incident events (JSON) from the vision worker; every API process relays them over WebSocket.
+INCIDENT_CHANNEL = "incidents:events"
+# Recent end-to-end alert latencies in ms (frame captured -> sent on the WebSocket), newest first.
+ALERT_LATENCY_KEY = "metrics:alert_latency_ms"
+ALERT_LATENCY_KEEP = 1000

@@ -22,6 +22,7 @@ from app.core.logging import get_logger
 from app.ml import annotate
 from app.ml.detector import Detection, ModelInfo
 from app.ml.geometry import foot_point, point_in_polygon
+from app.ml.rules import Alert, RuleEngine
 
 log = get_logger(__name__)
 
@@ -54,6 +55,16 @@ class Publisher(Protocol):
     def frame(self, camera_id: str, annotated: bytes, raw: bytes | None) -> None: ...
     def status(self, camera_id: str, fields: dict[str, Any]) -> None: ...
     def detections(self, camera_id: str, ts: datetime, dets: list[Detection], model: str) -> None: ...
+
+
+class IncidentSink(Protocol):
+    """Where alerts go. The real one is app.ml.incidents.IncidentWriter."""
+
+    def create(
+        self, alert: Alert, camera_id: str, camera_name: str, clean: np.ndarray, frame_ts: datetime, model: str
+    ) -> str: ...
+
+    def seen(self, incident_id: str, at: float, hits: int) -> None: ...
 
 
 @dataclass
@@ -130,6 +141,9 @@ class CameraRunner(threading.Thread):
         publisher: Publisher,
         source_factory: Callable[[CameraConfig], FrameSource] = FrameSource,
         snapshot_every: float = 5.0,
+        rules: RuleEngine | None = None,
+        incidents: IncidentSink | None = None,
+        pose: Any = None,
     ) -> None:
         super().__init__(daemon=True, name=f"camera-{cfg.id}")
         self.cfg = cfg
@@ -137,6 +151,10 @@ class CameraRunner(threading.Thread):
         self.publisher = publisher
         self.source_factory = source_factory
         self.snapshot_every = snapshot_every
+        self.rules = rules
+        self.incidents = incidents
+        self.pose = pose  # PoseFallConfirmer; needs the current clean frame
+        self.last_clean: np.ndarray | None = None
         self._stop_event = threading.Event()
         self._zones_lock = threading.Lock()
         self.fps = 0.0
@@ -163,11 +181,37 @@ class CameraRunner(threading.Thread):
             zones = [z for z in self.cfg.zones if z.get("active", True)]
         assign_zones(dets, zones)
         raw = annotate.encode_jpeg(frame, 85) if include_raw else None
+        self.last_clean = frame.copy() if self.rules is not None else None
         annotate.draw_zones(frame, zones)
         annotate.draw_detections(frame, dets)
         annotate.draw_hud(frame, self.fps, detector.info.name)
         self.publisher.frame(self.cfg.id, annotate.encode_jpeg(frame), raw)
         return dets
+
+    def apply_rules(self, dets: list[Detection], frame_ts: datetime, model: str) -> list[str]:
+        """Run the alert rules on one processed frame; store any new incidents. Returns new incident ids."""
+        if self.rules is None or self.incidents is None or self.last_clean is None:
+            return []
+        with self._zones_lock:
+            zones = list(self.cfg.zones)
+        if self.pose is not None:
+            self.pose.frame = self.last_clean
+        alerts, seen = self.rules.update(frame_ts.timestamp(), dets, zones)
+        created = []
+        for a in alerts:
+            try:
+                iid = self.incidents.create(a, self.cfg.id, self.cfg.name, self.last_clean, frame_ts, model)
+            except Exception:  # noqa: BLE001 - never let storage problems stop the camera
+                log.exception("incident_create_failed", camera=self.cfg.id, rule=a.rule)
+                continue
+            self.rules.attach_incident(a.key, iid)
+            created.append(iid)
+        for s in seen:
+            try:
+                self.incidents.seen(s.incident_id, s.at, s.hits)
+            except Exception:  # noqa: BLE001
+                log.exception("incident_seen_failed", incident=s.incident_id)
+        return created
 
     def run(self) -> None:
         self._status("starting", "Loading model")
@@ -219,8 +263,10 @@ class CameraRunner(threading.Thread):
             include_raw = started - last_snapshot >= self.snapshot_every
             if include_raw:
                 last_snapshot = started
+            frame_ts = datetime.now(UTC)
             dets = self.process(frame, detector, include_raw)
-            self.publisher.detections(self.cfg.id, datetime.now(UTC), dets, detector.info.name)
+            self.publisher.detections(self.cfg.id, frame_ts, dets, detector.info.name)
+            self.apply_rules(dets, frame_ts, detector.info.name)
             elapsed = time.monotonic() - started
             # Smooth FPS with an exponential moving average so the number doesn't flicker.
             inst = 1.0 / max(elapsed, interval)

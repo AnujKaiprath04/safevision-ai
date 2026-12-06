@@ -14,8 +14,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": { target: apiTarget, changeOrigin: true },
-      "/ws": { target: apiTarget.replace(/^http/, "ws"), ws: true },
+      // ws: true also proxies the alert WebSocket at /api/v1/ws.
+      "/api": { target: apiTarget, changeOrigin: true, ws: true },
     },
   },
   test: {

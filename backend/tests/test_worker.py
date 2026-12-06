@@ -13,8 +13,9 @@ from app.ml import worker as worker_mod
 class FakeRunner:
     instances: list["FakeRunner"] = []
 
-    def __init__(self, cfg, detector_factory, publisher):
+    def __init__(self, cfg, detector_factory, publisher, rules=None, incidents=None, pose=None):
         self.cfg = cfg
+        self.rules, self.incidents, self.pose = rules, incidents, pose
         self.started = self.stopped = False
         self.zone_updates: list[list] = []
         FakeRunner.instances.append(self)
@@ -57,6 +58,7 @@ def cam_doc(**kw):
 
 def test_reconcile_lifecycle(app, monkeypatch):
     w, db = make_worker(monkeypatch)
+    assert w.rule_settings.min_hits == get_settings().rule_min_hits
     a, b = cam_doc(name="A"), cam_doc(name="B", enabled=False)
     db.cameras.insert_many([a, b])
 

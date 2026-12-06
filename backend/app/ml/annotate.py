@@ -87,3 +87,21 @@ def resize_max(img: np.ndarray, max_width: int = 1280) -> np.ndarray:
         return img
     scale = max_width / w
     return cv2.resize(img, (max_width, int(h * scale)), interpolation=cv2.INTER_AREA)
+
+
+def draw_incident(img: np.ndarray, evidence: Detection, person: Detection | None, label: str) -> np.ndarray:
+    """Copy of the frame with the flagged box (red) and its owner (grey) for the incident snapshot."""
+    out = img.copy()
+    h, w = out.shape[:2]
+
+    def box(d: Detection, color: tuple[int, int, int], thick: int) -> tuple[int, int]:
+        x1, y1, x2, y2 = d.bbox
+        p1, p2 = (int(x1 * w), int(y1 * h)), (int(x2 * w), int(y2 * h))
+        cv2.rectangle(out, p1, p2, color, thick)
+        return p1
+
+    if person is not None and person is not evidence:
+        box(person, GREY, 2)
+    x, y = box(evidence, RED, 3)
+    _label(out, label, x, y, RED)
+    return out

@@ -63,6 +63,17 @@ class Settings(BaseSettings):
     # How often detections are flushed to MongoDB (seconds).
     detection_flush_seconds: float = 1.0
 
+    # --- Alert rules (Phase 3) ---------------------------------------------
+    # A violation must appear in `rule_min_hits` of the last `rule_window_frames` frames.
+    rule_window_frames: int = Field(5, ge=1, le=60)
+    rule_min_hits: int = Field(3, ge=1, le=60)
+    # After an alert, the same person + rule stays quiet for this long.
+    alert_cooldown_seconds: float = Field(60.0, ge=0, le=3600)
+    # Pose model used to confirm falls; empty string = box-shape check only.
+    fall_pose_model: str = "yolo26n-pose.pt"
+    # EigenCAM heatmap for each new incident (runs in a background thread).
+    enable_heatmaps: bool = True
+
     # --- Seed / demo -------------------------------------------------------
     seed_admin_email: str = "admin@safevision.example.com"
     seed_admin_password: str | None = None
