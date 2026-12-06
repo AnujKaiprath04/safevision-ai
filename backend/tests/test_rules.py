@@ -106,6 +106,16 @@ def test_different_people_alert_separately():
     assert sorted(a.person.track_id for _, a in alerts) == [1, 2]
 
 
+def test_track_id_switch_on_same_person_keeps_one_incident():
+    eng = RuleEngine(RuleSettings(window=5, min_hits=3, cooldown_s=60, seen_update_s=0.5))
+    first, _ = run(eng, [[person(tid=1), no_helmet()]] * 3)
+    eng.attach_incident(first[0][1].key, "inc-1")
+    moved = person(tid=7, box=(0.12, 0.2, 0.32, 0.9))  # tracker lost #1 and re-acquired as #7
+    alerts, seen = run(eng, [[moved, no_helmet(box=(0.17, 0.2, 0.27, 0.3))]] * 5, start=1000.6)
+    assert alerts == []
+    assert {s.incident_id for _, s in seen} == {"inc-1"}
+
+
 def test_restricted_zone():
     eng = RuleEngine(RuleSettings(window=3, min_hits=2))
     intruder = person(tid=7, box=(0.7, 0.2, 0.9, 0.9), zones=(RESTRICTED,))
@@ -192,3 +202,9 @@ def test_torso_angle():
     assert torso_angle(k) == pytest.approx(90.0)
     k[5, 2] = 0.1
     assert torso_angle(k) is None
+
+
+def test_low_confidence_sightings_do_not_count():
+    eng = RuleEngine(RuleSettings(window=5, min_hits=3, min_confidence=0.85))
+    alerts, _ = run(eng, [[person(), no_helmet()]] * 5)  # no_helmet() is 0.8
+    assert alerts == []

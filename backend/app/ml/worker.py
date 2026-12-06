@@ -118,7 +118,10 @@ class VisionWorker:
         model_file, _ = resolve_model_path(s.model_path, s.fallback_model)
         self.incidents = IncidentWriter(self.redis, self.db, model_file, s.detect_imgsz, heatmaps=s.enable_heatmaps)
         self.rule_settings = RuleSettings(
-            window=s.rule_window_frames, min_hits=s.rule_min_hits, cooldown_s=s.alert_cooldown_seconds
+            window=s.rule_window_frames,
+            min_hits=s.rule_min_hits,
+            cooldown_s=s.alert_cooldown_seconds,
+            min_confidence=s.alert_min_confidence,
         )
         self.runners: dict[str, CameraRunner] = {}
         self.wake = threading.Event()

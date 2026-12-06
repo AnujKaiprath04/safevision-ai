@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 
 import { CameraStatusBadge } from "@/components/cameras/CameraStatusBadge";
 import { StreamView } from "@/components/cameras/StreamView";
+import { RecentAlerts } from "@/components/incidents/RecentAlerts";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,14 @@ export function LiveCameraPage() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
         {c ? <StreamView camera={c} /> : <Skeleton className="aspect-video" />}
         <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Open alerts</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <RecentAlerts cameraId={cameraId} />
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Status</CardTitle>

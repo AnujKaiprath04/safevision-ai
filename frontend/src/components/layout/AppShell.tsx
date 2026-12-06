@@ -4,6 +4,7 @@ import { Outlet } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { useAlertStream } from "@/hooks/useAlertStream";
 
 import { GlobalSearch } from "./GlobalSearch";
 import { Logo } from "./Logo";
@@ -15,6 +16,7 @@ import { UserMenu } from "./UserMenu";
 /** Signed-in layout: collapsible sidebar, top bar (search, notifications, profile) and the page. */
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  useAlertStream();
   return (
     <div className="flex min-h-svh">
       <a

@@ -51,6 +51,8 @@ class RuleSettings:
     fall_lying_ratio: float = 1.2  # width / height above this = lying
     fall_upright_ratio: float = 0.8  # below this = upright
     fall_window_s: float = 2.0  # the change upright -> lying must happen within this time
+    min_confidence: float = 0.0  # sightings below this confidence do not count
+    same_subject_iou: float = 0.2  # a new track id overlapping an alerted box this much is the same subject
 
 
 @dataclass
@@ -95,6 +97,7 @@ class _KeyState:
     incident_id: str | None = None
     last_update: float = 0.0
     hits_since_update: int = 0
+    box: tuple | None = None  # last subject box (person, or the violation box)
 
 
 def _contains(outer: tuple, inner: tuple) -> float:
@@ -103,6 +106,25 @@ def _contains(outer: tuple, inner: tuple) -> float:
     iy = max(0.0, min(outer[3], inner[3]) - max(outer[1], inner[1]))
     area = (inner[2] - inner[0]) * (inner[3] - inner[1])
     return (ix * iy) / area if area > 0 else 0.0
+
+
+def iou(a: tuple, b: tuple) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def _same_subject(a: tuple, b: tuple, s: RuleSettings) -> bool:
+    """Boxes overlap enough, or (small, fast-moving boxes) centres are within half a box of each other."""
+    if iou(a, b) >= s.same_subject_iou:
+        return True
+    dx = abs((a[0] + a[2]) - (b[0] + b[2])) / 2
+    dy = abs((a[1] + a[3]) - (b[1] + b[3])) / 2
+    w = max(a[2] - a[0], b[2] - b[0])
+    h = max(a[3] - a[1], b[3] - b[1])
+    return dx <= w / 2 and dy <= h / 2
 
 
 def owner_of(violation: Detection, people: list[Detection]) -> Detection | None:
@@ -227,6 +249,7 @@ class RuleEngine:
         self.frame_no += 1
         zmap = {str(z["_id"]): z for z in zones if z.get("active", True)}
         candidates = self._missing_ppe(dets, zmap) + self._restricted(dets, zmap) + self._falls(now, dets, zmap)
+        candidates = [c for c in candidates if c.evidence.confidence >= self.s.min_confidence]
 
         alerts: list[Alert] = []
         seen: list[Seen] = []
@@ -235,6 +258,9 @@ class RuleEngine:
             if st is None:
                 st = self.keys[c.key] = _KeyState(hits=deque(maxlen=self.s.window), first_seen=now)
             st.hits.append(self.frame_no)
+            st.box = (c.person or c.evidence).bbox
+            if st.alerted_at is None:
+                self._adopt_if_same_subject(c.key, st, now)
             recent = sum(1 for f in st.hits if f > self.frame_no - self.s.window)
 
             if st.alerted_at is not None and now - st.alerted_at < self.s.cooldown_s:
@@ -276,6 +302,21 @@ class RuleEngine:
             if stale and not cooling:
                 del self.keys[key]
         return alerts, seen
+
+    def _adopt_if_same_subject(self, key: tuple, st: _KeyState, now: float) -> None:
+        """Tracker ids churn (occlusion, video loops), and untracked keys use box positions.
+
+        If another key for the same rule, violation and zone alerted recently and its last box
+        overlaps this one, it is the same subject: share its incident instead of opening a new one.
+        """
+        for other_key, other in self.keys.items():
+            if other_key == key or other_key[:-1] != key[:-1] or other.alerted_at is None or other.box is None:
+                continue
+            if now - other.alerted_at >= self.s.cooldown_s or not _same_subject(other.box, st.box, self.s):
+                continue
+            st.alerted_at, st.incident_id, st.last_update = other.alerted_at, other.incident_id, other.last_update
+            st.first_seen = other.first_seen
+            return
 
     def attach_incident(self, key: tuple, incident_id: str) -> None:
         """Called after the incident is stored, so later sightings update it."""

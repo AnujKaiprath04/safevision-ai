@@ -65,8 +65,11 @@ class Settings(BaseSettings):
 
     # --- Alert rules (Phase 3) ---------------------------------------------
     # A violation must appear in `rule_min_hits` of the last `rule_window_frames` frames.
-    rule_window_frames: int = Field(5, ge=1, le=60)
-    rule_min_hits: int = Field(3, ge=1, le=60)
+    # Defaults at 5 FPS: seen in 6 of the last 10 frames (about 1.2 s in a 2 s window).
+    rule_window_frames: int = Field(10, ge=1, le=60)
+    rule_min_hits: int = Field(6, ge=1, le=60)
+    # A sighting only counts towards an alert at or above this confidence.
+    alert_min_confidence: float = Field(0.45, ge=0.05, le=0.99)
     # After an alert, the same person + rule stays quiet for this long.
     alert_cooldown_seconds: float = Field(60.0, ge=0, le=3600)
     # Pose model used to confirm falls; empty string = box-shape check only.

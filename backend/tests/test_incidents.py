@@ -223,4 +223,4 @@ def test_eigencam_on_real_model():
         pytest.skip("PPE weights not present")
     frame = np.random.default_rng(0).integers(0, 255, (240, 320, 3), dtype=np.uint8)
     cam = EigenCAM(ultralytics.YOLO(weights), imgsz=320)(frame)
-    assert cam.shape == (240, 320) and 0.0 <= cam.min() and cam.max() == pytest.approx(1.0)
+    assert cam.shape == (240, 320) and cam.min() >= 0.0 and cam.max() == pytest.approx(1.0)

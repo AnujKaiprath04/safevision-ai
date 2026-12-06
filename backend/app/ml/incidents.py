@@ -213,7 +213,7 @@ class IncidentWriter:
 
     def _heatmap_done(self, incident_id: ObjectId, key: str, xai: dict) -> None:
         trace_line = (
-            f"EigenCAM: {xai['evidence_share']:.0%} of the model's attention falls inside the flagged box "
+            f"EigenCAM: {xai['evidence_share']:.1%} of the model's attention falls inside the flagged box "
             f"({xai['attention_lift']}x what its size alone would get)"
         )
         doc = self.db.incidents.find_one_and_update(
