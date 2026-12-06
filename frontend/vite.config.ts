@@ -23,5 +23,13 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    exclude: ["e2e/**", "node_modules/**", "dist/**"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/test/**", "src/**/__tests__/**", "src/main.tsx"],
+      reporter: ["text-summary", "html"],
+      thresholds: { lines: 70 },
+    },
   },
 });

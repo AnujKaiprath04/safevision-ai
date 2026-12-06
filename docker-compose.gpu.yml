@@ -1,0 +1,20 @@
+# GPU override for the vision and video workers (NVIDIA GPU + NVIDIA Container Toolkit on the host):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# Builds PyTorch with CUDA (TORCH_INDEX="") instead of the CPU wheels. See docs/deploy-ec2.md.
+x-gpu: &gpu
+  build:
+    context: ./backend
+    dockerfile: Dockerfile.vision
+    args:
+      TORCH_INDEX: ""
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+services:
+  vision: *gpu
+  video-worker: *gpu

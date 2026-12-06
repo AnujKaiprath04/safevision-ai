@@ -25,9 +25,10 @@ log = get_logger(__name__)
 
 
 class EigenCAM:
-    def __init__(self, yolo: Any, imgsz: int = 640) -> None:
+    def __init__(self, yolo: Any, imgsz: int = 640, neutralise_border: bool = True) -> None:
         self.net = yolo.model  # ultralytics DetectionModel (torch.nn.Module)
         self.imgsz = imgsz
+        self.neutralise_border = neutralise_border  # off only for the evaluation's ablation
         head = self.net.model[-1]
         self.layers = [self.net.model[i] for i in head.f]
 
@@ -65,7 +66,7 @@ class EigenCAM:
             # the picture, and the first component often latches onto that frame. Neutralise a
             # one-cell border so the map follows content (median person-box lift 0.96x -> 1.76x
             # on 40 demo incidents).
-            if fh > 2 and fw > 2:
+            if self.neutralise_border and fh > 2 and fw > 2:
                 inner = proj[1:-1, 1:-1]
                 proj = np.pad(inner, 1, constant_values=float(np.median(proj)))
             proj = np.maximum(proj - np.median(proj), 0)  # keep the clearly-above-typical part
