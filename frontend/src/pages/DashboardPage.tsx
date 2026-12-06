@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ErrorState } from "@/components/states/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RecentAlerts } from "@/components/incidents/RecentAlerts";
 import { SeverityBadge } from "@/components/incidents/SeverityBadge";
@@ -71,7 +72,11 @@ function AlertSummary() {
 function CameraSummary({ isAdmin }: { isAdmin: boolean }) {
   const cameras = useCameras({ poll: true });
   if (cameras.isPending) return <Skeleton className="h-40" />;
-  const list = cameras.data ?? [];
+  // An error must not look like "no cameras", so it gets its own state.
+  if (cameras.isError) {
+    return <ErrorState error={cameras.error} onRetry={() => void cameras.refetch()} title="We couldn't load the cameras" />;
+  }
+  const list = cameras.data;
   if (list.length === 0) {
     return (
       <EmptyState

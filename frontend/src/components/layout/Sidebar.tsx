@@ -20,6 +20,7 @@ function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: b
     <NavLink
       to={item.to}
       onClick={onNavigate}
+      data-tour={`nav-${item.to.slice(1)}`}
       className={({ isActive }) =>
         cn(
           base,

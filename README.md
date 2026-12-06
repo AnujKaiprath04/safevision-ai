@@ -17,7 +17,7 @@ incident history in plain English.
 | 3 | WebSocket alerts, incident detail, XAI heatmaps, risk scoring | **In review** |
 | 4 | Analytics dashboard, CSV export | **In review** |
 | 5 | RAG Safety Copilot, LLM incident reports | **In review** |
-| 6 | Video analysis, settings, audit log page, landing page | Planned |
+| 6 | Video analysis, settings + model selector, audit log, landing page, onboarding tour | **In review** |
 | 7 | Tests, evaluation scripts, deployment | Planned |
 
 The full blueprint (problem statement, architecture, schema, API list) is in the project's blueprint doc.
@@ -100,9 +100,11 @@ GitHub Actions runs all of the above on every push and pull request, plus a Dock
 flowchart LR
   B["Browser: React 18 + Vite"] -->|"/api, /docs"| N["Nginx (frontend container)"]
   N --> A["FastAPI /api/v1"]
-  A --> M[("MongoDB: users, cameras, zones, incidents, compliance, documents, chats, reports, audit_logs")]
+  A --> M[("MongoDB: users, cameras, zones, incidents, compliance, documents, chats, reports, settings, video jobs, audit_logs")]
   A --> R[("Redis: tokens, rate limits, live frames, camera status, job queue")]
   R --> W["Celery worker: indexing, reports (WeasyPrint)"]
+  R --> VW["Video worker: offline clip analysis (YOLO)"]
+  VW --> M
   W --> CH[("ChromaDB: SOP passages + incident summaries")]
   A --> CH
   A -->|"Copilot answers"| G["Groq LLM (optional)"]
@@ -127,7 +129,7 @@ safevision-ai/
     app/ml/           vision pipeline: geometry, detector, runner, worker
     app/rag/          Copilot: chunking, embeddings, hybrid retrieval, LLM, cited answers
     app/reports/      report facts, validated narrative, HTML -> PDF
-    app/workers/      Celery app and tasks (indexing, reports)
+    app/workers/      Celery app and tasks (indexing, reports, video analysis)
     tests/            pytest suite
   frontend/           React 18 + TypeScript + Vite + Tailwind + shadcn/ui
     src/components/   ui (design system), layout (shell), states (empty/error/loading), auth guards

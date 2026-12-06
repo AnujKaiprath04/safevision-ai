@@ -28,7 +28,7 @@ export interface NavItem {
 const ALL: Role[] = ["admin", "manager", "officer"];
 
 /** Current build phase. Bump this as each phase is merged. */
-export const CURRENT_PHASE = 5;
+export const CURRENT_PHASE = 6;
 
 export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
@@ -53,7 +53,7 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: "Cameras & zones", to: "/cameras", icon: Camera, roles: ["admin"], phase: 2, description: "Add cameras, draw zones" },
       { label: "Users", to: "/users", icon: Users, roles: ["admin"], phase: 1, description: "Invite and manage people" },
-      { label: "Settings", to: "/settings", icon: Settings, roles: ["admin"], phase: 6, description: "Thresholds and preferences" },
+      { label: "Settings", to: "/settings", icon: Settings, roles: ALL, phase: 6, description: "Thresholds and preferences" },
       { label: "Audit log", to: "/audit", icon: ScrollText, roles: ["admin"], phase: 6, description: "Who did what, and when" },
     ],
   },
