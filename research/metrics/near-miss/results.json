@@ -1,0 +1,281 @@
+{
+  "scenes": {
+    "images_with_person_and_forklift": 46,
+    "operators": 43,
+    "people_on_foot": 69,
+    "on_foot_within_0.5": 22,
+    "on_foot_within_1.0": 35,
+    "on_foot_within_1.5": 50
+  },
+  "clips": 200,
+  "weights": "ppe-yolov8n.pt",
+  "results": [
+    {
+      "distance": 0.5,
+      "persistence": "Single frame",
+      "window": 1,
+      "min_hits": 1,
+      "alerts": 35,
+      "correct": 18,
+      "duplicates": 9,
+      "wrong": 8,
+      "gt_near_people": 22,
+      "precision": 0.514,
+      "recall": 0.818,
+      "precision_ci95": [
+        0.368,
+        0.667
+      ],
+      "recall_ci95": [
+        0.6,
+        0.966
+      ],
+      "wrong_per_hour": 24.0,
+      "wrong_per_hour_ci95": [
+        9.0,
+        42.0
+      ]
+    },
+    {
+      "distance": 0.5,
+      "persistence": "3 of 5 frames",
+      "window": 5,
+      "min_hits": 3,
+      "alerts": 30,
+      "correct": 18,
+      "duplicates": 6,
+      "wrong": 6,
+      "gt_near_people": 22,
+      "precision": 0.6,
+      "recall": 0.818,
+      "precision_ci95": [
+        0.444,
+        0.765
+      ],
+      "recall_ci95": [
+        0.6,
+        0.966
+      ],
+      "wrong_per_hour": 18.0,
+      "wrong_per_hour_ci95": [
+        6.0,
+        33.0
+      ]
+    },
+    {
+      "distance": 0.5,
+      "persistence": "6 of 10 frames (default)",
+      "window": 10,
+      "min_hits": 6,
+      "alerts": 22,
+      "correct": 16,
+      "duplicates": 1,
+      "wrong": 5,
+      "gt_near_people": 22,
+      "precision": 0.727,
+      "recall": 0.727,
+      "precision_ci95": [
+        0.529,
+        0.893
+      ],
+      "recall_ci95": [
+        0.5,
+        0.913
+      ],
+      "wrong_per_hour": 15.0,
+      "wrong_per_hour_ci95": [
+        3.0,
+        30.0
+      ]
+    },
+    {
+      "distance": 1.0,
+      "persistence": "Single frame",
+      "window": 1,
+      "min_hits": 1,
+      "alerts": 50,
+      "correct": 26,
+      "duplicates": 11,
+      "wrong": 13,
+      "gt_near_people": 35,
+      "precision": 0.52,
+      "recall": 0.743,
+      "precision_ci95": [
+        0.4,
+        0.64
+      ],
+      "recall_ci95": [
+        0.552,
+        0.892
+      ],
+      "wrong_per_hour": 39.0,
+      "wrong_per_hour_ci95": [
+        18.0,
+        66.0
+      ]
+    },
+    {
+      "distance": 1.0,
+      "persistence": "3 of 5 frames",
+      "window": 5,
+      "min_hits": 3,
+      "alerts": 42,
+      "correct": 26,
+      "duplicates": 7,
+      "wrong": 9,
+      "gt_near_people": 35,
+      "precision": 0.619,
+      "recall": 0.743,
+      "precision_ci95": [
+        0.474,
+        0.769
+      ],
+      "recall_ci95": [
+        0.552,
+        0.892
+      ],
+      "wrong_per_hour": 27.0,
+      "wrong_per_hour_ci95": [
+        9.0,
+        48.0
+      ]
+    },
+    {
+      "distance": 1.0,
+      "persistence": "6 of 10 frames (default)",
+      "window": 10,
+      "min_hits": 6,
+      "alerts": 29,
+      "correct": 20,
+      "duplicates": 1,
+      "wrong": 8,
+      "gt_near_people": 35,
+      "precision": 0.69,
+      "recall": 0.571,
+      "precision_ci95": [
+        0.481,
+        0.857
+      ],
+      "recall_ci95": [
+        0.367,
+        0.76
+      ],
+      "wrong_per_hour": 24.0,
+      "wrong_per_hour_ci95": [
+        9.0,
+        45.0
+      ]
+    },
+    {
+      "distance": 1.5,
+      "persistence": "Single frame",
+      "window": 1,
+      "min_hits": 1,
+      "alerts": 69,
+      "correct": 37,
+      "duplicates": 15,
+      "wrong": 17,
+      "gt_near_people": 50,
+      "precision": 0.536,
+      "recall": 0.74,
+      "precision_ci95": [
+        0.415,
+        0.653
+      ],
+      "recall_ci95": [
+        0.581,
+        0.881
+      ],
+      "wrong_per_hour": 51.0,
+      "wrong_per_hour_ci95": [
+        24.0,
+        84.0
+      ]
+    },
+    {
+      "distance": 1.5,
+      "persistence": "3 of 5 frames",
+      "window": 5,
+      "min_hits": 3,
+      "alerts": 56,
+      "correct": 36,
+      "duplicates": 8,
+      "wrong": 12,
+      "gt_near_people": 50,
+      "precision": 0.643,
+      "recall": 0.72,
+      "precision_ci95": [
+        0.506,
+        0.774
+      ],
+      "recall_ci95": [
+        0.541,
+        0.879
+      ],
+      "wrong_per_hour": 36.0,
+      "wrong_per_hour_ci95": [
+        15.0,
+        60.0
+      ]
+    },
+    {
+      "distance": 1.5,
+      "persistence": "6 of 10 frames (default)",
+      "window": 10,
+      "min_hits": 6,
+      "alerts": 43,
+      "correct": 31,
+      "duplicates": 1,
+      "wrong": 11,
+      "gt_near_people": 50,
+      "precision": 0.721,
+      "recall": 0.62,
+      "precision_ci95": [
+        0.556,
+        0.855
+      ],
+      "recall_ci95": [
+        0.447,
+        0.778
+      ],
+      "wrong_per_hour": 33.0,
+      "wrong_per_hour_ci95": [
+        15.0,
+        54.0
+      ]
+    }
+  ],
+  "paired_tests": [
+    {
+      "metric": "Precision",
+      "difference": 0.17,
+      "ci95": [
+        0.02,
+        0.291
+      ],
+      "p": 0.029
+    },
+    {
+      "metric": "Recall",
+      "difference": -0.171,
+      "ci95": [
+        -0.281,
+        -0.071
+      ],
+      "p": 0.002
+    },
+    {
+      "metric": "Wrong alerts / hour",
+      "difference": -15.0,
+      "ci95": [
+        -33.0,
+        -3.0
+      ],
+      "p": 0.036
+    }
+  ],
+  "wrong_reasons": {
+    "labelled operator": 5,
+    "no labelled forklift in the image": 3
+  }
+}

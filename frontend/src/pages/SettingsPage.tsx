@@ -1,4 +1,4 @@
-import { Bell, Check, Cpu, Lock, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
+import { Bell, Check, Cpu, Download, GraduationCap, Lock, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -14,7 +14,14 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useModels, useRuntimeSettings, useUpdateMe, useUpdateSettings } from "@/hooks/useSettings";
+import {
+  feedbackExportUrl,
+  useFeedbackStats,
+  useModels,
+  useRuntimeSettings,
+  useUpdateMe,
+  useUpdateSettings,
+} from "@/hooks/useSettings";
 import { formatDateTime } from "@/lib/format";
 import {
   type ModelFile,
@@ -50,6 +57,7 @@ function pick(s: Draft): Draft {
     rule_window_frames: s.rule_window_frames,
     rule_min_hits: s.rule_min_hits,
     alert_cooldown_seconds: s.alert_cooldown_seconds,
+    near_miss_distance: s.near_miss_distance,
     enable_heatmaps: s.enable_heatmaps,
     active_model: s.active_model,
     risk_weights: { ...s.risk_weights },
@@ -76,6 +84,7 @@ export function SettingsPage() {
       <div className="space-y-6">
         <NotificationsCard />
         <DetectionSettings isAdmin={isAdmin} />
+        {isAdmin && <FeedbackCard />}
       </div>
     </>
   );
@@ -210,6 +219,7 @@ function validate(d: Draft): Record<string, string> {
   range("rule_window_frames", 1, 60);
   range("rule_min_hits", 1, 60);
   range("alert_cooldown_seconds", 0, 3600);
+  range("near_miss_distance", 0, 5);
   if (!errs.rule_window_frames && !Number.isInteger(d.rule_window_frames)) errs.rule_window_frames = "Use a whole number.";
   if (!errs.rule_min_hits && !Number.isInteger(d.rule_min_hits)) errs.rule_min_hits = "Use a whole number.";
   if (!errs.rule_min_hits && !errs.rule_window_frames && d.rule_min_hits > d.rule_window_frames) {
@@ -352,6 +362,19 @@ function DetectionForm({ s, isAdmin }: { s: RuntimeSettings; isAdmin: boolean })
               defaultValue={defaults.rule_min_hits}
               error={errors.rule_min_hits}
             />
+            <NumberField
+              id="near-miss"
+              label="Forklift near-miss distance"
+              hint="Alert when a person on foot is this many body heights from a forklift. 0 turns it off."
+              value={draft.near_miss_distance}
+              onChange={(v) => set("near_miss_distance", v)}
+              min={0}
+              max={5}
+              step={0.25}
+              disabled={readOnly}
+              defaultValue={defaults.near_miss_distance}
+              error={errors.near_miss_distance}
+            />
             <div className="space-y-2">
               <span className="text-sm font-medium">Heatmaps</span>
               <label className="flex items-center gap-2 text-sm">
@@ -458,7 +481,7 @@ function ModelPicker({
           <Cpu className="size-4" aria-hidden="true" /> Detection model
         </h3>
         <p className="text-xs text-muted-foreground">
-          Metrics are from our own validation set (7 classes). Default {defaultModel}.
+          Metrics are from the Construction-PPE validation split (12 classes). Default {defaultModel}.
         </p>
       </div>
       {!isAdmin ? (
@@ -529,5 +552,70 @@ function ModelPicker({
         </div>
       )}
     </section>
+  );
+}
+
+const VIOLATION_NAMES: Record<string, string> = {
+  no_helmet: "No helmet",
+  no_vest: "No vest",
+  no_mask: "No mask",
+  no_goggle: "No goggles",
+  no_gloves: "No gloves",
+  no_boots: "No boots",
+  restricted_zone: "Restricted zone",
+  fall: "Fall",
+  near_miss: "Forklift near miss",
+};
+
+function FeedbackCard() {
+  const stats = useFeedbackStats(true);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <GraduationCap className="size-4" aria-hidden="true" /> Learning from false positives
+        </CardTitle>
+        <CardDescription>
+          Every alert an officer marks as a false positive keeps its frame. Download them as a training set to fine-tune the model
+          (see docs/phase-9.md); the before/after check shows whether it helped.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {stats.isPending ? (
+          <Skeleton className="h-16 w-full" />
+        ) : stats.isError ? (
+          <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
+        ) : stats.data.total === 0 ? (
+          <EmptyState
+            icon={GraduationCap}
+            title="No false positives marked yet"
+            description="When officers mark an alert as a false positive, it shows up here."
+          />
+        ) : (
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1 text-sm">
+              <p>
+                <span className="text-2xl font-semibold tabular-nums">{stats.data.with_frame}</span> usable examples
+                {stats.data.total > stats.data.with_frame && (
+                  <span className="text-muted-foreground"> ({stats.data.total - stats.data.with_frame} without a saved frame)</span>
+                )}
+              </p>
+              <p className="text-muted-foreground">
+                {Object.entries(stats.data.by_violation)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([v, n]) => `${VIOLATION_NAMES[v] ?? v}: ${n}`)
+                  .join(" · ")}
+                {stats.data.last_at && ` · last marked ${formatDateTime(stats.data.last_at)}`}
+              </p>
+            </div>
+            <Button asChild variant="outline" disabled={stats.data.with_frame === 0}>
+              <a href={feedbackExportUrl()} download>
+                <Download /> Download training set
+              </a>
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

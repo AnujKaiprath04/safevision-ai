@@ -137,7 +137,7 @@ def analyze(
             for d in dets:
                 if d.is_violation and d.confidence >= rule_settings.min_confidence:
                     sec[d.class_name] = sec.get(d.class_name, 0) + 1
-            alerts, seen = engine.update(t, dets, [zone])
+            alerts, seen = engine.update(t, dets, [zone], aspect=frame.shape[1] / frame.shape[0])
             for a in alerts:
                 fid = ObjectId()
                 persistence = max(0.0, a.confirmed_at - a.first_seen)
@@ -248,6 +248,7 @@ def run_job(db: Any, job_id: str) -> str:
                 min_hits=rt["rule_min_hits"],
                 cooldown_s=rt["alert_cooldown_seconds"],
                 min_confidence=rt["alert_min_confidence"],
+                near_miss_distance=rt["near_miss_distance"],
             ),
             risk_weights=rt["risk_weights"],
         )

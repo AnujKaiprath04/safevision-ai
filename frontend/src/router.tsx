@@ -15,6 +15,7 @@ import { LiveCameraPage } from "@/pages/LiveCameraPage";
 import { LivePage } from "@/pages/LivePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { ReportsPage } from "@/pages/ReportsPage";
+import { HandoverPage } from "@/pages/HandoverPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { ForbiddenPage, NotFoundPage } from "@/pages/StatusPages";
@@ -39,6 +40,7 @@ export const routes = [
           { path: "/live/:cameraId", element: <LiveCameraPage /> },
           { path: "/incidents", element: <IncidentsPage /> },
           { path: "/incidents/:incidentId", element: <IncidentDetailPage /> },
+          { path: "/handover", element: <HandoverPage /> },
           { path: "/copilot", element: <CopilotPage /> },
           { path: "/video", element: <VideoAnalysisPage /> },
           { path: "/video/:jobId", element: <VideoJobPage /> },

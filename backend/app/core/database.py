@@ -72,6 +72,16 @@ INDEXES: dict[str, list[IndexModel]] = {
     "documents": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
     "copilot_sessions": [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)], name="user_updated")],
     "reports": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
+    # Phase 9: shift handover summaries. One scheduled summary per shift, however often beat runs.
+    "handovers": [
+        IndexModel([("shift_start", DESCENDING), ("created_at", DESCENDING)], name="shift_desc"),
+        IndexModel(
+            [("shift_start", ASCENDING)],
+            unique=True,
+            partialFilterExpression={"source": "schedule"},
+            name="one_scheduled_per_shift",
+        ),
+    ],
     # Phase 6: runtime settings (one document) and offline video analysis.
     "video_jobs": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
     "video_findings": [IndexModel([("job_id", ASCENDING), ("t_start", ASCENDING)], name="job_t")],

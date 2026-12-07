@@ -17,10 +17,12 @@ const values = {
   rule_window_frames: 10,
   rule_min_hits: 6,
   alert_cooldown_seconds: 60,
+  near_miss_distance: 1,
   enable_heatmaps: true,
   active_model: "ppe-yolov8n.pt",
   risk_weights: { hazard: 0.35, zone: 0.25, repeat: 0.15, confidence: 0.15, persistence: 0.1 },
 };
+const feedback = { total: 3, with_frame: 2, by_violation: { no_helmet: 2, no_vest: 1 }, last_at: "2026-12-07T08:00:00Z" };
 const settings: RuntimeSettings = { ...values, version: 3, updated_at: null, updated_by_name: null, defaults: values };
 
 const models: ModelFile[] = [
@@ -48,6 +50,7 @@ describe("Settings page", () => {
     let patch: unknown = null;
     mockFetch((url, init) => {
       if (url.includes("/models")) return [200, models];
+      if (url.includes("/feedback")) return [200, feedback];
       if (url.includes("/settings") && init?.method === "PATCH") {
         patch = JSON.parse(String(init.body));
         return [200, { ...settings, alert_cooldown_seconds: 120, version: 4 }];
@@ -57,6 +60,8 @@ describe("Settings page", () => {
     renderPage(<SettingsPage />, "/settings");
     const cooldown = await screen.findByLabelText("Cooldown (seconds)");
     expect(await screen.findByText("YOLOv8n (CPU, 95 epochs)")).toBeInTheDocument();
+    expect(await screen.findByText(/No helmet: 2 · No vest: 1/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Download training set/ }).getAttribute("href")).toContain("/feedback/export?token=");
     expect(screen.getByText("0.771")).toBeInTheDocument();
     await userEvent.clear(cooldown);
     await userEvent.type(cooldown, "120");
@@ -66,7 +71,7 @@ describe("Settings page", () => {
 
   it("blocks saving when the risk weights don't add up to 1", async () => {
     signIn(makeUser({ role: "admin" }));
-    mockFetch((url) => (url.includes("/models") ? [200, models] : [200, settings]));
+    mockFetch((url) => (url.includes("/models") ? [200, models] : url.includes("/feedback") ? [200, feedback] : [200, settings]));
     renderPage(<SettingsPage />, "/settings");
     const hazard = await screen.findByLabelText("Hazard");
     await userEvent.clear(hazard);
@@ -77,7 +82,7 @@ describe("Settings page", () => {
 
   it("rejects more sightings than frames in the window", async () => {
     signIn(makeUser({ role: "admin" }));
-    mockFetch((url) => (url.includes("/models") ? [200, models] : [200, settings]));
+    mockFetch((url) => (url.includes("/models") ? [200, models] : url.includes("/feedback") ? [200, feedback] : [200, settings]));
     renderPage(<SettingsPage />, "/settings");
     const hits = await screen.findByLabelText("Sightings needed");
     await userEvent.clear(hits);
@@ -101,7 +106,9 @@ describe("Settings page", () => {
 
   it("shows an error with a retry when settings fail to load", async () => {
     signIn();
-    mockFetch(() => [500, { error: { code: "internal", message: "Database is down" } }]);
+    mockFetch((url) =>
+      url.includes("/feedback") ? [200, feedback] : [500, { error: { code: "internal", message: "Database is down" } }],
+    );
     renderPage(<SettingsPage />, "/settings");
     expect(await screen.findByText("We couldn't load the settings")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Try again/ })).toBeInTheDocument();

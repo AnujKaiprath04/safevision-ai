@@ -26,6 +26,7 @@ class SettingsPatch(BaseModel):
     rule_window_frames: int | None = Field(None, ge=1, le=60)
     rule_min_hits: int | None = Field(None, ge=1, le=60)
     alert_cooldown_seconds: float | None = Field(None, ge=0, le=3600)
+    near_miss_distance: float | None = Field(None, ge=0, le=5)
     enable_heatmaps: bool | None = None
     active_model: str | None = Field(None, min_length=1, max_length=100, pattern=r"^[\w.\-]+\.pt$")
     risk_weights: RiskWeightsPatch | None = None
@@ -37,6 +38,7 @@ class SettingsOut(BaseModel):
     rule_window_frames: int
     rule_min_hits: int
     alert_cooldown_seconds: float
+    near_miss_distance: float
     enable_heatmaps: bool
     active_model: str
     risk_weights: dict[str, float]
@@ -139,3 +141,10 @@ class VideoFindingOut(BaseModel):
     rule_trace: list[str]
     sightings: int
     bbox: list[float]
+
+
+class FeedbackStats(BaseModel):
+    total: int = Field(description="Incidents marked false positive (and not reopened)")
+    with_frame: int = Field(description="Of those, how many kept a clean frame, so they can be used for retraining")
+    by_violation: dict[str, int]
+    last_at: datetime | None = None

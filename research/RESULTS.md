@@ -200,3 +200,100 @@ Re-run: `python ml/eval/rag_ci.py`
 | Hybrid + reranker (default) − BM25 only | +0.161 | [+0.090, +0.238] | < 0.0005 |
 
 With 82 questions an interval this wide is expected; treat differences whose interval crosses 0 as not shown by this test set.
+
+## Forklift near miss
+
+Re-run: `python ml/eval/near_miss_eval.py --dataset <dir> --reuse-cache`
+
+### Forklift near-miss rule (simulated clips)
+
+Validation set: 46 images show both a person and a forklift; they hold 43 labelled operators (skipped by design) and 69 people on foot, of whom 22 / 35 / 50 are within 0.5 / 1.0 / 1.5 body heights of a forklift.
+
+200 clips of 6 s at 5 frames/s (20 min), detector ppe-yolov8n.pt + ByteTrack, confidence floor 0.45. Ground truth is the same geometric rule applied to the labelled boxes, so this measures detection, tracking and persistence, not whether the definition matches a safety officer's judgement. 95 % bootstrap intervals by clip.
+
+| Distance (body heights) | Persistence | Near people (GT) | Alerts | Correct | Duplicates | Wrong | Precision [95% CI] | Recall [95% CI] | Wrong / hour [95% CI] |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.5 | Single frame | 22 | 35 | 18 | 9 | 8 | 0.514 [0.37, 0.67] | 0.818 [0.60, 0.97] | 24 [9, 42] |
+| 0.5 | 3 of 5 frames | 22 | 30 | 18 | 6 | 6 | 0.600 [0.44, 0.77] | 0.818 [0.60, 0.97] | 18 [6, 33] |
+| 0.5 | 6 of 10 frames (default) | 22 | 22 | 16 | 1 | 5 | 0.727 [0.53, 0.89] | 0.727 [0.50, 0.91] | 15 [3, 30] |
+| 1 | Single frame | 35 | 50 | 26 | 11 | 13 | 0.520 [0.40, 0.64] | 0.743 [0.55, 0.89] | 39 [18, 66] |
+| 1 | 3 of 5 frames | 35 | 42 | 26 | 7 | 9 | 0.619 [0.47, 0.77] | 0.743 [0.55, 0.89] | 27 [9, 48] |
+| 1 | 6 of 10 frames (default) | 35 | 29 | 20 | 1 | 8 | 0.690 [0.48, 0.86] | 0.571 [0.37, 0.76] | 24 [9, 45] |
+| 1.5 | Single frame | 50 | 69 | 37 | 15 | 17 | 0.536 [0.41, 0.65] | 0.740 [0.58, 0.88] | 51 [24, 84] |
+| 1.5 | 3 of 5 frames | 50 | 56 | 36 | 8 | 12 | 0.643 [0.51, 0.77] | 0.720 [0.54, 0.88] | 36 [15, 60] |
+| 1.5 | 6 of 10 frames (default) | 50 | 43 | 31 | 1 | 11 | 0.721 [0.56, 0.85] | 0.620 [0.45, 0.78] | 33 [15, 54] |
+
+#### Paired test at 1 body heights: 6 of 10 frames minus single frame
+
+| Metric | Difference | 95% CI | p |
+| --- | --- | --- | --- |
+| Precision | +0.170 | [+0.020, +0.291] | 0.029 |
+| Recall | -0.171 | [-0.281, -0.071] | 0.002 |
+| Wrong alerts / hour | -15 | [-33, -3] | 0.036 |
+
+#### Why the default rule's wrong alerts at 1 body heights were wrong
+
+| Reason | Alerts |
+| --- | --- |
+| labelled operator | 5 |
+| no labelled forklift in the image | 3 |
+
+## Shift handover number check
+
+Re-run: `cd backend && python -m app.scripts.eval_handover`
+
+### Shift handover: number validator mutation test
+
+21 eight-hour shifts of synthetic demo incidents (189 incidents). The template notes contain 449 numbers; the validator flagged 0 of the 21 clean notes (false alarms). Each number was then corrupted one at a time. 95 % bootstrap intervals by shift.
+
+| Corruption | Mutants | Caught | Detection rate [95% CI] |
+| --- | --- | --- | --- |
+| Off by one (miscount) | 449 | 217 | 0.483 [0.43, 0.54] |
+| Times ten (digit slip) | 449 | 286 | 0.637 [0.59, 0.68] |
+| Invented number | 449 | 449 | 1.000 [1.00, 1.00] |
+| Real number, wrong place | 449 | 0 | 0.000 [0.00, 0.00] |
+
+The validator checks that every number is one the facts allow; it does not check which fact a number is attached to. So invented numbers and digit slips are caught, miscounts are caught unless the wrong count happens to equal another fact (common with small counts), and a real number in the wrong place is never caught. The structured fields shown beside the note (counts, open-incident table) come straight from the database, so they do not depend on the note.
+
+## Learning from false positives
+
+Re-run: `python ml/eval/feedback_loop.py --dataset <dir> --stage all`
+
+### Learning from false positives (simulated officer feedback)
+
+Feedback pool: 100 validation images as clips under noise seeds 7, 8, 9, alerting on every sighting at confidence 0.25 in a zone that needs helmet, vest, gloves, boots, goggles. The oracle officer marked 106 alerts false positive (93 frames from 41 distinct images; no_boots 36, no_gloves 18, no_goggle 4, no_helmet 42, no_vest 6). Both arms fine-tuned 10 epochs from the deployed weights (seed 0, CPU); feedback frames repeated 3 times.
+
+Held-out test: the other 100 validation images; alerts from 100 clips of 6 s (noise seed 7) with the app's default rule (6 of 10 frames, confidence 0.45). 95 % bootstrap intervals by clip. mAP is on the clean held-out images.
+
+| Model | Alerts | Wrong | Precision [95% CI] | Recall [95% CI] | Wrong / hour [95% CI] | mAP50-95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Deployed model (before) | 148 | 11 | 0.926 [0.88, 0.97] | 0.351 [0.29, 0.41] | 66 [30, 108] | 0.513 |
+| Control: fine-tuned, no feedback | 149 | 8 | 0.946 [0.90, 0.98] | 0.362 [0.29, 0.43] | 48 [18, 84] | 0.516 |
+| Fine-tuned with feedback | 144 | 7 | 0.951 [0.91, 0.99] | 0.351 [0.29, 0.42] | 42 [12, 78] | 0.517 |
+
+#### Paired tests on the same held-out clips
+
+| Comparison | Metric | Difference | 95% CI | p |
+| --- | --- | --- | --- | --- |
+| feedback - control | Precision | +0.005 | [-0.016, +0.029] | 0.793 |
+| feedback - control | Recall | -0.010 | [-0.023, +0.002] | 0.137 |
+| feedback - control | Wrong alerts / hour | -6 | [-24, +12] | 0.801 |
+| feedback - deployed | Precision | +0.026 | [-0.003, +0.060] | 0.113 |
+| feedback - deployed | Recall | +0.000 | [-0.013, +0.012] | 1.000 |
+| feedback - deployed | Wrong alerts / hour | -24 | [-54, +0] | 0.133 |
+| control - deployed | Precision | +0.021 | [-0.012, +0.058] | 0.189 |
+| control - deployed | Recall | +0.010 | [-0.006, +0.027] | 0.267 |
+| control - deployed | Wrong alerts / hour | -18 | [-54, +12] | 0.310 |
+
+#### Per-class AP (mAP50-95, held-out images)
+
+| Class | Deployed model (before) | Control: fine-tuned, no feedback | Fine-tuned with feedback |
+| --- | --- | --- | --- |
+| no_boots | 0.389 | 0.391 | 0.402 |
+| no_gloves | 0.422 | 0.428 | 0.413 |
+| no_goggle | 0.090 | 0.086 | 0.096 |
+| no_helmet | 0.311 | 0.337 | 0.334 |
+| no_vest | 0.581 | 0.588 | 0.556 |
+| Person | 0.757 | 0.767 | 0.763 |
+| helmet | 0.646 | 0.646 | 0.643 |
+| vest | 0.666 | 0.673 | 0.675 |

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api } from "@/lib/api";
-import type { AuditLog, ModelFile, NotificationPrefs, Page, RuntimeSettings, RuntimeSettingsValues, User } from "@/lib/types";
+import { api, authedMediaUrl } from "@/lib/api";
+import type { AuditLog, FeedbackStats, ModelFile, NotificationPrefs, Page, RuntimeSettings, RuntimeSettingsValues, User } from "@/lib/types";
 import { useAuthStore } from "@/stores/auth";
 
 export function useRuntimeSettings() {
@@ -18,6 +18,12 @@ export function useUpdateSettings() {
     },
   });
 }
+
+export function useFeedbackStats(enabled: boolean) {
+  return useQuery({ queryKey: ["feedback-stats"], queryFn: () => api<FeedbackStats>("/feedback"), enabled });
+}
+
+export const feedbackExportUrl = () => authedMediaUrl("/feedback/export");
 
 export function useModels(enabled: boolean) {
   return useQuery({ queryKey: ["models"], queryFn: () => api<ModelFile[]>("/models"), enabled });

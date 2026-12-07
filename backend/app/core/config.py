@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     alert_min_confidence: float = Field(0.45, ge=0.05, le=0.99)
     # After an alert, the same person + rule stays quiet for this long.
     alert_cooldown_seconds: float = Field(60.0, ge=0, le=3600)
+    # Near miss: a person's feet within this many body heights of a forklift (0 turns the rule off).
+    # Body height is the person's box height, so the distance scales with how far the person is from the camera.
+    near_miss_distance: float = Field(1.0, ge=0, le=5)
     # Pose model used to confirm falls; empty string = box-shape check only.
     fall_pose_model: str = "yolo26n-pose.pt"
     # EigenCAM heatmap for each new incident (runs in a background thread).
@@ -96,6 +99,12 @@ class Settings(BaseSettings):
     # Celery runs indexing and report jobs; tests and small setups can run them inline.
     celery_eager: bool = False
 
+    # --- Shift handover (Phase 9) -------------------------------------------
+    # Local start times of each shift, and the site's IANA time zone. A handover summary is written
+    # automatically a few minutes after each shift ends.
+    shift_starts: str = "06:00,14:00,22:00"
+    site_timezone: str = "UTC"
+
     # --- Seed / demo -------------------------------------------------------
     seed_admin_email: str = "admin@safevision.example.com"
     seed_admin_password: str | None = None
@@ -104,6 +113,22 @@ class Settings(BaseSettings):
     @classmethod
     def _upper(cls, v: str) -> str:
         return v.upper()
+
+    @field_validator("shift_starts")
+    @classmethod
+    def _shifts(cls, v: str) -> str:
+        from app.reports.handover import parse_shift_starts
+
+        parse_shift_starts(v)
+        return v
+
+    @field_validator("site_timezone")
+    @classmethod
+    def _tz(cls, v: str) -> str:
+        from zoneinfo import ZoneInfo
+
+        ZoneInfo(v)
+        return v
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -9,7 +9,21 @@
     "map50": 0.7706,
     "map50_95": 0.5442,
     "latency_ms": 37.49,
-    "source": "GitHub Actions run 47619971735 (cpu-yolov8n)"
+    "source": "GitHub Actions run 47619971735 (cpu-yolov8n)",
+    "names": [
+      "helmet",
+      "gloves",
+      "vest",
+      "boots",
+      "goggles",
+      "Person",
+      "no_helmet",
+      "no_goggle",
+      "no_gloves",
+      "no_boots",
+      "forklift",
+      "no_vest"
+    ]
   },
   "ppe-yolo26n.pt": {
     "label": "YOLO26n PPE baseline (7 epochs)",
@@ -20,6 +34,20 @@
     "map50": 0.6766,
     "map50_95": 0.4628,
     "latency_ms": 44.45,
-    "source": "Phase 2 baseline (phase2-baseline-y26n)"
+    "source": "Phase 2 baseline (phase2-baseline-y26n)",
+    "names": [
+      "helmet",
+      "gloves",
+      "vest",
+      "boots",
+      "goggles",
+      "Person",
+      "no_helmet",
+      "no_goggle",
+      "no_gloves",
+      "no_boots",
+      "forklift",
+      "no_vest"
+    ]
   }
 }

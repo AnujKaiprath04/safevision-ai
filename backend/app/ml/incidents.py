@@ -25,6 +25,7 @@ from pymongo import UpdateOne
 
 from app.core.logging import get_logger
 from app.ml import annotate
+from app.ml.detector import Detection
 from app.ml.keys import INCIDENT_CHANNEL
 from app.ml.risk import compute_risk
 from app.ml.rules import Alert
@@ -32,7 +33,12 @@ from app.services.storage import path_for
 
 log = get_logger(__name__)
 
-RULE_LABELS = {"missing_ppe": "Missing PPE", "restricted_zone": "Restricted zone", "fall": "Possible fall"}
+RULE_LABELS = {
+    "missing_ppe": "Missing PPE",
+    "restricted_zone": "Restricted zone",
+    "fall": "Possible fall",
+    "near_miss": "Forklift near miss",
+}
 VIOLATION_LABELS = {
     "no_helmet": "No helmet",
     "no_vest": "No vest",
@@ -42,7 +48,14 @@ VIOLATION_LABELS = {
     "no_mask": "No mask",
     "restricted_zone": "Entered restricted zone",
     "fall": "Person down",
+    "near_miss": "Near miss with forklift",
 }
+
+
+def frame_detections(dets: list[Detection]) -> list[dict[str, Any]]:
+    return [
+        {"class_name": d.class_name, "confidence": round(d.confidence, 4), "bbox": [round(v, 5) for v in d.bbox]} for d in dets
+    ]
 
 
 def build_incident(
@@ -90,6 +103,10 @@ def build_incident(
         "rule_trace": trace,
         "model_version": model,
         "snapshot_key": f"incidents/{oid}/snapshot.jpg",
+        # The clean frame and everything the model saw in it: if an officer marks the incident a false
+        # positive, this becomes a retraining example (see app.scripts.export_feedback).
+        "frame_key": None,
+        "frame_detections": [],
         "heatmap_key": None,
         "xai": None,
         "timings": {
@@ -207,10 +224,23 @@ class IncidentWriter:
             {"camera_id": ObjectId(camera_id), "violation": violation, "created_at": {"$gte": since}}
         )
 
-    def create(self, alert: Alert, camera_id: str, camera_name: str, clean: np.ndarray, frame_ts: datetime, model: str) -> str:
+    def create(
+        self,
+        alert: Alert,
+        camera_id: str,
+        camera_name: str,
+        clean: np.ndarray,
+        frame_ts: datetime,
+        model: str,
+        dets: list[Detection] | None = None,
+    ) -> str:
         repeats = self.repeats_24h(camera_id, alert.violation)
         doc = build_incident(alert, camera_id, camera_name, frame_ts, model, repeats, self.risk_weights)
         _write_jpeg(doc["snapshot_key"], annotate.draw_incident(clean, alert.evidence, alert.person, doc["title"]))
+        if dets is not None:
+            doc["frame_key"] = f"incidents/{doc['_id']}/frame.jpg"
+            doc["frame_detections"] = frame_detections(dets)
+            _write_jpeg(doc["frame_key"], clean, 92)
         self.db.incidents.insert_one(doc)
         self.redis.publish(INCIDENT_CHANNEL, event_payload(doc))
         log.info(

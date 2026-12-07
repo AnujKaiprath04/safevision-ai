@@ -119,7 +119,7 @@ export const CRITICALITY_LABELS: Record<number, string> = {
 
 export type Severity = "low" | "medium" | "high" | "critical";
 export type IncidentStatus = "open" | "acknowledged" | "resolved" | "false_positive";
-export type IncidentRule = "missing_ppe" | "restricted_zone" | "fall";
+export type IncidentRule = "missing_ppe" | "restricted_zone" | "fall" | "near_miss";
 export type IncidentAction = "acknowledge" | "resolve" | "false_positive" | "reopen";
 
 export interface IncidentSummary {
@@ -209,6 +209,7 @@ export const RULE_LABELS: Record<IncidentRule, string> = {
   missing_ppe: "Missing safety gear",
   restricted_zone: "Restricted zone",
   fall: "Possible fall",
+  near_miss: "Forklift near miss",
 };
 
 // ---- Analytics (Phase 4) -------------------------------------------------------------------
@@ -411,9 +412,17 @@ export interface RuntimeSettingsValues {
   rule_window_frames: number;
   rule_min_hits: number;
   alert_cooldown_seconds: number;
+  near_miss_distance: number;
   enable_heatmaps: boolean;
   active_model: string;
   risk_weights: Record<RiskWeightKey, number>;
+}
+
+export interface FeedbackStats {
+  total: number;
+  with_frame: number;
+  by_violation: Record<string, number>;
+  last_at: string | null;
 }
 
 export interface RuntimeSettings extends RuntimeSettingsValues {
@@ -502,4 +511,55 @@ export interface VideoFinding {
   rule_trace: string[];
   sightings: number;
   bbox: number[];
+}
+
+// ---- Phase 9: shift handover -----------------------------------------------------------------
+
+export interface HandoverOpenItem {
+  id: string;
+  title: string;
+  severity: Severity;
+  risk_score: number | null;
+  zone: string;
+  camera: string | null;
+  detected_label: string;
+  age_s: number;
+  acknowledged: boolean;
+}
+
+export interface HandoverFacts {
+  incidents: number;
+  severe: number;
+  by_severity: Record<Severity, number>;
+  previous_shift_incidents: number;
+  violations: { label: string; incidents: number }[];
+  hotspots: { zone: string; camera: string | null; incidents: number; severe: number }[];
+  closed_in_shift: number;
+  false_positives_in_shift: number;
+  open_at_end: number;
+  unacknowledged_at_end: number;
+  severe_open_at_end: number;
+  oldest_open_age_s: number | null;
+  open_items: HandoverOpenItem[];
+}
+
+export interface Handover {
+  id: string;
+  source: "schedule" | "manual";
+  shift_label: string;
+  shift_start: string;
+  shift_end: string;
+  until: string;
+  tz: string;
+  status: ReportStatus;
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+  requested_by_name: string | null;
+  facts: HandoverFacts | null;
+  narrative: ReportNarrative | null;
+  validation: ReportValidation | null;
+  received_by_name: string | null;
+  received_at: string | null;
+  received_note: string | null;
 }

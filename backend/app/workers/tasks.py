@@ -50,6 +50,32 @@ def generate_report(report_id: str) -> str:
     return asyncio.run(main())
 
 
+def _run_async(fn: Any, *args: Any) -> Any:
+    async def main() -> Any:
+        s = get_settings()
+        client: AsyncMongoClient = AsyncMongoClient(s.mongo_uri, tz_aware=True)
+        try:
+            return await fn(client[s.mongo_db], *args)
+        finally:
+            await client.close()
+
+    return asyncio.run(main())
+
+
+@celery.task(name="app.workers.tasks.generate_handover")
+def generate_handover(handover_id: str) -> str:
+    from app.reports.handover import run_handover
+
+    return _run_async(run_handover, handover_id)
+
+
+@celery.task(name="app.workers.tasks.handover_due")
+def handover_due() -> str | None:
+    from app.reports.handover import ensure_scheduled
+
+    return _run_async(ensure_scheduled)
+
+
 @celery.task(name="app.workers.tasks.analyze_video")
 def analyze_video(job_id: str) -> str:
     """Runs on the `video` queue, served by the vision image (it has PyTorch)."""

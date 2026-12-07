@@ -31,6 +31,7 @@ class Rule(StrEnum):
     MISSING_PPE = "missing_ppe"
     RESTRICTED_ZONE = "restricted_zone"
     FALL = "fall"
+    NEAR_MISS = "near_miss"
 
 
 class Action(StrEnum):

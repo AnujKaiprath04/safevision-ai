@@ -1,20 +1,24 @@
 """Runtime settings, the model selector and the audit log."""
 
+import asyncio
 import re
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from pydantic import ValidationError
 
-from app.api.deps import AdminUser, CurrentUser, Db
-from app.core.errors import FieldValidationError
+from app.api.deps import AdminUser, CurrentUser, Db, StreamUser
+from app.core.errors import FieldValidationError, ForbiddenError
 from app.core.rate_limit import client_ip
 from app.core.redis import get_redis
+from app.ml.feedback import write_set
 from app.ml.keys import CONTROL_CHANNEL
-from app.models.admin import AuditLogOut, ModelOut, SettingsOut, SettingsPatch
+from app.models.admin import AuditLogOut, FeedbackStats, ModelOut, SettingsOut, SettingsPatch
 from app.models.common import Page, PageParams, parse_object_id, parse_sort
+from app.models.user import Role
 from app.services import audit_service, settings_service
+from app.services.storage import path_for
 
 router = APIRouter(tags=["settings"])
 
@@ -98,3 +102,50 @@ async def audit_logs(
 @router.get("/audit-logs/actions", response_model=list[str], summary="Distinct action names, for the filter")
 async def audit_actions(admin: AdminUser, db: Db) -> list[str]:
     return sorted(await db.audit_logs.distinct("action"))
+
+
+# ---- Learning from false positives (Phase 9) --------------------------------------------------
+
+
+@router.get("/feedback", response_model=FeedbackStats, summary="False-positive feedback collected for retraining")
+async def feedback_stats(admin: AdminUser, db: Db) -> FeedbackStats:
+    total = await db.feedback.count_documents({"label": "false_positive"})
+    with_frame = await db.feedback.count_documents({"label": "false_positive", "frame_key": {"$ne": None}})
+    by_violation = {
+        r["_id"]: r["n"]
+        async for r in await db.feedback.aggregate(
+            [{"$match": {"label": "false_positive"}}, {"$group": {"_id": "$violation", "n": {"$sum": 1}}}]
+        )
+    }
+    last = await db.feedback.find_one({"label": "false_positive"}, sort=[("at", -1)])
+    return FeedbackStats(total=total, with_frame=with_frame, by_violation=by_violation, last_at=last["at"] if last else None)
+
+
+@router.get("/feedback/export", summary="Download false positives as a YOLO hard-negative set (zip; token in query)")
+async def feedback_export(request: Request, user: StreamUser, db: Db) -> Response:
+    if user.get("role") != Role.ADMIN.value:
+        raise ForbiddenError("Only admins can export training data")
+    rows = [r async for r in db.feedback.find({"label": "false_positive"}).sort("at", 1)]
+
+    def read_frame(key: str) -> bytes | None:
+        p = path_for(key)
+        return p.read_bytes() if p.is_file() else None
+
+    data, summary = await asyncio.to_thread(write_set, rows, read_frame, settings_service.class_names)
+    await audit_service.record(
+        db,
+        action="feedback.export",
+        entity_type="feedback",
+        actor=user,
+        changes={"examples": summary["examples"]},
+        ip=client_ip(request),
+    )
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": 'attachment; filename="safevision-false-positives.zip"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

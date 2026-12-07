@@ -1,0 +1,226 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.15.0+cu132",
+    "device": "cpu",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "threads": 3
+  },
+  "collected": {
+    "examples": 106,
+    "frames": 93,
+    "unique_images": 41,
+    "by_violation": {
+      "no_boots": 36,
+      "no_helmet": 42,
+      "no_vest": 6,
+      "no_gloves": 18,
+      "no_goggle": 4
+    }
+  },
+  "epochs": 10,
+  "repeat": 3,
+  "seed": 0,
+  "arms": {
+    "deployed": {
+      "weights": "/home/user/safevision-ai/ml/weights/ppe-yolov8n.pt",
+      "alerts": 148,
+      "wrong": 11,
+      "precision": 0.9256756756756757,
+      "precision_ci95": [
+        0.8793074519787086,
+        0.965034965034965
+      ],
+      "recall": 0.35128205128205126,
+      "recall_ci95": [
+        0.2867812985019968,
+        0.41420118343195267
+      ],
+      "wrong_per_hour": 66.0,
+      "wrong_per_hour_ci95": [
+        30.0,
+        108.0
+      ],
+      "map50_95": 0.5129,
+      "map50": 0.7366,
+      "per_class_map50_95": {
+        "helmet": 0.6459,
+        "gloves": 0.6808,
+        "vest": 0.6657,
+        "boots": 0.5915,
+        "goggles": 0.5523,
+        "Person": 0.7568,
+        "no_helmet": 0.3106,
+        "no_goggle": 0.0902,
+        "no_gloves": 0.422,
+        "no_boots": 0.3892,
+        "forklift": 0.4688,
+        "no_vest": 0.5807
+      }
+    },
+    "control": {
+      "weights": "/tmp/safevision-feedback-loop/runs/control-s0/weights/best.pt",
+      "alerts": 149,
+      "wrong": 8,
+      "precision": 0.9463087248322147,
+      "precision_ci95": [
+        0.9008961088748323,
+        0.9819277108433735
+      ],
+      "recall": 0.36153846153846153,
+      "recall_ci95": [
+        0.294764452401274,
+        0.42791352767769403
+      ],
+      "wrong_per_hour": 48.0,
+      "wrong_per_hour_ci95": [
+        18.0,
+        84.0
+      ],
+      "map50_95": 0.5161,
+      "map50": 0.745,
+      "per_class_map50_95": {
+        "helmet": 0.6465,
+        "gloves": 0.6686,
+        "vest": 0.6729,
+        "boots": 0.5862,
+        "goggles": 0.5336,
+        "Person": 0.7669,
+        "no_helmet": 0.3374,
+        "no_goggle": 0.0855,
+        "no_gloves": 0.4276,
+        "no_boots": 0.3912,
+        "forklift": 0.4893,
+        "no_vest": 0.5878
+      }
+    },
+    "feedback": {
+      "weights": "/tmp/safevision-feedback-loop/runs/feedback-s0/weights/best.pt",
+      "alerts": 144,
+      "wrong": 7,
+      "precision": 0.9513888888888888,
+      "precision_ci95": [
+        0.9074007936507937,
+        0.9861135057471264
+      ],
+      "recall": 0.35128205128205126,
+      "recall_ci95": [
+        0.2866897210483677,
+        0.4157620368295234
+      ],
+      "wrong_per_hour": 42.0,
+      "wrong_per_hour_ci95": [
+        12.0,
+        78.14999999999918
+      ],
+      "map50_95": 0.5166,
+      "map50": 0.743,
+      "per_class_map50_95": {
+        "helmet": 0.6433,
+        "gloves": 0.68,
+        "vest": 0.6751,
+        "boots": 0.603,
+        "goggles": 0.5241,
+        "Person": 0.7635,
+        "no_helmet": 0.3335,
+        "no_goggle": 0.0964,
+        "no_gloves": 0.4126,
+        "no_boots": 0.4018,
+        "forklift": 0.5093,
+        "no_vest": 0.5564
+      }
+    }
+  },
+  "tests": [
+    {
+      "compare": "feedback - control",
+      "metric": "Precision",
+      "difference": 0.005080164056674108,
+      "ci95": [
+        -0.01593984668335423,
+        0.02888413414608271
+      ],
+      "p": 0.793
+    },
+    {
+      "compare": "feedback - control",
+      "metric": "Recall",
+      "difference": -0.010256410256410275,
+      "ci95": [
+        -0.02295991672531081,
+        0.0023926320390136283
+      ],
+      "p": 0.137
+    },
+    {
+      "compare": "feedback - control",
+      "metric": "Wrong alerts / hour",
+      "difference": -6.0,
+      "ci95": [
+        -24.0,
+        12.0
+      ],
+      "p": 0.801
+    },
+    {
+      "compare": "feedback - deployed",
+      "metric": "Precision",
+      "difference": 0.025713213213213182,
+      "ci95": [
+        -0.0025492562744218452,
+        0.060122765082916085
+      ],
+      "p": 0.113
+    },
+    {
+      "compare": "feedback - deployed",
+      "metric": "Recall",
+      "difference": 0.0,
+      "ci95": [
+        -0.012598474528350329,
+        0.012255277878022384
+      ],
+      "p": 1.0
+    },
+    {
+      "compare": "feedback - deployed",
+      "metric": "Wrong alerts / hour",
+      "difference": -24.0,
+      "ci95": [
+        -54.0,
+        0.0
+      ],
+      "p": 0.133
+    },
+    {
+      "compare": "control - deployed",
+      "metric": "Precision",
+      "difference": 0.020633049156539074,
+      "ci95": [
+        -0.012379810238847704,
+        0.05784341310895055
+      ],
+      "p": 0.189
+    },
+    {
+      "compare": "control - deployed",
+      "metric": "Recall",
+      "difference": 0.010256410256410275,
+      "ci95": [
+        -0.005622036760407878,
+        0.026666666666666672
+      ],
+      "p": 0.267
+    },
+    {
+      "compare": "control - deployed",
+      "metric": "Wrong alerts / hour",
+      "difference": -18.0,
+      "ci95": [
+        -54.0,
+        12.0
+      ],
+      "p": 0.31
+    }
+  ]
+}

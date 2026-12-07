@@ -124,6 +124,8 @@ async def apply_action(
                 "confidence": doc["confidence"],
                 "bbox": doc["bbox"],
                 "snapshot_key": doc.get("snapshot_key"),
+                "frame_key": doc.get("frame_key"),
+                "frame_detections": doc.get("frame_detections") or [],
                 "model_version": doc.get("model_version"),
                 "note": note,
                 "by": user["_id"],
