@@ -15,13 +15,26 @@ from common import METRICS, ROOT
 SECTIONS = [
     ("Detector", METRICS / "comparison.md", "ml/training/evaluate.py + compare.py (GitHub Actions training runs)"),
     ("Live pipeline speed", METRICS / "benchmark" / "RESULTS.md", "python ml/eval/benchmark.py"),
+    (
+        "Detector speed on one machine",
+        METRICS / "benchmark-same-runner" / "RESULTS.md",
+        "push a bench/<name> branch (.github/workflows/bench.yml)",
+    ),
     ("Temporal rule ablation", METRICS / "rule-ablation" / "RESULTS.md", "python ml/eval/rule_ablation.py --dataset <dir>"),
+    (
+        "Temporal rule on real footage",
+        METRICS / "real-footage" / "RESULTS.md",
+        "python ml/eval/real_footage.py --videos <dir> --labels <csv> (see docs/real-footage-test.md)",
+    ),
     ("Explainability (EigenCAM)", METRICS / "xai" / "RESULTS.md", "python ml/eval/xai_eval.py --dataset <dir>"),
     ("Retrieval (Safety Copilot)", METRICS / "rag" / "RESULTS.md", "cd backend && python -m app.rag.eval"),
+    ("Retrieval uncertainty", METRICS / "rag-ci" / "RESULTS.md", "python ml/eval/rag_ci.py"),
 ]
 # Where the committed numbers came from, when not from the build machine.
 NOTES = {
-    "Retrieval (Safety Copilot)": "These numbers: GitHub Actions run 47675375649 (job rag-smoke) with the real models.",
+    "Retrieval (Safety Copilot)": "These numbers: GitHub Actions run 47679987227 (job rag-smoke) with the real models.",
+    "Detector speed on one machine": "These numbers: GitHub Actions run 47679068795 (Benchmark), one runner for every "
+    "model, weights from Train run 47619971735. Use this table, not the Detector table, to compare latency.",
 }
 
 

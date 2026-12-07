@@ -13,6 +13,9 @@ against the ground-truth boxes, which do not depend on the model:
     weights. A faithful explanation must change, so its lift should fall towards 1.
   * Border ablation: the trained model without the one-cell border neutralisation added in Phase 3.
 
+Uncertainty: 95 % percentile-bootstrap intervals resample whole images (boxes in one image move together), and
+paired bootstrap tests compare two heatmaps on the same images.
+
 Writes research/metrics/xai/{results.json,RESULTS.md} and research/figures/xai_examples.png.
 """
 
@@ -25,6 +28,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from common import FIGURES, ROOT, environment, load_val, md_table, write
+from stats import bootstrap_ci, bootstrap_diff, fmt_p
 
 GROUPS = {
     "Person": {"Person"},
@@ -103,6 +107,7 @@ def main() -> None:
     lifts = {v: {g: [] for g in GROUPS} for v in variants}
     hits = {v: [] for v in variants}
     chance: list[float] = []
+    units: list[dict] = []  # per image, for the bootstrap
     examples = []
     for i, smp in enumerate(samples):
         img = cv2.imread(str(smp.image))
@@ -110,29 +115,80 @@ def main() -> None:
         mask = union_mask(smp.gt, h, w)
         chance.append(float(mask.mean()))
         cams = {}
+        unit: dict = {"chance": float(mask.mean())}
         for v, cam_fn in variants.items():
             cam = cam_fn(img)
             cams[v] = cam
+            unit[v] = {"lifts": {g: [] for g in GROUPS}}
             for g, classes in GROUPS.items():
                 for gt in smp.gt:
                     if gt.cls in classes:
                         x = lift(cam, gt.box)
                         if x is not None:
                             lifts[v][g].append(x)
+                            unit[v]["lifts"][g].append(x)
             y, x = np.unravel_index(int(np.argmax(cam)), cam.shape)
             hits[v].append(bool(mask[y, x]))
+            unit[v]["hit"] = bool(mask[y, x])
+        units.append(unit)
         if len(examples) < 4 and sum(g.cls == "Person" for g in smp.gt) >= 2 and i % 7 == 0:
             examples.append((img, cams))
         if i % 25 == 0:
             print(f"  {i + 1}/{len(samples)} images")
 
     results = {v: summarise(lifts[v], hits[v]) for v in variants}
+
+    def median_lift(v: str, g: str):
+        return lambda us: (
+            statistics.median(x for u in us for x in u[v]["lifts"][g]) if any(u[v]["lifts"][g] for u in us) else None
+        )
+
+    def pointing(v: str):
+        return lambda us: sum(u[v]["hit"] for u in us) / len(us)
+
+    def chance_rate(us):
+        return sum(u["chance"] for u in us) / len(us)
+
+    for v in variants:
+        for g in GROUPS:
+            results[v][g]["median_lift_ci95"] = [round(x, 2) for x in bootstrap_ci(units, median_lift(v, g))]
+        results[v]["pointing_game_ci95"] = [round(x, 3) for x in bootstrap_ci(units, pointing(v))]
+
     rows = []
     for v, r in results.items():
         rows.append(
-            [v, *[f"{r[g]['median_lift']}× ({r[g]['share_above_1']:.0%} > 1)" for g in GROUPS], f"{r['pointing_game']:.1%}"]
+            [
+                v,
+                *[
+                    f"{r[g]['median_lift']}× [{r[g]['median_lift_ci95'][0]:.2f}, {r[g]['median_lift_ci95'][1]:.2f}]"
+                    f" ({r[g]['share_above_1']:.0%} > 1)"
+                    for g in GROUPS
+                ],
+                f"{r['pointing_game']:.1%} [{r['pointing_game_ci95'][0]:.1%}, {r['pointing_game_ci95'][1]:.1%}]",
+            ]
         )
-    rows.append(["Random point (chance)", "1.00×", "1.00×", "1.00×", f"{statistics.mean(chance):.1%}"])
+    ch_ci = bootstrap_ci(units, chance_rate)
+    rows.append(
+        ["Random point (chance)", "1.00×", "1.00×", "1.00×", f"{statistics.mean(chance):.1%} [{ch_ci[0]:.1%}, {ch_ci[1]:.1%}]"]
+    )
+
+    # Paired tests on the same images.
+    head = "Head (helmet / no_helmet)"
+    trained, nofix, rand = pointing("Trained model"), pointing("Trained, no border fix"), pointing("Randomised weights")
+    lift_t, lift_r = median_lift("Trained model", head), median_lift("Randomised weights", head)
+    comparisons = [
+        ("Pointing game: trained − chance", lambda us: trained(us) - chance_rate(us)),
+        ("Pointing game: trained − no border fix", lambda us: trained(us) - nofix(us)),
+        ("Pointing game: trained − randomised", lambda us: trained(us) - rand(us)),
+        ("Median head lift: trained − randomised", lambda us: lift_t(us) - lift_r(us)),
+    ]
+    tests = []
+    for label, fn in comparisons:
+        d = bootstrap_diff(units, fn)
+        tests.append({"comparison": label, "difference": round(d[0], 3), "ci95": [round(d[1], 3), round(d[2], 3)], "p": d[3]})
+    test_rows = [
+        [t["comparison"], f"{t['difference']:+.3f}", f"[{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}]", fmt_p(t["p"])] for t in tests
+    ]
     counts = ", ".join(f"{g}: {results['Trained model'][g]['boxes']}" for g in GROUPS)
     table = "\n\n".join(
         [
@@ -140,7 +196,10 @@ def main() -> None:
             f"{len(samples)} validation images, weights {Path(args.weights).name}. Ground-truth boxes ({counts}). "
             "Lift = share of heat in the box / share of the image the box covers (1.0 = no focus). "
             "Pointing game = hottest pixel inside any labelled object.",
-            md_table(["Heatmap", *[f"Median lift: {g}" for g in GROUPS], "Pointing game"], rows),
+            md_table(["Heatmap", *[f"Median lift [95% CI]: {g}" for g in GROUPS], "Pointing game [95% CI]"], rows),
+            "95% CI: percentile bootstrap over images (2,000 resamples).",
+            "## Paired comparisons (same images)",
+            md_table(["Comparison", "Difference", "95% CI", "p (two-sided)"], test_rows),
             "Randomised weights = every layer re-initialised (Adebayo et al., 2018). A heatmap that still focused on "
             "objects after this would be showing image edges, not what the model learned.",
         ]
@@ -153,6 +212,7 @@ def main() -> None:
             "weights": Path(args.weights).name,
             "chance_pointing": round(statistics.mean(chance), 3),
             "results": results,
+            "paired_tests": tests,
         },
         table,
     )

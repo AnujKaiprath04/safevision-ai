@@ -25,7 +25,20 @@
       "wrong": 29,
       "precision": 0.861,
       "recall": 0.644,
-      "median_time_to_alert_s": 0.0
+      "median_time_to_alert_s": 0.0,
+      "precision_ci95": [
+        0.812,
+        0.907
+      ],
+      "recall_ci95": [
+        0.566,
+        0.729
+      ],
+      "wrong_per_hour": 87.0,
+      "wrong_per_hour_ci95": [
+        51.0,
+        126.1
+      ]
     },
     {
       "config": "Single frame, conf >= 0.45",
@@ -39,7 +52,20 @@
       "wrong": 18,
       "precision": 0.913,
       "recall": 0.615,
-      "median_time_to_alert_s": 0.0
+      "median_time_to_alert_s": 0.0,
+      "precision_ci95": [
+        0.866,
+        0.954
+      ],
+      "recall_ci95": [
+        0.535,
+        0.707
+      ],
+      "wrong_per_hour": 54.0,
+      "wrong_per_hour_ci95": [
+        27.0,
+        84.0
+      ]
     },
     {
       "config": "2 of 3 frames",
@@ -53,7 +79,20 @@
       "wrong": 6,
       "precision": 0.961,
       "recall": 0.557,
-      "median_time_to_alert_s": 0.2
+      "median_time_to_alert_s": 0.2,
+      "precision_ci95": [
+        0.93,
+        0.987
+      ],
+      "recall_ci95": [
+        0.479,
+        0.648
+      ],
+      "wrong_per_hour": 18.0,
+      "wrong_per_hour_ci95": [
+        6.0,
+        33.0
+      ]
     },
     {
       "config": "3 of 5 frames",
@@ -67,7 +106,20 @@
       "wrong": 4,
       "precision": 0.97,
       "recall": 0.521,
-      "median_time_to_alert_s": 0.4
+      "median_time_to_alert_s": 0.4,
+      "precision_ci95": [
+        0.939,
+        0.994
+      ],
+      "recall_ci95": [
+        0.436,
+        0.621
+      ],
+      "wrong_per_hour": 12.0,
+      "wrong_per_hour_ci95": [
+        3.0,
+        24.0
+      ]
     },
     {
       "config": "6 of 10 frames (default)",
@@ -81,7 +133,20 @@
       "wrong": 2,
       "precision": 0.987,
       "recall": 0.495,
-      "median_time_to_alert_s": 1.0
+      "median_time_to_alert_s": 1.0,
+      "precision_ci95": [
+        0.965,
+        1.0
+      ],
+      "recall_ci95": [
+        0.412,
+        0.597
+      ],
+      "wrong_per_hour": 6.0,
+      "wrong_per_hour_ci95": [
+        0.0,
+        15.0
+      ]
     },
     {
       "config": "8 of 10 frames",
@@ -95,7 +160,495 @@
       "wrong": 2,
       "precision": 0.986,
       "recall": 0.456,
-      "median_time_to_alert_s": 1.4
+      "median_time_to_alert_s": 1.4,
+      "precision_ci95": [
+        0.962,
+        1.0
+      ],
+      "recall_ci95": [
+        0.373,
+        0.564
+      ],
+      "wrong_per_hour": 6.0,
+      "wrong_per_hour_ci95": [
+        0.0,
+        15.0
+      ]
     }
-  ]
+  ],
+  "paired_default_vs_single_frame": [
+    {
+      "metric": "Precision",
+      "difference": 0.074,
+      "ci95": [
+        0.035,
+        0.117
+      ],
+      "p": 0.0
+    },
+    {
+      "metric": "Recall",
+      "difference": -0.12,
+      "ci95": [
+        -0.167,
+        -0.072
+      ],
+      "p": 0.0
+    },
+    {
+      "metric": "Wrong alerts / hour",
+      "difference": -48.0,
+      "ci95": [
+        -78.0,
+        -21.0
+      ],
+      "p": 0.0
+    }
+  ],
+  "seeds": {
+    "7": {
+      "Single frame, conf >= 0.25": {
+        "config": "Single frame, conf >= 0.25",
+        "window": 1,
+        "min_hits": 1,
+        "min_confidence": 0.25,
+        "alerts": 231,
+        "alerts_per_hour": 693,
+        "correct": 199,
+        "duplicates": 3,
+        "wrong": 29,
+        "precision": 0.861,
+        "recall": 0.644,
+        "median_time_to_alert_s": 0.0,
+        "precision_ci95": [
+          0.812,
+          0.907
+        ],
+        "recall_ci95": [
+          0.566,
+          0.729
+        ],
+        "wrong_per_hour": 87.0,
+        "wrong_per_hour_ci95": [
+          51.0,
+          126.1
+        ]
+      },
+      "Single frame, conf >= 0.45": {
+        "config": "Single frame, conf >= 0.45",
+        "window": 1,
+        "min_hits": 1,
+        "min_confidence": 0.45,
+        "alerts": 208,
+        "alerts_per_hour": 624,
+        "correct": 190,
+        "duplicates": 0,
+        "wrong": 18,
+        "precision": 0.913,
+        "recall": 0.615,
+        "median_time_to_alert_s": 0.0,
+        "precision_ci95": [
+          0.866,
+          0.954
+        ],
+        "recall_ci95": [
+          0.535,
+          0.707
+        ],
+        "wrong_per_hour": 54.0,
+        "wrong_per_hour_ci95": [
+          27.0,
+          84.0
+        ]
+      },
+      "2 of 3 frames": {
+        "config": "2 of 3 frames",
+        "window": 3,
+        "min_hits": 2,
+        "min_confidence": 0.45,
+        "alerts": 179,
+        "alerts_per_hour": 537,
+        "correct": 172,
+        "duplicates": 1,
+        "wrong": 6,
+        "precision": 0.961,
+        "recall": 0.557,
+        "median_time_to_alert_s": 0.2,
+        "precision_ci95": [
+          0.93,
+          0.987
+        ],
+        "recall_ci95": [
+          0.479,
+          0.648
+        ],
+        "wrong_per_hour": 18.0,
+        "wrong_per_hour_ci95": [
+          6.0,
+          33.0
+        ]
+      },
+      "3 of 5 frames": {
+        "config": "3 of 5 frames",
+        "window": 5,
+        "min_hits": 3,
+        "min_confidence": 0.45,
+        "alerts": 166,
+        "alerts_per_hour": 498,
+        "correct": 161,
+        "duplicates": 1,
+        "wrong": 4,
+        "precision": 0.97,
+        "recall": 0.521,
+        "median_time_to_alert_s": 0.4,
+        "precision_ci95": [
+          0.939,
+          0.994
+        ],
+        "recall_ci95": [
+          0.436,
+          0.621
+        ],
+        "wrong_per_hour": 12.0,
+        "wrong_per_hour_ci95": [
+          3.0,
+          24.0
+        ]
+      },
+      "6 of 10 frames (default)": {
+        "config": "6 of 10 frames (default)",
+        "window": 10,
+        "min_hits": 6,
+        "min_confidence": 0.45,
+        "alerts": 155,
+        "alerts_per_hour": 465,
+        "correct": 153,
+        "duplicates": 0,
+        "wrong": 2,
+        "precision": 0.987,
+        "recall": 0.495,
+        "median_time_to_alert_s": 1.0,
+        "precision_ci95": [
+          0.965,
+          1.0
+        ],
+        "recall_ci95": [
+          0.412,
+          0.597
+        ],
+        "wrong_per_hour": 6.0,
+        "wrong_per_hour_ci95": [
+          0.0,
+          15.0
+        ]
+      },
+      "8 of 10 frames": {
+        "config": "8 of 10 frames",
+        "window": 10,
+        "min_hits": 8,
+        "min_confidence": 0.45,
+        "alerts": 143,
+        "alerts_per_hour": 429,
+        "correct": 141,
+        "duplicates": 0,
+        "wrong": 2,
+        "precision": 0.986,
+        "recall": 0.456,
+        "median_time_to_alert_s": 1.4,
+        "precision_ci95": [
+          0.962,
+          1.0
+        ],
+        "recall_ci95": [
+          0.373,
+          0.564
+        ],
+        "wrong_per_hour": 6.0,
+        "wrong_per_hour_ci95": [
+          0.0,
+          15.0
+        ]
+      }
+    },
+    "8": {
+      "Single frame, conf >= 0.25": {
+        "alerts": 221,
+        "alerts_per_hour": 663,
+        "correct": 196,
+        "duplicates": 3,
+        "wrong": 22,
+        "precision": 0.887,
+        "recall": 0.634,
+        "median_time_to_alert_s": 0.0,
+        "precision_ci95": [
+          0.831,
+          0.937
+        ],
+        "recall_ci95": [
+          0.55,
+          0.729
+        ],
+        "wrong_per_hour": 66.0,
+        "wrong_per_hour_ci95": [
+          36.0,
+          102.0
+        ]
+      },
+      "Single frame, conf >= 0.45": {
+        "alerts": 209,
+        "alerts_per_hour": 627,
+        "correct": 190,
+        "duplicates": 3,
+        "wrong": 16,
+        "precision": 0.909,
+        "recall": 0.615,
+        "median_time_to_alert_s": 0.0,
+        "precision_ci95": [
+          0.862,
+          0.951
+        ],
+        "recall_ci95": [
+          0.531,
+          0.71
+        ],
+        "wrong_per_hour": 48.0,
+        "wrong_per_hour_ci95": [
+          24.0,
+          75.0
+        ]
+      },
+      "2 of 3 frames": {
+        "alerts": 178,
+        "alerts_per_hour": 534,
+        "correct": 172,
+        "duplicates": 1,
+        "wrong": 5,
+        "precision": 0.966,
+        "recall": 0.557,
+        "median_time_to_alert_s": 0.2,
+        "precision_ci95": [
+          0.939,
+          0.989
+        ],
+        "recall_ci95": [
+          0.476,
+          0.652
+        ],
+        "wrong_per_hour": 15.0,
+        "wrong_per_hour_ci95": [
+          3.0,
+          30.0
+        ]
+      },
+      "3 of 5 frames": {
+        "alerts": 169,
+        "alerts_per_hour": 507,
+        "correct": 166,
+        "duplicates": 0,
+        "wrong": 3,
+        "precision": 0.982,
+        "recall": 0.537,
+        "median_time_to_alert_s": 0.4,
+        "precision_ci95": [
+          0.959,
+          1.0
+        ],
+        "recall_ci95": [
+          0.453,
+          0.636
+        ],
+        "wrong_per_hour": 9.0,
+        "wrong_per_hour_ci95": [
+          0.0,
+          21.0
+        ]
+      },
+      "6 of 10 frames (default)": {
+        "alerts": 149,
+        "alerts_per_hour": 447,
+        "correct": 147,
+        "duplicates": 0,
+        "wrong": 2,
+        "precision": 0.987,
+        "recall": 0.476,
+        "median_time_to_alert_s": 1.0,
+        "precision_ci95": [
+          0.964,
+          1.0
+        ],
+        "recall_ci95": [
+          0.393,
+          0.578
+        ],
+        "wrong_per_hour": 6.0,
+        "wrong_per_hour_ci95": [
+          0.0,
+          15.0
+        ]
+      },
+      "8 of 10 frames": {
+        "alerts": 145,
+        "alerts_per_hour": 435,
+        "correct": 143,
+        "duplicates": 0,
+        "wrong": 2,
+        "precision": 0.986,
+        "recall": 0.463,
+        "median_time_to_alert_s": 1.4,
+        "precision_ci95": [
+          0.962,
+          1.0
+        ],
+        "recall_ci95": [
+          0.379,
+          0.568
+        ],
+        "wrong_per_hour": 6.0,
+        "wrong_per_hour_ci95": [
+          0.0,
+          15.0
+        ]
+      }
+    },
+    "9": {
+      "Single frame, conf >= 0.25": {
+        "alerts": 215,
+        "alerts_per_hour": 645,
+        "correct": 193,
+        "duplicates": 3,
+        "wrong": 19,
+        "precision": 0.898,
+        "recall": 0.625,
+        "median_time_to_alert_s": 0.0,
+        "precision_ci95": [
+          0.852,
+          0.939
+        ],
+        "recall_ci95": [
+          0.541,
+          0.715
+        ],
+        "wrong_per_hour": 57.0,
+        "wrong_per_hour_ci95": [
+          30.0,
+          87.0
+        ]
+      },
+      "Single frame, conf >= 0.45": {
+        "alerts": 199,
+        "alerts_per_hour": 597,
+        "correct": 185,
+        "duplicates": 3,
+        "wrong": 11,
+        "precision": 0.93,
+        "recall": 0.599,
+        "median_time_to_alert_s": 0.0,
+        "precision_ci95": [
+          0.894,
+          0.962
+        ],
+        "recall_ci95": [
+          0.517,
+          0.695
+        ],
+        "wrong_per_hour": 33.0,
+        "wrong_per_hour_ci95": [
+          15.0,
+          51.0
+        ]
+      },
+      "2 of 3 frames": {
+        "alerts": 175,
+        "alerts_per_hour": 525,
+        "correct": 167,
+        "duplicates": 2,
+        "wrong": 6,
+        "precision": 0.954,
+        "recall": 0.54,
+        "median_time_to_alert_s": 0.2,
+        "precision_ci95": [
+          0.923,
+          0.983
+        ],
+        "recall_ci95": [
+          0.46,
+          0.642
+        ],
+        "wrong_per_hour": 18.0,
+        "wrong_per_hour_ci95": [
+          6.0,
+          33.0
+        ]
+      },
+      "3 of 5 frames": {
+        "alerts": 167,
+        "alerts_per_hour": 501,
+        "correct": 163,
+        "duplicates": 0,
+        "wrong": 4,
+        "precision": 0.976,
+        "recall": 0.528,
+        "median_time_to_alert_s": 0.4,
+        "precision_ci95": [
+          0.949,
+          0.995
+        ],
+        "recall_ci95": [
+          0.446,
+          0.625
+        ],
+        "wrong_per_hour": 12.0,
+        "wrong_per_hour_ci95": [
+          3.0,
+          24.0
+        ]
+      },
+      "6 of 10 frames (default)": {
+        "alerts": 154,
+        "alerts_per_hour": 462,
+        "correct": 152,
+        "duplicates": 0,
+        "wrong": 2,
+        "precision": 0.987,
+        "recall": 0.492,
+        "median_time_to_alert_s": 1.0,
+        "precision_ci95": [
+          0.965,
+          1.0
+        ],
+        "recall_ci95": [
+          0.412,
+          0.594
+        ],
+        "wrong_per_hour": 6.0,
+        "wrong_per_hour_ci95": [
+          0.0,
+          15.0
+        ]
+      },
+      "8 of 10 frames": {
+        "alerts": 146,
+        "alerts_per_hour": 438,
+        "correct": 144,
+        "duplicates": 0,
+        "wrong": 2,
+        "precision": 0.986,
+        "recall": 0.466,
+        "median_time_to_alert_s": 1.4,
+        "precision_ci95": [
+          0.962,
+          1.0
+        ],
+        "recall_ci95": [
+          0.385,
+          0.571
+        ],
+        "wrong_per_hour": 6.0,
+        "wrong_per_hour_ci95": [
+          0.0,
+          15.0
+        ]
+      }
+    }
+  }
 }

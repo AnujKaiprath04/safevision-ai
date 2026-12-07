@@ -1,0 +1,293 @@
+{
+  "environment": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cpu",
+    "device": "cpu",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "threads": 2
+  },
+  "rounds": 3,
+  "results": [
+    {
+      "weights": "cpu-yolo11n.pt",
+      "imgsz": 640,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        43.1,
+        44.0,
+        45.2
+      ],
+      "ms": {
+        "read": {
+          "median": 0.5,
+          "p95": 1.8
+        },
+        "detect_track": {
+          "median": 41.4,
+          "p95": 44.0
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.1,
+          "p95": 2.6
+        },
+        "total": {
+          "median": 44.3,
+          "p95": 47.4
+        }
+      },
+      "fps": 22.6,
+      "streams_at_5fps": 4
+    },
+    {
+      "weights": "cpu-yolo11n.pt",
+      "imgsz": 480,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        29.0,
+        27.5,
+        27.6
+      ],
+      "ms": {
+        "read": {
+          "median": 0.5,
+          "p95": 1.6
+        },
+        "detect_track": {
+          "median": 24.9,
+          "p95": 27.7
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.1,
+          "p95": 2.6
+        },
+        "total": {
+          "median": 27.7,
+          "p95": 31.2
+        }
+      },
+      "fps": 36.1,
+      "streams_at_5fps": 7
+    },
+    {
+      "weights": "cpu-yolo26n.pt",
+      "imgsz": 640,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        43.9,
+        43.2,
+        41.0
+      ],
+      "ms": {
+        "read": {
+          "median": 0.5,
+          "p95": 1.2
+        },
+        "detect_track": {
+          "median": 39.6,
+          "p95": 42.6
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.3,
+          "p95": 2.8
+        },
+        "total": {
+          "median": 42.4,
+          "p95": 46.2
+        }
+      },
+      "fps": 23.6,
+      "streams_at_5fps": 4
+    },
+    {
+      "weights": "cpu-yolo26n.pt",
+      "imgsz": 480,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        29.3,
+        26.5,
+        26.4
+      ],
+      "ms": {
+        "read": {
+          "median": 0.5,
+          "p95": 1.2
+        },
+        "detect_track": {
+          "median": 24.1,
+          "p95": 26.8
+        },
+        "zones_rules": {
+          "median": 0.0,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.1,
+          "p95": 2.7
+        },
+        "total": {
+          "median": 26.9,
+          "p95": 30.2
+        }
+      },
+      "fps": 37.2,
+      "streams_at_5fps": 7
+    },
+    {
+      "weights": "cpu-yolov8n.pt",
+      "imgsz": 640,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        50.2,
+        45.6,
+        50.1
+      ],
+      "ms": {
+        "read": {
+          "median": 0.4,
+          "p95": 1.0
+        },
+        "detect_track": {
+          "median": 45.0,
+          "p95": 48.7
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.3,
+          "p95": 2.8
+        },
+        "total": {
+          "median": 48.0,
+          "p95": 52.1
+        }
+      },
+      "fps": 20.8,
+      "streams_at_5fps": 4
+    },
+    {
+      "weights": "cpu-yolov8n.pt",
+      "imgsz": 480,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        31.4,
+        29.7,
+        31.4
+      ],
+      "ms": {
+        "read": {
+          "median": 0.4,
+          "p95": 0.8
+        },
+        "detect_track": {
+          "median": 28.1,
+          "p95": 30.2
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.3,
+          "p95": 2.8
+        },
+        "total": {
+          "median": 31.0,
+          "p95": 33.9
+        }
+      },
+      "fps": 32.3,
+      "streams_at_5fps": 6
+    },
+    {
+      "weights": "phase2-baseline-y26n.pt",
+      "imgsz": 640,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        40.3,
+        45.2,
+        44.8
+      ],
+      "ms": {
+        "read": {
+          "median": 0.6,
+          "p95": 1.5
+        },
+        "detect_track": {
+          "median": 41.1,
+          "p95": 43.5
+        },
+        "zones_rules": {
+          "median": 0.1,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.5,
+          "p95": 2.7
+        },
+        "total": {
+          "median": 44.2,
+          "p95": 46.8
+        }
+      },
+      "fps": 22.6,
+      "streams_at_5fps": 4
+    },
+    {
+      "weights": "phase2-baseline-y26n.pt",
+      "imgsz": 480,
+      "frames": 300,
+      "rounds": 3,
+      "round_medians_ms": [
+        25.8,
+        26.1,
+        29.5
+      ],
+      "ms": {
+        "read": {
+          "median": 0.6,
+          "p95": 2.0
+        },
+        "detect_track": {
+          "median": 23.7,
+          "p95": 27.0
+        },
+        "zones_rules": {
+          "median": 0.0,
+          "p95": 0.1
+        },
+        "annotate_encode": {
+          "median": 2.1,
+          "p95": 2.7
+        },
+        "total": {
+          "median": 26.6,
+          "p95": 30.6
+        }
+      },
+      "fps": 37.6,
+      "streams_at_5fps": 7
+    }
+  ],
+  "source": "GitHub Actions run 47679068795 (Benchmark / same-runner), weights from Train run 47619971735"
+}

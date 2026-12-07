@@ -14,55 +14,141 @@
       "Person": {
         "boxes": 481,
         "median_lift": 2.03,
-        "share_above_1": 0.877
+        "share_above_1": 0.877,
+        "median_lift_ci95": [
+          1.71,
+          3.15
+        ]
       },
       "Head (helmet / no_helmet)": {
         "boxes": 473,
         "median_lift": 2.89,
-        "share_above_1": 0.913
+        "share_above_1": 0.913,
+        "median_lift_ci95": [
+          2.36,
+          3.72
+        ]
       },
       "Torso (vest / no_vest)": {
         "boxes": 470,
         "median_lift": 2.8,
-        "share_above_1": 0.923
+        "share_above_1": 0.923,
+        "median_lift_ci95": [
+          2.36,
+          3.63
+        ]
       },
-      "pointing_game": 0.855
+      "pointing_game": 0.855,
+      "pointing_game_ci95": [
+        0.805,
+        0.9
+      ]
     },
     "Trained, no border fix": {
       "Person": {
         "boxes": 481,
         "median_lift": 1.65,
-        "share_above_1": 0.755
+        "share_above_1": 0.755,
+        "median_lift_ci95": [
+          1.37,
+          2.3
+        ]
       },
       "Head (helmet / no_helmet)": {
         "boxes": 473,
         "median_lift": 2.35,
-        "share_above_1": 0.888
+        "share_above_1": 0.888,
+        "median_lift_ci95": [
+          1.95,
+          2.92
+        ]
       },
       "Torso (vest / no_vest)": {
         "boxes": 470,
         "median_lift": 2.17,
-        "share_above_1": 0.851
+        "share_above_1": 0.851,
+        "median_lift_ci95": [
+          1.79,
+          2.73
+        ]
       },
-      "pointing_game": 0.665
+      "pointing_game": 0.665,
+      "pointing_game_ci95": [
+        0.595,
+        0.73
+      ]
     },
     "Randomised weights": {
       "Person": {
         "boxes": 481,
         "median_lift": 0.77,
-        "share_above_1": 0.368
+        "share_above_1": 0.368,
+        "median_lift_ci95": [
+          0.69,
+          0.87
+        ]
       },
       "Head (helmet / no_helmet)": {
         "boxes": 473,
         "median_lift": 1.12,
-        "share_above_1": 0.531
+        "share_above_1": 0.531,
+        "median_lift_ci95": [
+          0.91,
+          1.3
+        ]
       },
       "Torso (vest / no_vest)": {
         "boxes": 470,
         "median_lift": 0.71,
-        "share_above_1": 0.372
+        "share_above_1": 0.372,
+        "median_lift_ci95": [
+          0.62,
+          0.81
+        ]
       },
-      "pointing_game": 0.38
+      "pointing_game": 0.38,
+      "pointing_game_ci95": [
+        0.31,
+        0.45
+      ]
     }
-  }
+  },
+  "paired_tests": [
+    {
+      "comparison": "Pointing game: trained \u2212 chance",
+      "difference": 0.468,
+      "ci95": [
+        0.417,
+        0.525
+      ],
+      "p": 0.0
+    },
+    {
+      "comparison": "Pointing game: trained \u2212 no border fix",
+      "difference": 0.19,
+      "ci95": [
+        0.135,
+        0.25
+      ],
+      "p": 0.0
+    },
+    {
+      "comparison": "Pointing game: trained \u2212 randomised",
+      "difference": 0.475,
+      "ci95": [
+        0.4,
+        0.55
+      ],
+      "p": 0.0
+    },
+    {
+      "comparison": "Median head lift: trained \u2212 randomised",
+      "difference": 1.772,
+      "ci95": [
+        1.207,
+        2.652
+      ],
+      "p": 0.0
+    }
+  ]
 }

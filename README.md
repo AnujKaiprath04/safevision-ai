@@ -19,6 +19,7 @@ incident history in plain English.
 | 5 | RAG Safety Copilot, LLM incident reports | **In review** |
 | 6 | Video analysis, settings + model selector, audit log, landing page, onboarding tour | **In review** |
 | 7 | Evaluation scripts and results, end-to-end test, deploy smoke test, release docs | **In review** |
+| 8 | Confidence intervals, same-machine benchmark, held-out RAG questions, real-footage and GPU experiment kits | **In review** |
 
 The full blueprint (problem statement, architecture, schema, API list) is in the project's blueprint doc.
 Per-phase notes are in [`docs/`](docs/).
@@ -32,10 +33,11 @@ Measured by scripts in this repository; every table, with the command to re-run 
 | --- | --- |
 | Detector (YOLOv8n, Construction-PPE validation, 12 classes) | mAP50 0.771, mAP50-95 0.544 |
 | Live pipeline on a 4-thread CPU (640 px) | 26 FPS end to end: 5 cameras at 5 fps per process |
+| Detector speed, all models on one runner (640 px, full pipeline) | YOLO26n 42.4 ms, YOLO11n 44.3 ms, YOLOv8n 48.0 ms per frame |
 | Alert latency, frame to browser | median 87 ms, p95 177 ms |
-| Temporal rule (6 of 10 frames) vs single-frame alerts, simulated clips | wrong alerts 29 → 2, precision 0.861 → 0.987, recall 0.644 → 0.495 |
+| Temporal rule (6 of 10 frames) vs single-frame alerts, simulated clips | wrong alerts 29 → 2, precision 0.861 → 0.987 [95% CI 0.96–1.00], recall 0.644 → 0.495; same on 3 noise seeds |
 | EigenCAM focus on ground-truth objects | pointing game 85.5 % (chance 38.7 %); randomised weights fall to chance |
-| Copilot retrieval, 34 questions (hybrid + reranker vs BM25 / dense) | MRR@10 0.848 vs 0.718 / 0.681 |
+| Copilot retrieval, 82 questions, 48 held out (hybrid + reranker vs BM25 / dense) | MRR@10 0.839 [0.76–0.91] vs 0.678 / 0.657; held-out 0.833; reranker gain p = 0.001 |
 | Report narrative vs database | 0 mismatched numbers (validator) |
 
 More: [API reference](docs/api.md) · [EC2 deployment](docs/deploy-ec2.md) · [demo video script](docs/demo-video-script.md) ·
