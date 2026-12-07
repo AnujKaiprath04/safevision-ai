@@ -36,7 +36,7 @@ services:
       MONGO_URI: mongodb://mongo:27017
       REDIS_URL: redis://redis:6379/0
       STORAGE_DIR: /data/storage
-      MODEL_PATH: /models/ppe-yolo26n.pt
+      MODEL_PATH: /models/ppe-yolov8n.pt
     volumes:
       - storage:/data/storage
     depends_on:

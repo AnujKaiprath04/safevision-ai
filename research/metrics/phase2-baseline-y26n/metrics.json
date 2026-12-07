@@ -1,0 +1,133 @@
+{
+  "name": "phase2-baseline-y26n",
+  "weights": "ml/weights/ppe-yolo26n.pt",
+  "weights_mb": 5.47,
+  "data": "construction-ppe.yaml",
+  "split": "val",
+  "imgsz": 640,
+  "params_m": 2.539,
+  "gflops": 6.06,
+  "overall": {
+    "precision": 0.8659,
+    "recall": 0.6016,
+    "f1": 0.71,
+    "mAP50": 0.6766,
+    "mAP50_95": 0.4628
+  },
+  "per_class": {
+    "helmet": {
+      "precision": 0.907,
+      "recall": 0.7381,
+      "f1": 0.8139,
+      "mAP50": 0.8072,
+      "mAP50_95": 0.5958
+    },
+    "gloves": {
+      "precision": 0.8639,
+      "recall": 0.6834,
+      "f1": 0.7631,
+      "mAP50": 0.7593,
+      "mAP50_95": 0.5477
+    },
+    "vest": {
+      "precision": 0.9165,
+      "recall": 0.8147,
+      "f1": 0.8626,
+      "mAP50": 0.8681,
+      "mAP50_95": 0.6447
+    },
+    "boots": {
+      "precision": 0.7719,
+      "recall": 0.6051,
+      "f1": 0.6784,
+      "mAP50": 0.6895,
+      "mAP50_95": 0.4919
+    },
+    "goggles": {
+      "precision": 0.8274,
+      "recall": 0.862,
+      "f1": 0.8443,
+      "mAP50": 0.8967,
+      "mAP50_95": 0.4891
+    },
+    "Person": {
+      "precision": 0.9386,
+      "recall": 0.8524,
+      "f1": 0.8934,
+      "mAP50": 0.9281,
+      "mAP50_95": 0.735
+    },
+    "no_helmet": {
+      "precision": 0.8453,
+      "recall": 0.458,
+      "f1": 0.5941,
+      "mAP50": 0.5805,
+      "mAP50_95": 0.329
+    },
+    "no_goggle": {
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "mAP50": 0.0109,
+      "mAP50_95": 0.0026
+    },
+    "no_gloves": {
+      "precision": 0.8304,
+      "recall": 0.4581,
+      "f1": 0.5905,
+      "mAP50": 0.5595,
+      "mAP50_95": 0.3342
+    },
+    "no_boots": {
+      "precision": 0.8071,
+      "recall": 0.611,
+      "f1": 0.6955,
+      "mAP50": 0.6893,
+      "mAP50_95": 0.5224
+    },
+    "forklift": {
+      "precision": 0.7637,
+      "recall": 0.6164,
+      "f1": 0.6822,
+      "mAP50": 0.7197,
+      "mAP50_95": 0.4707
+    },
+    "no_vest": {
+      "precision": 0.9186,
+      "recall": 0.5205,
+      "f1": 0.6645,
+      "mAP50": 0.6108,
+      "mAP50_95": 0.3908
+    }
+  },
+  "val_speed_ms": {
+    "preprocess": 0.74,
+    "inference": 29.2,
+    "loss": 0.0,
+    "postprocess": 1.38
+  },
+  "latency_batch1": {
+    "runs": 50,
+    "mean_ms": 44.45,
+    "p50_ms": 43.24,
+    "p95_ms": 55.33,
+    "fps": 22.5
+  },
+  "device": "cpu",
+  "device_name": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "generated": "2026-12-06",
+  "training": {
+    "base_model": "yolo26n.pt",
+    "epochs_requested": 40,
+    "time_budget_h": null,
+    "epochs_completed": 7,
+    "best_epoch": 6,
+    "wall_time_h": null,
+    "imgsz": 640,
+    "batch": 16,
+    "fraction": 1.0,
+    "seed": 0,
+    "device": "cpu",
+    "note": "Phase 2 demo weights: CPU run stopped after 7 epochs; ships as ml/weights/ppe-yolo26n.pt"
+  }
+}

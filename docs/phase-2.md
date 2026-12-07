@@ -59,7 +59,7 @@ folder.
 `ml/weights/ppe-yolo26n.pt` is a **baseline** YOLO26n fine-tuned on the
 [Ultralytics Construction-PPE](https://docs.ultralytics.com/datasets/detect/construction-ppe) dataset
 (CC BY 4.0, 800 train / 200 val images, 12 classes) on a 4-core CPU. Its numbers are in
-`research/metrics/ppe-yolo26n-cpu-baseline.json`: after 7 of 40 planned CPU epochs (best epoch 6) it reaches
+`research/metrics/phase2-baseline-y26n/metrics.json`: after 7 of 40 planned CPU epochs (best epoch 6) it reaches
 **mAP50 0.677, mAP50-95 0.463, precision 0.866, recall 0.602** on the val split. It is weak on `no_goggle`
 (mAP50 0.01) and middling on `no_helmet` / `no_gloves` (about 0.56 to 0.58), so treat it as a demo model,
 not a result for the paper. The full training and comparison of model sizes on a

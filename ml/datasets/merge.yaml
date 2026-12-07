@@ -1,0 +1,16 @@
+# Sources for `python ml/datasets/merge.py --config ml/datasets/merge.yaml`.
+# `data` is the source's YOLO data.yaml. Missing sources are skipped with a warning,
+# so you can merge whatever you have downloaded.
+schema: ml/datasets/classes.yaml
+val_fraction: 0.15   # used only for sources that ship without a val split
+seed: 42
+sources:
+  - name: cppe
+    data: datasets/construction-ppe/data.yaml
+    mapping: ml/datasets/mappings/construction_ppe.yaml
+  - name: hhw
+    data: datasets/hard-hat-workers/data.yaml
+    mapping: ml/datasets/mappings/hard_hat_workers.yaml
+  - name: sh17
+    data: datasets/sh17/data.yaml
+    mapping: ml/datasets/mappings/sh17.yaml

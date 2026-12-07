@@ -1,0 +1,4 @@
+# Dataset merge, EDA and comparison scripts (no PyTorch needed).
+pyyaml>=6.0
+pillow>=10.0
+matplotlib>=3.8

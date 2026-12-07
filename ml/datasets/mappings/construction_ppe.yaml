@@ -1,0 +1,11 @@
+source: Construction-PPE
+url: https://docs.ultralytics.com/datasets/detect/construction-ppe/
+license: CC BY 4.0
+# Ultralytics downloads it automatically with `construction-ppe.yaml`.
+map:
+  Person: person
+  helmet: helmet
+  no_helmet: no_helmet
+  vest: vest
+  no_vest: no_vest
+# Dropped: gloves, boots, goggles, no_goggle, no_gloves, no_boots, forklift (outside the 7-class schema).

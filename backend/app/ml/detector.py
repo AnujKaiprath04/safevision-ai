@@ -16,7 +16,7 @@ from app.core.logging import get_logger
 log = get_logger(__name__)
 
 # Classes that mean "required equipment is missing" in the Construction-PPE label set.
-VIOLATION_CLASSES = {"no_helmet", "no_vest", "no_goggle", "no_gloves", "no_boots"}
+VIOLATION_CLASSES = {"no_helmet", "no_vest", "no_mask", "no_goggle", "no_gloves", "no_boots"}
 PPE_CLASSES = {"helmet", "vest", "goggles", "gloves", "boots"}
 PERSON_CLASSES = {"person", "Person"}
 

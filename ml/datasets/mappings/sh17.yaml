@@ -1,0 +1,22 @@
+source: SH17
+url: https://github.com/ahmadmughees/SH17dataset
+license: CC BY-NC-SA 4.0 (non-commercial; fine for academic work, cite the paper)
+# Download from Kaggle: mugheesahmad/sh17-dataset-for-ppe-detection
+map:
+  Person: person
+  Helmet: helmet
+  Safety-vest: vest
+  Face-mask-medical: mask
+# SH17 labels every head and face, with or without PPE, so "missing PPE" is derived:
+# a Head box that no Helmet box overlaps becomes no_helmet; a Face box that no mask overlaps becomes no_mask.
+# overlap = intersection area / area of the `from` box.
+derive:
+  - from: Head
+    unless: [Helmet]
+    as: no_helmet
+    min_overlap: 0.2
+  - from: Face
+    unless: [Face-mask-medical]
+    as: no_mask
+    min_overlap: 0.3
+# no_vest is NOT derived: a person whose vest is hidden or out of frame would become a false label.
