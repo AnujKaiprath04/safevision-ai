@@ -5,6 +5,12 @@ numbers the facts allow (each fact value, its usual roundings, percentages of ra
 hours of durations, and the numbers inside dates and labels). Any other number is a mismatch.
 On a mismatch the LLM gets one retry with the offending numbers listed; if it still fails, the
 report uses a fixed template written from the facts, which passes by construction.
+
+Membership alone cannot tell whether a real number sits in the wrong place ("3 open" when 3 is the
+resolved count). So the LLM is asked to write every number as a placeholder naming the fact it comes
+from, e.g. {open_at_end} or {pct:kpis.compliance}, and the values are filled in from the facts. A
+placeholder that names no fact is a mismatch (retry), and any digit typed outside a placeholder still
+has to pass the membership check. Each number in the final text is then bound to a named fact.
 """
 
 from __future__ import annotations
@@ -20,20 +26,31 @@ from app.services.analytics_service import SEVERITIES
 
 log = get_logger(__name__)
 
+PLACEHOLDER_RE = re.compile(r"\{(?:(pct|min|hours):)?([A-Za-z_][\w]*(?:\.[\w]+|\[\d+\])*)\}")
+_PATH_PART = re.compile(r"\.?([A-Za-z_]\w*|\d+)|\[(\d+)\]")
 NUMBER_RE = re.compile(r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
 
-PROMPT = """You write the narrative for a workplace-safety incident report.
+PLACEHOLDERS = """Write every number as a placeholder that names its fact in the FACTS JSON, never as
+digits: {kpis.incidents}, {violations[0].incidents}, {pct:kpis.compliance} for a ratio as a
+percentage, {min:kpis.mtta_s} or {hours:oldest_open_age_s} for seconds. The values are filled in
+from the database. Dates and clock times may be copied from the labels as written."""
+
+PROMPT = (
+    """You write the narrative for a workplace-safety incident report.
 
 Use ONLY the numbers in the FACTS JSON below. Do not compute new numbers (no sums, differences,
-averages or percentages of your own) and do not write any number that is not in the facts.
-Percentages are given as ratios (0.861 means 86.1%); durations ending in _s are seconds and may be
-written in minutes. Avoid numbered lists. If something is not in the facts, leave it out.
+averages or percentages of your own). If something is not in the facts, leave it out.
+Avoid numbered lists.
+"""
+    + PLACEHOLDERS
+    + """
 
 Return JSON only:
 {"summary": "2-4 sentences", "highlights": ["3-5 short points"], "recommendations": ["2-4 concrete actions"]}
 
 FACTS:
 """
+)
 
 
 def _add_variants(v: float, out: set[float], key: str = "") -> None:
@@ -70,6 +87,75 @@ def allowed_numbers(facts: Any, extra_text: str = "") -> set[float]:
     walk(facts)
     walk(extra_text)
     return out
+
+
+def resolve(facts: Any, path: str) -> Any:
+    """facts['a']['b'][0]['c'] for 'a.b[0].c'; KeyError if it does not exist."""
+    cur = facts
+    for m in _PATH_PART.finditer(path):
+        key, idx = m.group(1), m.group(2)
+        if idx is not None or (key is not None and key.isdigit()):
+            i = int(idx if idx is not None else key)
+            if not isinstance(cur, list) or i >= len(cur):
+                raise KeyError(path)
+            cur = cur[i]
+        else:
+            if not isinstance(cur, dict) or key not in cur:
+                raise KeyError(path)
+            cur = cur[key]
+    return cur
+
+
+def _fmt_value(v: Any, kind: str | None) -> str:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise TypeError("not a number")
+    if kind == "pct":
+        return f"{round(v * 100, 1):g}%"
+    if kind == "min":
+        return f"{round(v / 60, 1):g} minutes"
+    if kind == "hours":
+        return f"{round(v / 3600, 1):g} hours"
+    return f"{v:,}" if isinstance(v, int) or float(v).is_integer() and abs(v) >= 1000 else f"{v:g}"
+
+
+def fill_placeholders(text: str, facts: Any) -> tuple[str, list[str], int]:
+    """Replace {path} placeholders with fact values. Returns (text, bad placeholders, placeholders filled)."""
+    bad: list[str] = []
+    filled = 0
+
+    def sub(m: re.Match) -> str:
+        nonlocal filled
+        try:
+            out = _fmt_value(resolve(facts, m.group(2)), m.group(1))
+        except (KeyError, TypeError):
+            bad.append(m.group(0))
+            return m.group(0)
+        filled += 1
+        return out
+
+    return PLACEHOLDER_RE.sub(sub, text), bad, filled
+
+
+def fill_narrative(n: dict[str, Any], facts: Any) -> tuple[dict[str, Any], list[str], int]:
+    bad: list[str] = []
+    filled = 0
+
+    def one(t: str) -> str:
+        nonlocal filled
+        out, b, f = fill_placeholders(t, facts)
+        bad.extend(b)
+        filled += f
+        return out
+
+    return (
+        {
+            "summary": one(n.get("summary", "")),
+            "highlights": [one(x) for x in n.get("highlights", [])],
+            "recommendations": [one(x) for x in n.get("recommendations", [])],
+        },
+        bad,
+        filled,
+    )
 
 
 def find_mismatches(text: str, allowed: set[float]) -> list[str]:
@@ -147,14 +233,16 @@ async def write_narrative(
             except (LLMError, ValueError, json.JSONDecodeError) as exc:
                 attempts.append({"error": str(exc)[:200]})
                 break
+            narrative, bad_keys, bound = fill_narrative(narrative, facts)
             text = narrative_text(narrative)
-            bad = find_mismatches(text, allowed)
-            attempts.append({"numbers_checked": len(NUMBER_RE.findall(text)), "mismatches": bad})
+            bad = bad_keys + find_mismatches(PLACEHOLDER_RE.sub("", text), allowed)
+            attempts.append({"numbers_checked": len(NUMBER_RE.findall(text)), "numbers_bound": bound, "mismatches": bad})
             if not bad:
                 return narrative, {
                     "source": "llm",
                     "model": getattr(llm, "model_used", llm.model),
                     "numbers_checked": len(NUMBER_RE.findall(text)),
+                    "numbers_bound": bound,
                     "mismatches": [],
                     "attempts": attempts,
                 }
@@ -163,7 +251,8 @@ async def write_narrative(
                 {
                     "role": "user",
                     "content": (
-                        f"These numbers are not in the facts: {', '.join(bad)}. Rewrite using only numbers from the facts."
+                        f"These are not in the facts: {', '.join(bad)}. Rewrite, writing every number as a "
+                        "placeholder that names a fact."
                     ),
                 },
             ]
