@@ -1,0 +1,101 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.15.0+cu132",
+    "device": "cpu",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "threads": 4
+  },
+  "clips": 200,
+  "gt_boxes": 309,
+  "frames_per_clip": 30,
+  "fps": 5,
+  "match_iou": 0.3,
+  "weights": "ppe-yolov8n.pt",
+  "results": [
+    {
+      "config": "Single frame, conf >= 0.25",
+      "window": 1,
+      "min_hits": 1,
+      "min_confidence": 0.25,
+      "alerts": 231,
+      "alerts_per_hour": 693,
+      "correct": 199,
+      "duplicates": 3,
+      "wrong": 29,
+      "precision": 0.861,
+      "recall": 0.644,
+      "median_time_to_alert_s": 0.0
+    },
+    {
+      "config": "Single frame, conf >= 0.45",
+      "window": 1,
+      "min_hits": 1,
+      "min_confidence": 0.45,
+      "alerts": 208,
+      "alerts_per_hour": 624,
+      "correct": 190,
+      "duplicates": 0,
+      "wrong": 18,
+      "precision": 0.913,
+      "recall": 0.615,
+      "median_time_to_alert_s": 0.0
+    },
+    {
+      "config": "2 of 3 frames",
+      "window": 3,
+      "min_hits": 2,
+      "min_confidence": 0.45,
+      "alerts": 179,
+      "alerts_per_hour": 537,
+      "correct": 172,
+      "duplicates": 1,
+      "wrong": 6,
+      "precision": 0.961,
+      "recall": 0.557,
+      "median_time_to_alert_s": 0.2
+    },
+    {
+      "config": "3 of 5 frames",
+      "window": 5,
+      "min_hits": 3,
+      "min_confidence": 0.45,
+      "alerts": 166,
+      "alerts_per_hour": 498,
+      "correct": 161,
+      "duplicates": 1,
+      "wrong": 4,
+      "precision": 0.97,
+      "recall": 0.521,
+      "median_time_to_alert_s": 0.4
+    },
+    {
+      "config": "6 of 10 frames (default)",
+      "window": 10,
+      "min_hits": 6,
+      "min_confidence": 0.45,
+      "alerts": 155,
+      "alerts_per_hour": 465,
+      "correct": 153,
+      "duplicates": 0,
+      "wrong": 2,
+      "precision": 0.987,
+      "recall": 0.495,
+      "median_time_to_alert_s": 1.0
+    },
+    {
+      "config": "8 of 10 frames",
+      "window": 10,
+      "min_hits": 8,
+      "min_confidence": 0.45,
+      "alerts": 143,
+      "alerts_per_hour": 429,
+      "correct": 141,
+      "duplicates": 0,
+      "wrong": 2,
+      "precision": 0.986,
+      "recall": 0.456,
+      "median_time_to_alert_s": 1.4
+    }
+  ]
+}

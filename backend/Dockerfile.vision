@@ -1,7 +1,10 @@
 # SafeVision AI vision worker: reads cameras, runs YOLO + ByteTrack, publishes frames.
-# Uses the CPU build of PyTorch to keep the image small. For an NVIDIA GPU, swap
-# the base image for an nvidia/cuda runtime and drop the CPU index URL.
+# Uses the CPU build of PyTorch by default to keep the image small. For an NVIDIA GPU, build with
+# TORCH_INDEX="" (the default PyPI wheels bundle CUDA) and run with the NVIDIA Container Toolkit:
+# docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d   (see docs/deploy-ec2.md)
 FROM python:3.11-slim
+
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -15,7 +18,7 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY requirements.txt requirements-vision.txt ./
-RUN pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-vision.txt
+RUN pip install ${TORCH_INDEX:+--extra-index-url $TORCH_INDEX} -r requirements-vision.txt
 
 COPY app ./app
 

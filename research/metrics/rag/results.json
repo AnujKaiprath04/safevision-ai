@@ -1,0 +1,1141 @@
+{
+  "models": "BAAI/bge-small-en-v1.5 embeddings, Xenova/ms-marco-MiniLM-L-12-v2 reranker",
+  "corpus": 204,
+  "python": "3.11.18",
+  "machine": "x86_64",
+  "results": {
+    "bm25": {
+      "questions": [
+        {
+          "q": "What does the SOP say to do when a zone has too many helmet violations?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which standard must our safety helmets meet?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does IS 2925 apply here?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How often do hard hats have to be replaced?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Is it OK to carry a helmet in your hand instead of wearing it?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What happens the third time someone is caught without head protection?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which class of hi-vis vest is required?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "EN ISO 20471",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Can a worker wear a jacket over the vest?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "How are vest violations dealt with?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "When do pickers need a respirator?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Can a dust mask be reused the next day?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who is allowed in the forklift lane?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 8,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "A pedestrian walked into the forklift lane. What should the supervisor do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who decides whether barriers or signage need to change?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.4
+        },
+        {
+          "q": "Someone has collapsed on the warehouse floor. What do we do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Should we move an injured worker?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How quickly must a critical alert be acknowledged?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What is the response time for a low-severity alert?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "The camera flagged a worker who was actually wearing a helmet. What should I do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "When is the weekly safety report reviewed?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What happens to a zone whose compliance is below 85%?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How long do we keep incident records?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does the AI system replace supervisors?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.4
+        },
+        {
+          "q": "SV-SOP-001 revision",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Why are masks needed in the picking aisle?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Show helmet violations on the dock apron",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.8
+        },
+        {
+          "q": "Missing dust masks in the picking aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 5,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Has anyone entered the forklift lane?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Were there any falls or person-down alerts?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 3,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which alerts were false alarms caused by a shadow or partial view?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.8
+        },
+        {
+          "q": "Vest violations in the warehouse aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.8
+        },
+        {
+          "q": "Incidents where the worker was briefed and given the missing gear",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Critical incidents at the loading bay",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 4,
+          "p_at_5": 0.4
+        }
+      ],
+      "median_ms": 0.6,
+      "all": {
+        "n": 34,
+        "hit@1": 0.588,
+        "hit@3": 0.824,
+        "hit@5": 0.882,
+        "mrr@10": 0.718,
+        "p@5": 0.294
+      },
+      "sop": {
+        "n": 26,
+        "hit@1": 0.692,
+        "hit@3": 0.846,
+        "hit@5": 0.846,
+        "mrr@10": 0.774,
+        "p@5": 0.185
+      },
+      "sop_paraphrase": {
+        "n": 22,
+        "hit@1": 0.636,
+        "hit@3": 0.818,
+        "hit@5": 0.818,
+        "mrr@10": 0.733,
+        "p@5": 0.182
+      },
+      "sop_keyword": {
+        "n": 4,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr@10": 1.0,
+        "p@5": 0.2
+      },
+      "incident": {
+        "n": 8,
+        "hit@1": 0.25,
+        "hit@3": 0.75,
+        "hit@5": 1.0,
+        "mrr@10": 0.535,
+        "p@5": 0.65
+      }
+    },
+    "dense": {
+      "questions": [
+        {
+          "q": "What does the SOP say to do when a zone has too many helmet violations?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which standard must our safety helmets meet?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does IS 2925 apply here?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 3,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How often do hard hats have to be replaced?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Is it OK to carry a helmet in your hand instead of wearing it?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What happens the third time someone is caught without head protection?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which class of hi-vis vest is required?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "EN ISO 20471",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Can a worker wear a jacket over the vest?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How are vest violations dealt with?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "When do pickers need a respirator?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Can a dust mask be reused the next day?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who is allowed in the forklift lane?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "A pedestrian walked into the forklift lane. What should the supervisor do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who decides whether barriers or signage need to change?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Someone has collapsed on the warehouse floor. What do we do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Should we move an injured worker?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How quickly must a critical alert be acknowledged?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What is the response time for a low-severity alert?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "The camera flagged a worker who was actually wearing a helmet. What should I do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "When is the weekly safety report reviewed?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "What happens to a zone whose compliance is below 85%?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "How long do we keep incident records?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does the AI system replace supervisors?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "SV-SOP-001 revision",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Why are masks needed in the picking aisle?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Show helmet violations on the dock apron",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Missing dust masks in the picking aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Has anyone entered the forklift lane?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Were there any falls or person-down alerts?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which alerts were false alarms caused by a shadow or partial view?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 3,
+          "p_at_5": 0.6
+        },
+        {
+          "q": "Vest violations in the warehouse aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Incidents where the worker was briefed and given the missing gear",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Critical incidents at the loading bay",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        }
+      ],
+      "median_ms": 11.3,
+      "all": {
+        "n": 34,
+        "hit@1": 0.647,
+        "hit@3": 0.735,
+        "hit@5": 0.735,
+        "mrr@10": 0.681,
+        "p@5": 0.3
+      },
+      "sop": {
+        "n": 26,
+        "hit@1": 0.577,
+        "hit@3": 0.654,
+        "hit@5": 0.654,
+        "mrr@10": 0.609,
+        "p@5": 0.131
+      },
+      "sop_paraphrase": {
+        "n": 22,
+        "hit@1": 0.682,
+        "hit@3": 0.727,
+        "hit@5": 0.727,
+        "mrr@10": 0.705,
+        "p@5": 0.145
+      },
+      "sop_keyword": {
+        "n": 4,
+        "hit@1": 0.0,
+        "hit@3": 0.25,
+        "hit@5": 0.25,
+        "mrr@10": 0.083,
+        "p@5": 0.05
+      },
+      "incident": {
+        "n": 8,
+        "hit@1": 0.875,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr@10": 0.917,
+        "p@5": 0.85
+      }
+    },
+    "hybrid": {
+      "questions": [
+        {
+          "q": "What does the SOP say to do when a zone has too many helmet violations?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which standard must our safety helmets meet?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does IS 2925 apply here?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How often do hard hats have to be replaced?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Is it OK to carry a helmet in your hand instead of wearing it?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What happens the third time someone is caught without head protection?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which class of hi-vis vest is required?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "EN ISO 20471",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Can a worker wear a jacket over the vest?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 8,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "How are vest violations dealt with?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "When do pickers need a respirator?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Can a dust mask be reused the next day?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who is allowed in the forklift lane?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 4,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "A pedestrian walked into the forklift lane. What should the supervisor do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who decides whether barriers or signage need to change?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.4
+        },
+        {
+          "q": "Someone has collapsed on the warehouse floor. What do we do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Should we move an injured worker?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How quickly must a critical alert be acknowledged?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What is the response time for a low-severity alert?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "The camera flagged a worker who was actually wearing a helmet. What should I do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "When is the weekly safety report reviewed?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What happens to a zone whose compliance is below 85%?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 9,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "How long do we keep incident records?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does the AI system replace supervisors?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.4
+        },
+        {
+          "q": "SV-SOP-001 revision",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Why are masks needed in the picking aisle?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 8,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Show helmet violations on the dock apron",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.8
+        },
+        {
+          "q": "Missing dust masks in the picking aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Has anyone entered the forklift lane?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Were there any falls or person-down alerts?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which alerts were false alarms caused by a shadow or partial view?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.8
+        },
+        {
+          "q": "Vest violations in the warehouse aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Incidents where the worker was briefed and given the missing gear",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Critical incidents at the loading bay",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        }
+      ],
+      "median_ms": 11.9,
+      "all": {
+        "n": 34,
+        "hit@1": 0.706,
+        "hit@3": 0.824,
+        "hit@5": 0.853,
+        "mrr@10": 0.783,
+        "p@5": 0.335
+      },
+      "sop": {
+        "n": 26,
+        "hit@1": 0.692,
+        "hit@3": 0.769,
+        "hit@5": 0.808,
+        "mrr@10": 0.754,
+        "p@5": 0.177
+      },
+      "sop_paraphrase": {
+        "n": 22,
+        "hit@1": 0.682,
+        "hit@3": 0.773,
+        "hit@5": 0.818,
+        "mrr@10": 0.75,
+        "p@5": 0.182
+      },
+      "sop_keyword": {
+        "n": 4,
+        "hit@1": 0.75,
+        "hit@3": 0.75,
+        "hit@5": 0.75,
+        "mrr@10": 0.778,
+        "p@5": 0.15
+      },
+      "incident": {
+        "n": 8,
+        "hit@1": 0.75,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr@10": 0.875,
+        "p@5": 0.85
+      }
+    },
+    "hybrid_rerank": {
+      "questions": [
+        {
+          "q": "What does the SOP say to do when a zone has too many helmet violations?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which standard must our safety helmets meet?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does IS 2925 apply here?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How often do hard hats have to be replaced?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Is it OK to carry a helmet in your hand instead of wearing it?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What happens the third time someone is caught without head protection?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which class of hi-vis vest is required?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "EN ISO 20471",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Can a worker wear a jacket over the vest?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "How are vest violations dealt with?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "When do pickers need a respirator?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Can a dust mask be reused the next day?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who is allowed in the forklift lane?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "A pedestrian walked into the forklift lane. What should the supervisor do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Who decides whether barriers or signage need to change?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.4
+        },
+        {
+          "q": "Someone has collapsed on the warehouse floor. What do we do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Should we move an injured worker?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How quickly must a critical alert be acknowledged?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What is the response time for a low-severity alert?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "The camera flagged a worker who was actually wearing a helmet. What should I do?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "When is the weekly safety report reviewed?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "What happens to a zone whose compliance is below 85%?",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "How long do we keep incident records?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Does the AI system replace supervisors?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.4
+        },
+        {
+          "q": "SV-SOP-001 revision",
+          "kind": "sop",
+          "style": "keyword",
+          "first_relevant_rank": 1,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Why are masks needed in the picking aisle?",
+          "kind": "sop",
+          "style": "paraphrase",
+          "first_relevant_rank": null,
+          "p_at_5": 0.0
+        },
+        {
+          "q": "Show helmet violations on the dock apron",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Missing dust masks in the picking aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Has anyone entered the forklift lane?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 2,
+          "p_at_5": 0.8
+        },
+        {
+          "q": "Were there any falls or person-down alerts?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 3,
+          "p_at_5": 0.2
+        },
+        {
+          "q": "Which alerts were false alarms caused by a shadow or partial view?",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Vest violations in the warehouse aisle",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Incidents where the worker was briefed and given the missing gear",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        },
+        {
+          "q": "Critical incidents at the loading bay",
+          "kind": "incident",
+          "style": "lookup",
+          "first_relevant_rank": 1,
+          "p_at_5": 1.0
+        }
+      ],
+      "median_ms": 1124.3,
+      "all": {
+        "n": 34,
+        "hit@1": 0.824,
+        "hit@3": 0.882,
+        "hit@5": 0.882,
+        "mrr@10": 0.848,
+        "p@5": 0.347
+      },
+      "sop": {
+        "n": 26,
+        "hit@1": 0.846,
+        "hit@3": 0.846,
+        "hit@5": 0.846,
+        "mrr@10": 0.846,
+        "p@5": 0.185
+      },
+      "sop_paraphrase": {
+        "n": 22,
+        "hit@1": 0.818,
+        "hit@3": 0.818,
+        "hit@5": 0.818,
+        "mrr@10": 0.818,
+        "p@5": 0.182
+      },
+      "sop_keyword": {
+        "n": 4,
+        "hit@1": 1.0,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr@10": 1.0,
+        "p@5": 0.2
+      },
+      "incident": {
+        "n": 8,
+        "hit@1": 0.75,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr@10": 0.854,
+        "p@5": 0.875
+      }
+    }
+  },
+  "source": "GitHub Actions run 47675375649, job rag-smoke (https://github.com/AnujKaiprath04/safevision-ai/actions/runs/47675375649/job/146163921504), 2026-12-06"
+}
