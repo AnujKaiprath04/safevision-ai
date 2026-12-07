@@ -111,3 +111,39 @@ class ReportOut(BaseModel):
     narrative_source: str | None = None
     validation: dict | None = None
     narrative: dict | None = None
+
+
+# ---- Shift handover (Phase 9) ----------------------------------------------------------------
+
+
+class HandoverIn(BaseModel):
+    shift: Literal["previous", "current"] = Field(
+        "previous", description="previous = the last finished shift; current = the shift so far"
+    )
+
+
+class HandoverReceiveIn(BaseModel):
+    note: str | None = Field(None, max_length=500, description="Optional note from the incoming lead")
+
+
+class HandoverOut(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: PyObjectId = Field(validation_alias="_id")
+    source: Literal["schedule", "manual"]
+    shift_label: str
+    shift_start: datetime
+    shift_end: datetime
+    until: datetime
+    tz: str
+    status: Literal["queued", "running", "ready", "failed"]
+    error: str | None = None
+    created_at: datetime
+    finished_at: datetime | None = None
+    requested_by_name: str | None = None
+    facts: dict | None = None
+    narrative: dict | None = None
+    validation: dict | None = None
+    received_by_name: str | None = None
+    received_at: datetime | None = None
+    received_note: str | None = None

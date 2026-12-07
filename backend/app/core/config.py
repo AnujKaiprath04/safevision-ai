@@ -99,6 +99,12 @@ class Settings(BaseSettings):
     # Celery runs indexing and report jobs; tests and small setups can run them inline.
     celery_eager: bool = False
 
+    # --- Shift handover (Phase 9) -------------------------------------------
+    # Local start times of each shift, and the site's IANA time zone. A handover summary is written
+    # automatically a few minutes after each shift ends.
+    shift_starts: str = "06:00,14:00,22:00"
+    site_timezone: str = "UTC"
+
     # --- Seed / demo -------------------------------------------------------
     seed_admin_email: str = "admin@safevision.example.com"
     seed_admin_password: str | None = None
@@ -107,6 +113,22 @@ class Settings(BaseSettings):
     @classmethod
     def _upper(cls, v: str) -> str:
         return v.upper()
+
+    @field_validator("shift_starts")
+    @classmethod
+    def _shifts(cls, v: str) -> str:
+        from app.reports.handover import parse_shift_starts
+
+        parse_shift_starts(v)
+        return v
+
+    @field_validator("site_timezone")
+    @classmethod
+    def _tz(cls, v: str) -> str:
+        from zoneinfo import ZoneInfo
+
+        ZoneInfo(v)
+        return v
 
     @property
     def cors_origin_list(self) -> list[str]:

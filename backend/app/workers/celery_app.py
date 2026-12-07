@@ -30,5 +30,7 @@ celery.conf.update(
     beat_schedule={
         # New and updated incidents become searchable by the Copilot within about a minute.
         "index-incidents": {"task": "app.workers.tasks.index_incidents", "schedule": 60.0},
+        # Shift handover: write the summary of the shift that just ended (once per shift).
+        "handover-due": {"task": "app.workers.tasks.handover_due", "schedule": 300.0},
     },
 )

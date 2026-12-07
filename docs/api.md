@@ -56,6 +56,15 @@ Authentication: send `Authorization: Bearer <access token>` (from `POST /api/v1/
 | GET | `/api/v1/documents/{doc_id}/file` | Open the original file (token in query, for links) |
 | POST | `/api/v1/documents/{doc_id}/reindex` | Index a document again |
 
+## Handovers
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/v1/handovers` | Recent handover summaries, newest shift first |
+| POST | `/api/v1/handovers` | Prepare a handover summary in the background |
+| GET | `/api/v1/handovers/{handover_id}` | One handover summary (poll while it is generating) |
+| POST | `/api/v1/handovers/{handover_id}/receive` | Incoming lead confirms they have read it |
+
 ## Incidents
 
 | Method | Path | What it does |

@@ -2908,6 +2908,208 @@
         }
       }
     },
+    "/api/v1/handovers": {
+      "post": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "Prepare a handover summary in the background",
+        "operationId": "create_handover_api_v1_handovers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "Recent handover summaries, newest shift first",
+        "operationId": "list_handovers_api_v1_handovers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HandoverOut"
+                  },
+                  "title": "Response List Handovers Api V1 Handovers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/handovers/{handover_id}": {
+      "get": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "One handover summary (poll while it is generating)",
+        "operationId": "get_handover_api_v1_handovers__handover_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "handover_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Handover Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/handovers/{handover_id}/receive": {
+      "post": {
+        "tags": [
+          "handovers"
+        ],
+        "summary": "Incoming lead confirms they have read it",
+        "operationId": "receive_handover_api_v1_handovers__handover_id__receive_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "handover_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Handover Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverReceiveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/settings": {
       "get": {
         "tags": [
@@ -4512,6 +4714,212 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HandoverIn": {
+        "properties": {
+          "shift": {
+            "type": "string",
+            "enum": [
+              "previous",
+              "current"
+            ],
+            "title": "Shift",
+            "description": "previous = the last finished shift; current = the shift so far",
+            "default": "previous"
+          }
+        },
+        "type": "object",
+        "title": "HandoverIn"
+      },
+      "HandoverOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "schedule",
+              "manual"
+            ],
+            "title": "Source"
+          },
+          "shift_label": {
+            "type": "string",
+            "title": "Shift Label"
+          },
+          "shift_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Shift Start"
+          },
+          "shift_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Shift End"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Until"
+          },
+          "tz": {
+            "type": "string",
+            "title": "Tz"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "ready",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Name"
+          },
+          "facts": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts"
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narrative"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation"
+          },
+          "received_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received By Name"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "received_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "shift_label",
+          "shift_start",
+          "shift_end",
+          "until",
+          "tz",
+          "status",
+          "created_at"
+        ],
+        "title": "HandoverOut"
+      },
+      "HandoverReceiveIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Optional note from the incoming lead"
+          }
+        },
+        "type": "object",
+        "title": "HandoverReceiveIn"
+      },
       "Heatmap": {
         "properties": {
           "range": {
@@ -5970,7 +6378,8 @@
         "enum": [
           "missing_ppe",
           "restricted_zone",
-          "fall"
+          "fall",
+          "near_miss"
         ],
         "title": "Rule"
       },
@@ -6062,6 +6471,10 @@
             "type": "number",
             "title": "Alert Cooldown Seconds"
           },
+          "near_miss_distance": {
+            "type": "number",
+            "title": "Near Miss Distance"
+          },
           "enable_heatmaps": {
             "type": "boolean",
             "title": "Enable Heatmaps"
@@ -6117,6 +6530,7 @@
           "rule_window_frames",
           "rule_min_hits",
           "alert_cooldown_seconds",
+          "near_miss_distance",
           "enable_heatmaps",
           "active_model",
           "risk_weights",
@@ -6191,6 +6605,19 @@
               }
             ],
             "title": "Alert Cooldown Seconds"
+          },
+          "near_miss_distance": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Near Miss Distance"
           },
           "enable_heatmaps": {
             "anyOf": [

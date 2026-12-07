@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from typing import Any
 
 from app.core.logging import get_logger
@@ -125,13 +126,19 @@ def template_narrative(facts: dict[str, Any], period_label: str) -> dict[str, An
     return {"summary": summary, "highlights": highlights, "recommendations": recs}
 
 
-async def write_narrative(llm: LLM | None, facts: dict[str, Any], period_label: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Returns (narrative, validation record)."""
+async def write_narrative(
+    llm: LLM | None,
+    facts: dict[str, Any],
+    period_label: str,
+    prompt: str = PROMPT,
+    template: Callable[[dict[str, Any], str], dict[str, Any]] = template_narrative,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Returns (narrative, validation record). `prompt` and `template` let other summaries reuse the checks."""
     allowed = allowed_numbers(facts, period_label)
     attempts: list[dict[str, Any]] = []
     if llm is not None:
         messages: list[dict[str, Any]] = [
-            {"role": "user", "content": PROMPT + json.dumps({"period": period_label, **facts}, default=str)}
+            {"role": "user", "content": prompt + json.dumps({"period": period_label, **facts}, default=str)}
         ]
         for _ in range(2):
             try:
@@ -160,7 +167,7 @@ async def write_narrative(llm: LLM | None, facts: dict[str, Any], period_label: 
                     ),
                 },
             ]
-    narrative = template_narrative(facts, period_label)
+    narrative = template(facts, period_label)
     text = narrative_text(narrative)
     bad = find_mismatches(text, allowed)
     if bad:  # would be a bug in the template; keep it visible rather than hide it

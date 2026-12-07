@@ -68,6 +68,7 @@ async def clean_state(app):
         "settings",
         "video_jobs",
         "video_findings",
+        "handovers",
     ):
         await db[name].delete_many({})
     fresh_redis()
