@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * SafeVision design tokens.
+ * Neutral greys + ONE accent (blue). Red / amber / green are reserved for
+ * severity only and always appear with an icon and text, never colour alone.
+ * All text/background pairs meet WCAG 2.1 AA (4.5:1) in both themes.
+ */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.488 0.217 264.4); /* accent blue, 6.1:1 on white */
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.955 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.47 0 0); /* 5.3:1 on background */
+  --accent: oklch(0.945 0.02 264);
+  --accent-foreground: oklch(0.3 0.1 264);
+  --destructive: oklch(0.53 0.21 27);
+  --border: oklch(0.905 0 0);
+  --input: oklch(0.885 0 0);
+  --ring: oklch(0.488 0.217 264.4);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.3 0 0);
+  --sidebar-border: oklch(0.92 0 0);
+  /* Severity scale (only for alerts / risk). */
+  --sev-critical: oklch(0.5 0.2 27);
+  --sev-high: oklch(0.56 0.19 41);
+  --sev-medium: oklch(0.6 0.14 75);
+  --sev-low: oklch(0.52 0.13 150);
+  --sev-ok: oklch(0.52 0.13 150);
+}
+
+.dark {
+  --background: oklch(0.17 0 0);
+  --foreground: oklch(0.96 0 0);
+  --card: oklch(0.21 0 0);
+  --card-foreground: oklch(0.96 0 0);
+  --popover: oklch(0.21 0 0);
+  --popover-foreground: oklch(0.96 0 0);
+  --primary: oklch(0.7 0.15 260);
+  --primary-foreground: oklch(0.17 0.02 264);
+  --secondary: oklch(0.26 0 0);
+  --secondary-foreground: oklch(0.96 0 0);
+  --muted: oklch(0.26 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.28 0.04 264);
+  --accent-foreground: oklch(0.92 0.03 264);
+  --destructive: oklch(0.68 0.19 25);
+  --border: oklch(0.3 0 0);
+  --input: oklch(0.34 0 0);
+  --ring: oklch(0.7 0.15 260);
+  --sidebar: oklch(0.2 0 0);
+  --sidebar-foreground: oklch(0.88 0 0);
+  --sidebar-border: oklch(0.28 0 0);
+  --sev-critical: oklch(0.7 0.19 25);
+  --sev-high: oklch(0.74 0.16 45);
+  --sev-medium: oklch(0.82 0.14 85);
+  --sev-low: oklch(0.75 0.14 150);
+  --sev-ok: oklch(0.75 0.14 150);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sev-critical: var(--sev-critical);
+  --color-sev-high: var(--sev-high);
+  --color-sev-medium: var(--sev-medium);
+  --color-sev-low: var(--sev-low);
+  --color-sev-ok: var(--sev-ok);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  /* Visible focus ring for keyboard users everywhere. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,53 @@
+"""MongoDB connection (PyMongo async API) and index creation.
+
+Indexes are declared in one place so they are created on startup and can be
+explained together. Later phases add their collections here.
+"""
+
+from pymongo import ASCENDING, DESCENDING, AsyncMongoClient, IndexModel
+from pymongo.asynchronous.database import AsyncDatabase
+
+from app.core.config import get_settings
+from app.core.logging import get_logger
+
+log = get_logger(__name__)
+
+_client: AsyncMongoClient | None = None
+
+
+def get_client() -> AsyncMongoClient:
+    global _client
+    if _client is None:
+        s = get_settings()
+        _client = AsyncMongoClient(s.mongo_uri, tz_aware=True, serverSelectionTimeoutMS=5000)
+    return _client
+
+
+def get_db() -> AsyncDatabase:
+    return get_client()[get_settings().mongo_db]
+
+
+async def close_client() -> None:
+    global _client
+    if _client is not None:
+        await _client.close()
+        _client = None
+
+
+INDEXES: dict[str, list[IndexModel]] = {
+    "users": [
+        IndexModel([("email", ASCENDING)], unique=True, name="email_unique"),
+        IndexModel([("role", ASCENDING)], name="role"),
+    ],
+    "audit_logs": [
+        IndexModel([("ts", DESCENDING)], name="ts_desc"),
+        IndexModel([("actor_id", ASCENDING), ("ts", DESCENDING)], name="actor_ts"),
+        IndexModel([("entity_type", ASCENDING), ("entity_id", ASCENDING)], name="entity"),
+    ],
+}
+
+
+async def ensure_indexes(db: AsyncDatabase) -> None:
+    for collection, models in INDEXES.items():
+        await db[collection].create_indexes(models)
+    log.info("mongo_indexes_ready", collections=list(INDEXES))
