@@ -505,3 +505,54 @@ export interface VideoFinding {
   sightings: number;
   bbox: number[];
 }
+
+// ---- Phase 9: shift handover -----------------------------------------------------------------
+
+export interface HandoverOpenItem {
+  id: string;
+  title: string;
+  severity: Severity;
+  risk_score: number | null;
+  zone: string;
+  camera: string | null;
+  detected_label: string;
+  age_s: number;
+  acknowledged: boolean;
+}
+
+export interface HandoverFacts {
+  incidents: number;
+  severe: number;
+  by_severity: Record<Severity, number>;
+  previous_shift_incidents: number;
+  violations: { label: string; incidents: number }[];
+  hotspots: { zone: string; camera: string | null; incidents: number; severe: number }[];
+  closed_in_shift: number;
+  false_positives_in_shift: number;
+  open_at_end: number;
+  unacknowledged_at_end: number;
+  severe_open_at_end: number;
+  oldest_open_age_s: number | null;
+  open_items: HandoverOpenItem[];
+}
+
+export interface Handover {
+  id: string;
+  source: "schedule" | "manual";
+  shift_label: string;
+  shift_start: string;
+  shift_end: string;
+  until: string;
+  tz: string;
+  status: ReportStatus;
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+  requested_by_name: string | null;
+  facts: HandoverFacts | null;
+  narrative: ReportNarrative | null;
+  validation: ReportValidation | null;
+  received_by_name: string | null;
+  received_at: string | null;
+  received_note: string | null;
+}

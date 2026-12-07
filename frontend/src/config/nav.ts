@@ -3,6 +3,7 @@ import {
   Bell,
   Bot,
   Camera,
+  ClipboardList,
   FileText,
   Film,
   LayoutDashboard,
@@ -28,7 +29,7 @@ export interface NavItem {
 const ALL: Role[] = ["admin", "manager", "officer"];
 
 /** Current build phase. Bump this as each phase is merged. */
-export const CURRENT_PHASE = 6;
+export const CURRENT_PHASE = 9;
 
 export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
@@ -37,6 +38,7 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard, roles: ALL, phase: 1, description: "Today at a glance" },
       { label: "Live monitoring", to: "/live", icon: MonitorPlay, roles: ALL, phase: 2, description: "Watch camera feeds" },
       { label: "Alerts", to: "/incidents", icon: Bell, roles: ALL, phase: 3, description: "Review and resolve alerts" },
+      { label: "Shift handover", to: "/handover", icon: ClipboardList, roles: ALL, phase: 9, description: "What the next shift needs to know" },
     ],
   },
   {
