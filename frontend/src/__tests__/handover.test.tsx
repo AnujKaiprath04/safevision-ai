@@ -49,7 +49,7 @@ const ready: Handover = {
   narrative: {
     summary: "5 incidents, 2 still open at handover.",
     highlights: ["Most common: no helmet (3)."],
-    recommendations: ["Acknowledge the 1 unacknowledged incidents first."],
+    recommendations: ["Acknowledge the unacknowledged incidents first (1)."],
   },
   validation: { source: "template", model: null, numbers_checked: 12, mismatches: [], attempts: [] },
   received_by_name: null,
@@ -73,7 +73,7 @@ describe("Shift handover page", () => {
     expect(screen.getByText("12 numbers checked, 0 mismatches")).toBeInTheDocument();
     expect(screen.getByText("Open at handover").nextSibling).toHaveTextContent("2");
     expect(screen.getByRole("link", { name: "No helmet" })).toHaveAttribute("href", "/incidents/i1");
-    expect(screen.getByText("Acknowledge the 1 unacknowledged incidents first.")).toBeInTheDocument();
+    expect(screen.getByText("Acknowledge the unacknowledged incidents first (1).")).toBeInTheDocument();
     expect(screen.getByText("Not yet received")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Note (optional)"), "On it");
     await userEvent.click(screen.getByRole("button", { name: /Mark as received/ }));

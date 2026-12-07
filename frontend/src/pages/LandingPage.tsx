@@ -11,7 +11,7 @@ import { useAuthStore } from "@/stores/auth";
  * (docs/phase-2b.md and docs/phase-3.md), not marketing figures.
  */
 const RESULTS = [
-  { value: "0.77", label: "mAP50 on our PPE validation set", note: "YOLOv8n, 7 classes, CPU-trained" },
+  { value: "0.77", label: "mAP50 on our PPE validation set", note: "YOLOv8n, 12 classes, CPU-trained" },
   { value: "87 ms", label: "median time from frame to alert", note: "p95 177 ms over 84 alerts" },
   { value: "1.76×", label: "heatmap focus on the flagged person", note: "EigenCAM attention lift, 40 alerts" },
 ];

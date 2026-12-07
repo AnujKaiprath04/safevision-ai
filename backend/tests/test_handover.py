@@ -110,8 +110,8 @@ async def test_facts_describe_the_shift_end_not_now():
     out = template_handover(f, "Shift Mon 07 Dec 2026, 06:00 to 14:00")
     text = narrative_text(out)
     assert find_mismatches(text, allowed_numbers(narrative_facts(f), "Shift Mon 07 Dec 2026, 06:00 to 14:00")) == []
-    assert "4 incidents are still open at handover, 3 of them not yet acknowledged" in out["summary"]
-    assert out["recommendations"][0] == "Acknowledge the 3 unacknowledged incidents first."
+    assert "4 incidents still open at handover, 3 of them not yet acknowledged" in out["summary"]
+    assert out["recommendations"][0] == "Acknowledge the unacknowledged incidents first (3)."
     assert "18.0 hours" in text
 
 

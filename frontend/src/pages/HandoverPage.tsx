@@ -151,6 +151,7 @@ function HandoverDetail({ h }: { h: Handover }) {
   const f = h.facts;
   const n = h.narrative;
   const v = h.validation;
+  const when = h.until < h.shift_end ? "when this summary was written" : "when the shift ended";
   return (
     <div className="space-y-4">
       <Card>
@@ -193,10 +194,10 @@ function HandoverDetail({ h }: { h: Handover }) {
           <CardTitle>Still open</CardTitle>
           <CardDescription>
             {f.open_at_end === 0
-              ? "Nothing was open when the shift ended."
+              ? `Nothing was open ${when}.`
               : f.open_at_end > f.open_items.length
-                ? `The ${f.open_items.length} most severe of ${f.open_at_end}, as they stood when the shift ended.`
-                : "As they stood when the shift ended."}
+                ? `The ${f.open_items.length} most severe of ${f.open_at_end}, as they stood ${when}.`
+                : `As they stood ${when}.`}
           </CardDescription>
         </CardHeader>
         {f.open_items.length > 0 && (

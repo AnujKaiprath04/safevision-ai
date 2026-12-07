@@ -481,7 +481,7 @@ function ModelPicker({
           <Cpu className="size-4" aria-hidden="true" /> Detection model
         </h3>
         <p className="text-xs text-muted-foreground">
-          Metrics are from our own validation set (7 classes). Default {defaultModel}.
+          Metrics are from the Construction-PPE validation split (12 classes). Default {defaultModel}.
         </p>
       </div>
       {!isAdmin ? (
@@ -597,7 +597,7 @@ function FeedbackCard() {
               <p>
                 <span className="text-2xl font-semibold tabular-nums">{stats.data.with_frame}</span> usable examples
                 {stats.data.total > stats.data.with_frame && (
-                  <span className="text-muted-foreground"> ({stats.data.total - stats.data.with_frame} older ones have no saved frame)</span>
+                  <span className="text-muted-foreground"> ({stats.data.total - stats.data.with_frame} without a saved frame)</span>
                 )}
               </p>
               <p className="text-muted-foreground">

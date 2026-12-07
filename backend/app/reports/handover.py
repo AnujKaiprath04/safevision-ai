@@ -203,19 +203,23 @@ def _age(seconds: float) -> str:
     return f"{round(seconds / 3600, 1)} hours" if seconds >= 5400 else f"{round(seconds / 60)} minutes"
 
 
+def _n(count: int, word: str) -> str:
+    return f"{count} {word}" if count == 1 else f"{count} {word}s"
+
+
 def template_handover(facts: dict[str, Any], label: str) -> dict[str, Any]:
     """Deterministic handover note built only from the facts (the fallback; always validates)."""
     f = facts
     if f["incidents"]:
         summary = (
-            f"{label}: {f['incidents']} incidents, {f['severe']} of them high or critical "
+            f"{label}: {_n(f['incidents'], 'incident')}, {f['severe']} of them high or critical "
             f"(previous shift: {f['previous_shift_incidents']})."
         )
     else:
         summary = f"{label}: no incidents were recorded (previous shift: {f['previous_shift_incidents']})."
     if f["open_at_end"]:
         summary += (
-            f" {f['open_at_end']} incidents are still open at handover, "
+            f" {_n(f['open_at_end'], 'incident')} still open at handover, "
             f"{f['unacknowledged_at_end']} of them not yet acknowledged."
         )
     else:
@@ -230,19 +234,20 @@ def template_handover(facts: dict[str, Any], label: str) -> dict[str, Any]:
         highlights.append(f"Most common: {v['label'].lower()} ({v['incidents']}).")
     if f["hotspots"]:
         h = f["hotspots"][0]
-        highlights.append(f"Busiest zone: {h['zone']} on {h['camera']} ({h['incidents']}, {h['severe']} high or critical).")
+        highlights.append(
+            f"Busiest zone: {h['zone']} on {h['camera']}, with {_n(h['incidents'], 'incident')} ({h['severe']} high or critical)."
+        )
     highlights.append(
-        f"{f['closed_in_shift']} incidents were resolved and {f['false_positives_in_shift']} "
-        "marked false positive during the shift."
+        f"Resolved during the shift: {f['closed_in_shift']}; marked false positive: {f['false_positives_in_shift']}."
     )
     if f["oldest_open_age_s"] is not None:
         highlights.append(f"The oldest open incident has waited {_age(f['oldest_open_age_s'])}.")
 
     recs = []
     if f["unacknowledged_at_end"]:
-        recs.append(f"Acknowledge the {f['unacknowledged_at_end']} unacknowledged incidents first.")
+        recs.append(f"Acknowledge the unacknowledged incidents first ({f['unacknowledged_at_end']}).")
     for i in [i for i in f["open_items"] if i["severity"] in SEVERE][:3]:
-        recs.append(f"Follow up '{i['title']}' in {i['zone']} ({i['camera']}), open since {i['detected_label']}.")
+        recs.append(f"Follow up '{i['title']}' in {i['zone']} on {i['camera']}, open since {i['detected_label']}.")
     if f["hotspots"]:
         recs.append(f"Keep an eye on {f['hotspots'][0]['zone']}, the busiest zone this shift.")
     if not recs:
