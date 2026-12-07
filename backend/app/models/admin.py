@@ -141,3 +141,10 @@ class VideoFindingOut(BaseModel):
     rule_trace: list[str]
     sightings: int
     bbox: list[float]
+
+
+class FeedbackStats(BaseModel):
+    total: int = Field(description="Incidents marked false positive (and not reopened)")
+    with_frame: int = Field(description="Of those, how many kept a clean frame, so they can be used for retraining")
+    by_violation: dict[str, int]
+    last_at: datetime | None = None

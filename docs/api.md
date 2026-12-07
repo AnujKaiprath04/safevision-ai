@@ -91,6 +91,8 @@ Authentication: send `Authorization: Bearer <access token>` (from `POST /api/v1/
 | --- | --- | --- |
 | GET | `/api/v1/audit-logs` | Who did what, and when (admins) |
 | GET | `/api/v1/audit-logs/actions` | Distinct action names, for the filter |
+| GET | `/api/v1/feedback` | False-positive feedback collected for retraining |
+| GET | `/api/v1/feedback/export` | Download false positives as a YOLO hard-negative set (zip; token in query) |
 | GET | `/api/v1/models` | Weights files available to the vision worker |
 | GET | `/api/v1/settings` | Detection, alert and risk settings in use |
 | PATCH | `/api/v1/settings` | Change settings (cameras restart with the new values) |

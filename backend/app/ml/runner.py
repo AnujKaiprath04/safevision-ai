@@ -61,7 +61,14 @@ class IncidentSink(Protocol):
     """Where alerts go. The real one is app.ml.incidents.IncidentWriter."""
 
     def create(
-        self, alert: Alert, camera_id: str, camera_name: str, clean: np.ndarray, frame_ts: datetime, model: str
+        self,
+        alert: Alert,
+        camera_id: str,
+        camera_name: str,
+        clean: np.ndarray,
+        frame_ts: datetime,
+        model: str,
+        dets: list[Detection] | None = None,
     ) -> str: ...
 
     def seen(self, incident_id: str, at: float, hits: int) -> None: ...
@@ -209,7 +216,7 @@ class CameraRunner(threading.Thread):
         created = []
         for a in alerts:
             try:
-                iid = self.incidents.create(a, self.cfg.id, self.cfg.name, self.last_clean, frame_ts, model)
+                iid = self.incidents.create(a, self.cfg.id, self.cfg.name, self.last_clean, frame_ts, model, dets)
             except Exception:  # noqa: BLE001 - never let storage problems stop the camera
                 log.exception("incident_create_failed", camera=self.cfg.id, rule=a.rule)
                 continue

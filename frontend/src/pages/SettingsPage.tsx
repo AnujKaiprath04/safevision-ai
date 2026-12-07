@@ -1,4 +1,4 @@
-import { Bell, Check, Cpu, Lock, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
+import { Bell, Check, Cpu, Download, GraduationCap, Lock, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -14,7 +14,14 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useModels, useRuntimeSettings, useUpdateMe, useUpdateSettings } from "@/hooks/useSettings";
+import {
+  feedbackExportUrl,
+  useFeedbackStats,
+  useModels,
+  useRuntimeSettings,
+  useUpdateMe,
+  useUpdateSettings,
+} from "@/hooks/useSettings";
 import { formatDateTime } from "@/lib/format";
 import {
   type ModelFile,
@@ -77,6 +84,7 @@ export function SettingsPage() {
       <div className="space-y-6">
         <NotificationsCard />
         <DetectionSettings isAdmin={isAdmin} />
+        {isAdmin && <FeedbackCard />}
       </div>
     </>
   );
@@ -544,5 +552,70 @@ function ModelPicker({
         </div>
       )}
     </section>
+  );
+}
+
+const VIOLATION_NAMES: Record<string, string> = {
+  no_helmet: "No helmet",
+  no_vest: "No vest",
+  no_mask: "No mask",
+  no_goggle: "No goggles",
+  no_gloves: "No gloves",
+  no_boots: "No boots",
+  restricted_zone: "Restricted zone",
+  fall: "Fall",
+  near_miss: "Forklift near miss",
+};
+
+function FeedbackCard() {
+  const stats = useFeedbackStats(true);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <GraduationCap className="size-4" aria-hidden="true" /> Learning from false positives
+        </CardTitle>
+        <CardDescription>
+          Every alert an officer marks as a false positive keeps its frame. Download them as a training set to fine-tune the model
+          (see docs/phase-9.md); the before/after check shows whether it helped.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {stats.isPending ? (
+          <Skeleton className="h-16 w-full" />
+        ) : stats.isError ? (
+          <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
+        ) : stats.data.total === 0 ? (
+          <EmptyState
+            icon={GraduationCap}
+            title="No false positives marked yet"
+            description="When officers mark an alert as a false positive, it shows up here."
+          />
+        ) : (
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1 text-sm">
+              <p>
+                <span className="text-2xl font-semibold tabular-nums">{stats.data.with_frame}</span> usable examples
+                {stats.data.total > stats.data.with_frame && (
+                  <span className="text-muted-foreground"> ({stats.data.total - stats.data.with_frame} older ones have no saved frame)</span>
+                )}
+              </p>
+              <p className="text-muted-foreground">
+                {Object.entries(stats.data.by_violation)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([v, n]) => `${VIOLATION_NAMES[v] ?? v}: ${n}`)
+                  .join(" · ")}
+                {stats.data.last_at && ` · last marked ${formatDateTime(stats.data.last_at)}`}
+              </p>
+            </div>
+            <Button asChild variant="outline" disabled={stats.data.with_frame === 0}>
+              <a href={feedbackExportUrl()} download>
+                <Download /> Download training set
+              </a>
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

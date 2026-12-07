@@ -211,8 +211,9 @@ class FakeSink:
         self.created: list = []
         self.seen_calls: list = []
 
-    def create(self, alert, camera_id, camera_name, clean, frame_ts, model):
+    def create(self, alert, camera_id, camera_name, clean, frame_ts, model, dets=None):
         self.created.append((alert, clean.shape, model))
+        self.dets = dets
         return f"inc-{len(self.created)}"
 
     def seen(self, incident_id, at, hits):

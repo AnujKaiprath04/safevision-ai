@@ -70,9 +70,12 @@ def test_incident_writer_stores_and_publishes():
     writer = IncidentWriter(redis, db, heatmaps=False)
     cam = str(ObjectId())
     frame = np.zeros((120, 160, 3), np.uint8)
-    iid = writer.create(make_alert(), cam, "Gate", frame, datetime.now(UTC), "ppe-test")
+    dets = [Detection("Person", 0.91, (0.1, 0.1, 0.5, 0.9)), Detection("no_helmet", 0.8, (0.2, 0.1, 0.3, 0.2))]
+    iid = writer.create(make_alert(), cam, "Gate", frame, datetime.now(UTC), "ppe-test", dets)
     doc = db.incidents.find_one({"_id": ObjectId(iid)})
     assert doc["camera_name"] == "Gate" and path_for(doc["snapshot_key"]).is_file()
+    # The clean frame and all detections are kept for retraining from false positives.
+    assert path_for(doc["frame_key"]).is_file() and doc["frame_detections"][1]["class_name"] == "no_helmet"
     assert json.loads(next_message(sub)["data"])["incident"]["id"] == iid
     # Repeats feed the next incident's risk.
     assert writer.repeats_24h(cam, "no_helmet") == 1

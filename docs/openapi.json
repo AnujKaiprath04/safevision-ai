@@ -3423,6 +3423,79 @@
         ]
       }
     },
+    "/api/v1/feedback": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "False-positive feedback collected for retraining",
+        "operationId": "feedback_stats_api_v1_feedback_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackStats"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/feedback/export": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Download false positives as a YOLO hard-negative set (zip; token in query)",
+        "operationId": "feedback_export_api_v1_feedback_export_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/video-jobs": {
       "get": {
         "tags": [
@@ -4686,6 +4759,46 @@
           "created_at"
         ],
         "title": "DocumentOut"
+      },
+      "FeedbackStats": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Incidents marked false positive (and not reopened)"
+          },
+          "with_frame": {
+            "type": "integer",
+            "title": "With Frame",
+            "description": "Of those, how many kept a clean frame, so they can be used for retraining"
+          },
+          "by_violation": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Violation"
+          },
+          "last_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "with_frame",
+          "by_violation"
+        ],
+        "title": "FeedbackStats"
       },
       "ForgotPasswordRequest": {
         "properties": {

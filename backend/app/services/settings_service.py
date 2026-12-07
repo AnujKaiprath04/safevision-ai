@@ -151,3 +151,17 @@ def list_models(s: Settings | None = None) -> list[dict[str, Any]]:
             }
         )
     return out
+
+
+def class_names(model_version: str | None, s: Settings | None = None) -> list[str] | None:
+    """Class names of a weights file (by stem, as stored on incidents), from models.json."""
+    if not model_version:
+        return None
+    meta = model_dir(s) / "models.json"
+    try:
+        registry = json.loads(meta.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    info = registry.get(f"{model_version}.pt") or registry.get(model_version) or {}
+    names = info.get("names")
+    return list(names) if isinstance(names, list) else None

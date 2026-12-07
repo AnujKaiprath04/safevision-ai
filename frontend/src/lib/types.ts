@@ -418,6 +418,13 @@ export interface RuntimeSettingsValues {
   risk_weights: Record<RiskWeightKey, number>;
 }
 
+export interface FeedbackStats {
+  total: number;
+  with_frame: number;
+  by_violation: Record<string, number>;
+  last_at: string | null;
+}
+
 export interface RuntimeSettings extends RuntimeSettingsValues {
   version: number;
   updated_at: string | null;
