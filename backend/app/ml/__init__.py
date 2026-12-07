@@ -1,1 +1,1 @@
-"""Placeholder package: implemented in a later phase (see docs/blueprint)."""
+"""Vision pipeline: geometry helpers, detector, stream runner and worker process."""

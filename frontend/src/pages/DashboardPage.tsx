@@ -1,11 +1,13 @@
-import { Camera, CheckCircle2, CircleDashed, ShieldCheck } from "lucide-react";
+import { Camera, CheckCircle2, CircleDashed, MonitorPlay, ShieldCheck, Users } from "lucide-react";
 import { Link } from "react-router";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CURRENT_PHASE } from "@/config/nav";
+import { useCameras } from "@/hooks/useCameras";
 import { ROLE_LABELS } from "@/lib/types";
 import { useAuthStore } from "@/stores/auth";
 
@@ -20,9 +22,64 @@ const ROADMAP = [
 ];
 
 /**
- * Phase 1 dashboard. KPIs arrive with analytics in Phase 4; until there is
- * real incident data the page shows an empty state, never placeholder numbers.
+ * Dashboard. Incident KPIs arrive with analytics in Phase 4; until then the page
+ * shows live camera numbers (real data) and never placeholder figures.
  */
+function CameraSummary({ isAdmin }: { isAdmin: boolean }) {
+  const cameras = useCameras({ poll: true });
+  if (cameras.isPending) return <Skeleton className="h-40" />;
+  const list = cameras.data ?? [];
+  if (list.length === 0) {
+    return (
+      <EmptyState
+        icon={Camera}
+        title="No cameras connected yet"
+        description={
+          isAdmin
+            ? "Add a camera to start monitoring. Compliance and alert numbers appear here once incidents are recorded."
+            : "Once your admin connects cameras, this page shows compliance, open alerts and today's incidents."
+        }
+        action={
+          isAdmin && (
+            <Button asChild>
+              <Link to="/cameras">Add a camera</Link>
+            </Button>
+          )
+        }
+      />
+    );
+  }
+  const online = list.filter((c) => c.status.state === "online");
+  const people = online.reduce((n, c) => n + c.status.people, 0);
+  const stats = [
+    { label: "Cameras live", value: `${online.length} of ${list.length}`, icon: MonitorPlay },
+    { label: "People in view now", value: String(people), icon: Users },
+  ];
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Right now</CardTitle>
+        <CardDescription>Updates every few seconds.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <dl className="grid gap-4 sm:grid-cols-2">
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-md border p-4">
+              <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                <s.icon className="size-4" aria-hidden="true" /> {s.label}
+              </dt>
+              <dd className="mt-1 text-2xl font-semibold">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <Button asChild variant="outline">
+          <Link to="/live">Open live monitoring</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function DashboardPage() {
   const user = useAuthStore((s) => s.user)!;
   const isAdmin = user.role === "admin";
@@ -32,24 +89,14 @@ export function DashboardPage() {
         title={`Welcome, ${user.name.split(" ")[0]}`}
         description={`Signed in as ${ROLE_LABELS[user.role]}.`}
         actions={
-          isAdmin && (
-            <Button asChild>
-              <Link to="/users">Manage users</Link>
-            </Button>
-          )
+          <Button asChild>
+            <Link to="/live">Live monitoring</Link>
+          </Button>
         }
       />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <EmptyState
-            icon={Camera}
-            title="No cameras connected yet"
-            description={
-              isAdmin
-                ? "Once cameras are added, this page shows compliance, open alerts and today's incidents. Camera setup is the next part of the build."
-                : "Once your admin connects cameras, this page shows compliance, open alerts and today's incidents."
-            }
-          />
+          <CameraSummary isAdmin={isAdmin} />
         </div>
         <Card>
           <CardHeader>

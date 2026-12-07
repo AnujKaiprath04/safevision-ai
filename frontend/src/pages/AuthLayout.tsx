@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 import { Logo } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
 /** Centered card used by login and password pages. */
 export function AuthLayout({ title, description, children }: { title: string; description: string; children: ReactNode }) {
@@ -19,9 +19,7 @@ export function AuthLayout({ title, description, children }: { title: string; de
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
         <Card className="w-full max-w-sm">
           <CardHeader>
-            <CardTitle className="text-xl">
-              <h1>{title}</h1>
-            </CardTitle>
+            <h1 className="text-xl leading-none font-semibold">{title}</h1>
             <CardDescription>{description}</CardDescription>
           </CardHeader>
           <CardContent>{children}</CardContent>

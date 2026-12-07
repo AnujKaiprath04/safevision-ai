@@ -39,6 +39,19 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("email", ASCENDING)], unique=True, name="email_unique"),
         IndexModel([("role", ASCENDING)], name="role"),
     ],
+    "cameras": [
+        IndexModel([("status", ASCENDING)], name="status"),
+        IndexModel([("name", ASCENDING)], name="name"),
+    ],
+    "zones": [
+        IndexModel([("camera_id", ASCENDING)], name="camera_id"),
+        IndexModel([("camera_id", ASCENDING), ("active", ASCENDING)], name="camera_active"),
+    ],
+    "detections": [
+        IndexModel([("camera_id", ASCENDING), ("frame_ts", DESCENDING)], name="camera_ts"),
+        # TTL: raw detections expire after DETECTION_TTL_DAYS; incidents (Phase 3) are kept.
+        IndexModel([("frame_ts", ASCENDING)], name="ttl_frame_ts", expireAfterSeconds=7 * 24 * 3600),
+    ],
     "audit_logs": [
         IndexModel([("ts", DESCENDING)], name="ts_desc"),
         IndexModel([("actor_id", ASCENDING), ("ts", DESCENDING)], name="actor_ts"),

@@ -2,12 +2,16 @@ import { createBrowserRouter, Navigate } from "react-router";
 
 import { RedirectIfAuthed, RequireAuth, RequireRole } from "@/components/auth/Guards";
 import { AppShell } from "@/components/layout/AppShell";
+import { CamerasPage } from "@/pages/CamerasPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
+import { LiveCameraPage } from "@/pages/LiveCameraPage";
+import { LivePage } from "@/pages/LivePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { ForbiddenPage, NotFoundPage } from "@/pages/StatusPages";
 import { UsersPage } from "@/pages/UsersPage";
+import { ZoneEditorPage } from "@/pages/ZoneEditorPage";
 
 export const routes = [
   // The public landing page arrives in Phase 6; until then "/" goes to the app.
@@ -22,10 +26,16 @@ export const routes = [
         element: <AppShell />,
         children: [
           { path: "/dashboard", element: <DashboardPage /> },
+          { path: "/live", element: <LivePage /> },
+          { path: "/live/:cameraId", element: <LiveCameraPage /> },
           { path: "/403", element: <ForbiddenPage /> },
           {
             element: <RequireRole roles={["admin"]} />,
-            children: [{ path: "/users", element: <UsersPage /> }],
+            children: [
+              { path: "/users", element: <UsersPage /> },
+              { path: "/cameras", element: <CamerasPage /> },
+              { path: "/cameras/:cameraId/zones", element: <ZoneEditorPage /> },
+            ],
           },
         ],
       },

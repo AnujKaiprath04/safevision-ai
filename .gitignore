@@ -22,6 +22,7 @@ coverage/
 
 # ML artefacts (weights go in releases / Git LFS, datasets are downloaded)
 ml/weights/*.pt
+!ml/weights/ppe-*.pt
 ml/data/
 runs/
 

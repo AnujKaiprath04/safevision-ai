@@ -42,6 +42,16 @@ class ConflictError(AppError):
     code = "conflict"
 
 
+class FieldValidationError(AppError):
+    """A business-rule validation failure on one field, in the same shape as a 422 from Pydantic."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "validation_error"
+
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__("Some fields are invalid", details=[{"field": field, "message": message}])
+
+
 class AuthError(AppError):
     status_code = status.HTTP_401_UNAUTHORIZED
     code = "unauthorized"

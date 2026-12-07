@@ -64,4 +64,5 @@ jobs:
       - name: Build images
         run: |
           docker build -t safevision-api ./backend
+          docker build -t safevision-vision -f backend/Dockerfile.vision ./backend
           docker build -t safevision-frontend ./frontend

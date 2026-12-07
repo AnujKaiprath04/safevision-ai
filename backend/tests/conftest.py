@@ -12,6 +12,7 @@ os.environ.setdefault("JWT_SECRET", "test-secret-" + "x" * 40)
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("BCRYPT_ROUNDS", "4")  # fast hashing in tests
 os.environ["MONGO_DB"] = f"safevision_test_{uuid.uuid4().hex[:8]}"
+os.environ["STORAGE_DIR"] = f"/tmp/safevision-test-storage-{uuid.uuid4().hex[:8]}"
 
 import fakeredis  # noqa: E402
 import pytest  # noqa: E402
@@ -27,9 +28,18 @@ from app.services import user_service  # noqa: E402
 PASSWORD = "Passw0rd!"
 
 
+def fresh_redis() -> None:
+    """Text and bytes clients that share one fake server (like one real Redis)."""
+    server = fakeredis.FakeServer()
+    redis_module.set_redis(
+        fakeredis.FakeAsyncRedis(server=server, decode_responses=True),
+        fakeredis.FakeAsyncRedis(server=server, decode_responses=False),
+    )
+
+
 @pytest.fixture(scope="session")
 async def app():
-    redis_module.set_redis(fakeredis.FakeAsyncRedis(decode_responses=True))
+    fresh_redis()
     application = create_app()
     async with LifespanManager(application):
         yield application
@@ -42,8 +52,9 @@ async def clean_state(app):
     """Each test starts with empty collections and an empty Redis."""
     db = get_db()
     await db.users.delete_many({})
-    await db.audit_logs.delete_many({})
-    redis_module.set_redis(fakeredis.FakeAsyncRedis(decode_responses=True))
+    for name in ("audit_logs", "cameras", "zones", "detections"):
+        await db[name].delete_many({})
+    fresh_redis()
     yield
 
 
@@ -64,6 +75,12 @@ async def login(client: AsyncClient, email: str, password: str = PASSWORD) -> st
     r = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
     return r.json()["access_token"]
+
+
+async def auth_headers(client: AsyncClient, role: Role) -> tuple[dict, dict]:
+    user = await make_user(role)
+    token = await login(client, user["email"])
+    return user, {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture

@@ -6,3 +6,6 @@ httpx>=0.29,<1.0
 asgi-lifespan>=2.1,<3.0
 fakeredis>=2.41,<3.0
 ruff>=0.17,<1.0
+# Image helpers for the vision pipeline tests (no PyTorch needed: the detector is faked).
+opencv-python-headless>=4.12,<5.0
+numpy>=2.2,<3.0

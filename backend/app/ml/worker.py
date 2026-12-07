@@ -1,0 +1,193 @@
+"""Vision worker process: runs one CameraRunner per enabled camera.
+
+    python -m app.ml.worker
+
+Every few seconds (or at once, when the API publishes on `vision:control`) it
+compares the cameras in MongoDB with the running threads and starts, stops or
+restarts them. Zone edits are applied to running cameras without a restart.
+"""
+
+import signal
+import threading
+import time
+from collections import defaultdict
+from datetime import datetime
+from typing import Any
+
+from pymongo import MongoClient
+from redis import Redis
+
+from app.core.config import get_settings
+from app.core.logging import configure_logging, get_logger
+from app.ml.detector import Detection, Detector
+from app.ml.keys import (
+    CONTROL_CHANNEL,
+    FRAME_TTL_SECONDS,
+    SNAPSHOT_TTL_SECONDS,
+    STATUS_TTL_SECONDS,
+    frame_key,
+    snapshot_key,
+    status_key,
+)
+from app.ml.runner import CameraConfig, CameraRunner
+from app.services.storage import path_for
+
+log = get_logger("vision")
+
+RECONCILE_SECONDS = 5.0
+
+
+class RedisMongoPublisher:
+    """Frames and status to Redis; detections buffered and bulk-inserted into MongoDB."""
+
+    def __init__(self, redis: Redis, db: Any) -> None:
+        self.redis = redis
+        self.db = db
+        self._buffer: list[dict] = []
+        self._lock = threading.Lock()
+
+    def frame(self, camera_id: str, annotated: bytes, raw: bytes | None) -> None:
+        pipe = self.redis.pipeline()
+        pipe.set(frame_key(camera_id), annotated, ex=FRAME_TTL_SECONDS)
+        if raw is not None:
+            pipe.set(snapshot_key(camera_id), raw, ex=SNAPSHOT_TTL_SECONDS)
+        pipe.execute()
+
+    def status(self, camera_id: str, fields: dict[str, Any]) -> None:
+        key = status_key(camera_id)
+        pipe = self.redis.pipeline()
+        pipe.hset(key, mapping={k: str(v) for k, v in fields.items()})
+        pipe.expire(key, STATUS_TTL_SECONDS)
+        pipe.execute()
+
+    def detections(self, camera_id: str, ts: datetime, dets: list[Detection], model: str) -> None:
+        from bson import ObjectId
+
+        docs = [
+            {
+                "camera_id": ObjectId(camera_id),
+                "frame_ts": ts,
+                "track_id": d.track_id,
+                "class_name": d.class_name,
+                "confidence": d.confidence,
+                "bbox": list(d.bbox),
+                "zone_ids": [ObjectId(z) for z in d.zone_ids],
+                "model_version": model,
+            }
+            for d in dets
+        ]
+        if docs:
+            with self._lock:
+                self._buffer.extend(docs)
+
+    def flush(self) -> int:
+        with self._lock:
+            batch, self._buffer = self._buffer, []
+        if batch:
+            self.db.detections.insert_many(batch, ordered=False)
+        return len(batch)
+
+
+def camera_config(cam: dict, zones: list[dict]) -> CameraConfig:
+    source: str | int = cam["source_uri"]
+    if cam["source_type"] == "file":
+        source = str(path_for(cam["source_uri"]))
+    elif cam["source_type"] == "device":
+        source = int(cam["source_uri"])
+    return CameraConfig(
+        id=str(cam["_id"]),
+        name=cam["name"],
+        source_type=cam["source_type"],
+        source=source,
+        fps_target=int(cam.get("fps_target", 5)),
+        version=str(cam.get("updated_at")),
+        zones=zones,
+    )
+
+
+class VisionWorker:
+    def __init__(self) -> None:
+        s = get_settings()
+        self.settings = s
+        self.db = MongoClient(s.mongo_uri, tz_aware=True)[s.mongo_db]
+        self.redis = Redis.from_url(s.redis_url)
+        self.publisher = RedisMongoPublisher(self.redis, self.db)
+        self.runners: dict[str, CameraRunner] = {}
+        self.wake = threading.Event()
+        self.stopping = threading.Event()
+
+    def make_detector(self) -> Detector:
+        s = self.settings
+        return Detector(s.model_path, s.fallback_model, s.detect_confidence, s.detect_imgsz)
+
+    def reconcile(self) -> None:
+        cams = {str(c["_id"]): c for c in self.db.cameras.find({"enabled": True})}
+        zones_by_cam: dict[str, list[dict]] = defaultdict(list)
+        for z in self.db.zones.find({"camera_id": {"$in": [c["_id"] for c in cams.values()]}}):
+            zones_by_cam[str(z["camera_id"])].append(z)
+
+        # Stop cameras that were deleted, disabled or changed.
+        for cid, runner in list(self.runners.items()):
+            cam = cams.get(cid)
+            if cam is None or runner.cfg.version != str(cam.get("updated_at")) or not runner.is_alive():
+                runner.stop()
+                del self.runners[cid]
+                log.info("camera_stopped", camera=cid)
+
+        for cid, cam in cams.items():
+            if cid in self.runners:
+                self.runners[cid].set_zones(zones_by_cam[cid])  # live zone update
+                continue
+            runner = CameraRunner(camera_config(cam, zones_by_cam[cid]), self.make_detector, self.publisher)
+            runner.start()
+            self.runners[cid] = runner
+            log.info("camera_started", camera=cid, name=cam["name"])
+
+    def _listen(self) -> None:
+        pubsub = self.redis.pubsub(ignore_subscribe_messages=True)
+        pubsub.subscribe(CONTROL_CHANNEL)
+        while not self.stopping.is_set():
+            msg = pubsub.get_message(timeout=1.0)
+            if msg:
+                self.wake.set()
+
+    def _flusher(self) -> None:
+        while not self.stopping.wait(self.settings.detection_flush_seconds):
+            try:
+                self.publisher.flush()
+            except Exception:  # noqa: BLE001
+                log.exception("detection_flush_failed")
+
+    def run(self) -> None:
+        log.info("vision_worker_started", model=self.settings.model_path)
+        threading.Thread(target=self._listen, daemon=True).start()
+        threading.Thread(target=self._flusher, daemon=True).start()
+        while not self.stopping.is_set():
+            try:
+                self.reconcile()
+            except Exception:  # noqa: BLE001 - keep the worker alive if Mongo blips
+                log.exception("reconcile_failed")
+            self.wake.wait(RECONCILE_SECONDS)
+            self.wake.clear()
+        for r in self.runners.values():
+            r.stop()
+        time.sleep(0.5)
+        self.publisher.flush()
+        log.info("vision_worker_stopped")
+
+    def shutdown(self, *_: Any) -> None:
+        self.stopping.set()
+        self.wake.set()
+
+
+def main() -> None:
+    s = get_settings()
+    configure_logging(s.log_level, json_logs=s.is_production)
+    worker = VisionWorker()
+    signal.signal(signal.SIGTERM, worker.shutdown)
+    signal.signal(signal.SIGINT, worker.shutdown)
+    worker.run()
+
+
+if __name__ == "__main__":
+    main()

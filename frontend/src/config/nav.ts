@@ -28,7 +28,7 @@ export interface NavItem {
 const ALL: Role[] = ["admin", "manager", "officer"];
 
 /** Current build phase. Bump this as each phase is merged. */
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;
 
 export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {

@@ -12,9 +12,12 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY app ./app
+# Sample video for the seeded demo camera.
+COPY demo ./demo
 
 # Run as an unprivileged user.
-RUN useradd --create-home --uid 1000 safevision
+RUN useradd --create-home --uid 1000 safevision \
+    && mkdir -p /data/storage && chown safevision /data/storage
 USER safevision
 
 EXPOSE 8000

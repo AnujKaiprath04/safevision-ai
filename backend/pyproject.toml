@@ -20,4 +20,4 @@ addopts = "-q"
 
 [tool.coverage.run]
 source = ["app"]
-omit = ["app/scripts/*", "app/ml/*", "app/rag/*", "app/workers/*"]
+omit = ["app/scripts/*", "app/ml/detector.py", "app/ml/worker.py", "app/rag/*", "app/workers/*"]

@@ -46,6 +46,23 @@ class Settings(BaseSettings):
     reset_rate_limit: int = 3
     reset_rate_window_seconds: int = 300
 
+    # --- Storage (uploaded videos; snapshots and heatmaps from Phase 3) -----
+    # Local folder shared by the api and vision containers. An S3/MinIO backend
+    # can be added behind the same interface for cloud deployment (Phase 7).
+    storage_dir: str = "./storage"
+    max_upload_mb: int = 500
+
+    # --- Vision pipeline -----------------------------------------------------
+    # Fine-tuned PPE weights; if missing, the worker falls back to `fallback_model`
+    # (COCO-pretrained, detects people only) and reports that in camera status.
+    model_path: str = "../ml/weights/ppe-yolo26n.pt"
+    fallback_model: str = "yolo26n.pt"
+    detect_confidence: float = Field(0.35, ge=0.05, le=0.95)
+    detect_imgsz: int = 640
+    default_camera_fps: int = 5
+    # How often detections are flushed to MongoDB (seconds).
+    detection_flush_seconds: float = 1.0
+
     # --- Seed / demo -------------------------------------------------------
     seed_admin_email: str = "admin@safevision.example.com"
     seed_admin_password: str | None = None
