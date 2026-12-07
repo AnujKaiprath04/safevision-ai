@@ -29,6 +29,17 @@ SECTIONS = [
     ("Explainability (EigenCAM)", METRICS / "xai" / "RESULTS.md", "python ml/eval/xai_eval.py --dataset <dir>"),
     ("Retrieval (Safety Copilot)", METRICS / "rag" / "RESULTS.md", "cd backend && python -m app.rag.eval"),
     ("Retrieval uncertainty", METRICS / "rag-ci" / "RESULTS.md", "python ml/eval/rag_ci.py"),
+    (
+        "Forklift near miss",
+        METRICS / "near-miss" / "RESULTS.md",
+        "python ml/eval/near_miss_eval.py --dataset <dir> --reuse-cache",
+    ),
+    ("Shift handover number check", METRICS / "handover" / "RESULTS.md", "cd backend && python -m app.scripts.eval_handover"),
+    (
+        "Learning from false positives",
+        METRICS / "feedback-loop" / "RESULTS.md",
+        "python ml/eval/feedback_loop.py --dataset <dir> --stage all",
+    ),
 ]
 # Where the committed numbers came from, when not from the build machine.
 NOTES = {
