@@ -41,6 +41,7 @@ Measured by scripts in this repository; every table, with the command to re-run 
 | Copilot retrieval, 82 questions, 48 held out (hybrid + reranker vs BM25 / dense) | MRR@10 0.839 [0.76–0.91] vs 0.678 / 0.657; held-out 0.833; reranker gain p = 0.001 |
 | Report narrative vs database | 0 mismatched numbers (validator) |
 | Forklift near-miss rule, simulated clips (1 body height, 6 of 10 frames) | precision 0.690 [0.48–0.86], recall 0.571; persistence cuts wrong alerts 39 → 24 per hour (p = 0.036) |
+| Retraining on 106 simulated officer false positives vs a control arm (held-out clips) | wrong alerts 66 → 48 (control) → 42 per hour (feedback); feedback vs control not significant (p = 0.80) |
 | Handover note validator, 1,796 corrupted numbers | catches 100 % of invented numbers, 64 % of digit slips, 48 % of miscounts, 0 % of real numbers in the wrong place |
 
 More: [API reference](docs/api.md) · [EC2 deployment](docs/deploy-ec2.md) · [demo video script](docs/demo-video-script.md) ·

@@ -114,38 +114,53 @@ def collect(dataset: Path, weights: str) -> dict:
         pool, _ = split(len(cache["clips"]))
         for ci in pool:
             clip = cache["clips"][ci]
+            # All false positives per frame: two wrong alerts can come from the same frame.
+            false: dict[int, list] = {}
             for n, a in replay_alerts(clip["frames"], COLLECT_RULE):
+                if matches(a, gt[clip["image"]], tuple(clip["frames"][n]["t"])) is None:
+                    false.setdefault(n, []).append(a)
+            for n, alerts in sorted(false.items()):
                 fr = clip["frames"][n]
-                if matches(a, gt[clip["image"]], tuple(fr["t"])) is not None:
-                    continue  # a real violation: the officer confirms it
-                # Rebuild the exact frame the alert came from (the noise is seeded per clip).
+                # Rebuild the exact frame the alerts came from (the noise is seeded per clip).
                 rng = np.random.default_rng(seed + ci)
                 img = cv2.imread(str(images[clip["image"]]))
                 for _ in range(n + 1):
                     frame, t = jitter(img, rng)
                 assert np.allclose(t, fr["t"]), "frame reconstruction drifted"
                 dets = [{"class_name": c, "confidence": cf, "bbox": b} for c, cf, b, _ in fr["dets"]]
-                lines, removed = yolo_labels(dets, a.violation, list(a.evidence.bbox), DEFAULT_NAMES)
-                stem = f"fp_s{seed}_c{ci}_f{n}_{a.violation}"
+                removed = 0
+                for a in alerts[:-1]:  # drop every false box; the last one goes through the app's own function
+                    keep = [d for d in dets if not (d["class_name"] == a.violation and iou(d["bbox"], a.evidence.bbox) >= 0.5)]
+                    removed += len(dets) - len(keep)
+                    dets = keep
+                last = alerts[-1]
+                lines, r = yolo_labels(dets, last.violation, list(last.evidence.bbox), DEFAULT_NAMES)
+                stem = f"fp_s{seed}_c{ci}_f{n}"
                 cv2.imwrite(str(out / "images" / "train" / f"{stem}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 92])
                 (out / "labels" / "train" / f"{stem}.txt").write_text("".join(x + "\n" for x in lines))
-                manifest.append(
-                    {
-                        "stem": stem,
-                        "seed": seed,
-                        "clip": ci,
-                        "image": clip["image"],
-                        "violation": a.violation,
-                        "confidence": round(a.confidence, 3),
-                        "removed": removed,
-                        "labels": len(lines),
-                    }
-                )
+                for a in alerts:
+                    manifest.append(
+                        {
+                            "stem": stem,
+                            "seed": seed,
+                            "clip": ci,
+                            "image": clip["image"],
+                            "violation": a.violation,
+                            "confidence": round(a.confidence, 3),
+                            "frame_removed": removed + r,
+                            "labels": len(lines),
+                        }
+                    )
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     by_v: dict[str, int] = {}
     for m in manifest:
         by_v[m["violation"]] = by_v.get(m["violation"], 0) + 1
-    info = {"examples": len(manifest), "unique_images": len({m["image"] for m in manifest}), "by_violation": by_v}
+    info = {
+        "examples": len(manifest),
+        "frames": len({m["stem"] for m in manifest}),
+        "unique_images": len({m["image"] for m in manifest}),
+        "by_violation": by_v,
+    }
     print("collected", info)
     return info
 
@@ -340,7 +355,8 @@ def report(collected: dict, res: dict, seed: int) -> None:
             "# Learning from false positives (simulated officer feedback)",
             f"Feedback pool: 100 validation images as clips under noise seeds {', '.join(map(str, COLLECT_SEEDS))}, "
             f"alerting on every sighting at confidence 0.25 in a zone that needs {', '.join(ITEMS)}. The oracle officer "
-            f"marked {collected['examples']} alerts false positive ({collected['unique_images']} distinct images; "
+            f"marked {collected['examples']} alerts false positive ({collected['frames']} frames from "
+            f"{collected['unique_images']} distinct images; "
             + ", ".join(f"{k} {v}" for k, v in sorted(collected["by_violation"].items()))
             + f"). Both arms fine-tuned {EPOCHS} epochs from the deployed weights (seed {seed}, CPU); feedback frames "
             f"repeated {REPEAT} times.",
