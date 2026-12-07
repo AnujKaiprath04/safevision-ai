@@ -1,0 +1,506 @@
+{
+  "shifts": [
+    {
+      "shift": "Shift Mon 23 Nov 2026, 06:00 to 14:00",
+      "incidents": 10,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        10
+      ],
+      "magnitude": [
+        23,
+        11
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Mon 23 Nov 2026, 14:00 to 22:00",
+      "incidents": 9,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        7
+      ],
+      "magnitude": [
+        23,
+        12
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Mon 23 Nov 2026, 22:00 to 06:00",
+      "incidents": 0,
+      "numbers": 14,
+      "clean_mismatches": [],
+      "off_by_one": [
+        14,
+        7
+      ],
+      "magnitude": [
+        14,
+        7
+      ],
+      "invented": [
+        14,
+        14
+      ],
+      "swapped": [
+        14,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Tue 24 Nov 2026, 06:00 to 14:00",
+      "incidents": 15,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        11
+      ],
+      "magnitude": [
+        23,
+        16
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Tue 24 Nov 2026, 14:00 to 22:00",
+      "incidents": 13,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        13
+      ],
+      "magnitude": [
+        23,
+        13
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Tue 24 Nov 2026, 22:00 to 06:00",
+      "incidents": 0,
+      "numbers": 14,
+      "clean_mismatches": [],
+      "off_by_one": [
+        14,
+        9
+      ],
+      "magnitude": [
+        14,
+        7
+      ],
+      "invented": [
+        14,
+        14
+      ],
+      "swapped": [
+        14,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Wed 25 Nov 2026, 06:00 to 14:00",
+      "incidents": 19,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        10
+      ],
+      "magnitude": [
+        23,
+        15
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Wed 25 Nov 2026, 14:00 to 22:00",
+      "incidents": 12,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        11
+      ],
+      "magnitude": [
+        23,
+        15
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Wed 25 Nov 2026, 22:00 to 06:00",
+      "incidents": 0,
+      "numbers": 14,
+      "clean_mismatches": [],
+      "off_by_one": [
+        14,
+        8
+      ],
+      "magnitude": [
+        14,
+        7
+      ],
+      "invented": [
+        14,
+        14
+      ],
+      "swapped": [
+        14,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Thu 26 Nov 2026, 06:00 to 14:00",
+      "incidents": 10,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        9
+      ],
+      "magnitude": [
+        23,
+        14
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Thu 26 Nov 2026, 14:00 to 22:00",
+      "incidents": 12,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        9
+      ],
+      "magnitude": [
+        23,
+        14
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Thu 26 Nov 2026, 22:00 to 06:00",
+      "incidents": 0,
+      "numbers": 14,
+      "clean_mismatches": [],
+      "off_by_one": [
+        14,
+        8
+      ],
+      "magnitude": [
+        14,
+        7
+      ],
+      "invented": [
+        14,
+        14
+      ],
+      "swapped": [
+        14,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Fri 27 Nov 2026, 06:00 to 14:00",
+      "incidents": 18,
+      "numbers": 23,
+      "clean_mismatches": [],
+      "off_by_one": [
+        23,
+        9
+      ],
+      "magnitude": [
+        23,
+        14
+      ],
+      "invented": [
+        23,
+        23
+      ],
+      "swapped": [
+        23,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Fri 27 Nov 2026, 14:00 to 22:00",
+      "incidents": 14,
+      "numbers": 25,
+      "clean_mismatches": [],
+      "off_by_one": [
+        25,
+        13
+      ],
+      "magnitude": [
+        25,
+        17
+      ],
+      "invented": [
+        25,
+        25
+      ],
+      "swapped": [
+        25,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Fri 27 Nov 2026, 22:00 to 06:00",
+      "incidents": 0,
+      "numbers": 16,
+      "clean_mismatches": [],
+      "off_by_one": [
+        16,
+        13
+      ],
+      "magnitude": [
+        16,
+        11
+      ],
+      "invented": [
+        16,
+        16
+      ],
+      "swapped": [
+        16,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Sat 28 Nov 2026, 06:00 to 14:00",
+      "incidents": 21,
+      "numbers": 28,
+      "clean_mismatches": [],
+      "off_by_one": [
+        28,
+        8
+      ],
+      "magnitude": [
+        28,
+        20
+      ],
+      "invented": [
+        28,
+        28
+      ],
+      "swapped": [
+        28,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Sat 28 Nov 2026, 14:00 to 22:00",
+      "incidents": 12,
+      "numbers": 27,
+      "clean_mismatches": [],
+      "off_by_one": [
+        27,
+        15
+      ],
+      "magnitude": [
+        27,
+        22
+      ],
+      "invented": [
+        27,
+        27
+      ],
+      "swapped": [
+        27,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Sat 28 Nov 2026, 22:00 to 06:00",
+      "incidents": 0,
+      "numbers": 18,
+      "clean_mismatches": [],
+      "off_by_one": [
+        18,
+        14
+      ],
+      "magnitude": [
+        18,
+        13
+      ],
+      "invented": [
+        18,
+        18
+      ],
+      "swapped": [
+        18,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Sun 29 Nov 2026, 06:00 to 14:00",
+      "incidents": 14,
+      "numbers": 27,
+      "clean_mismatches": [],
+      "off_by_one": [
+        27,
+        15
+      ],
+      "magnitude": [
+        27,
+        22
+      ],
+      "invented": [
+        27,
+        27
+      ],
+      "swapped": [
+        27,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Sun 29 Nov 2026, 14:00 to 22:00",
+      "incidents": 10,
+      "numbers": 27,
+      "clean_mismatches": [],
+      "off_by_one": [
+        27,
+        8
+      ],
+      "magnitude": [
+        27,
+        18
+      ],
+      "invented": [
+        27,
+        27
+      ],
+      "swapped": [
+        27,
+        0
+      ]
+    },
+    {
+      "shift": "Shift Sun 29 Nov 2026, 22:00 to 06:00",
+      "incidents": 0,
+      "numbers": 18,
+      "clean_mismatches": [],
+      "off_by_one": [
+        18,
+        10
+      ],
+      "magnitude": [
+        18,
+        11
+      ],
+      "invented": [
+        18,
+        18
+      ],
+      "swapped": [
+        18,
+        0
+      ]
+    }
+  ],
+  "results": {
+    "off_by_one": {
+      "mutants": 449,
+      "caught": 217,
+      "rate": 0.483,
+      "ci95": [
+        0.427,
+        0.54
+      ]
+    },
+    "magnitude": {
+      "mutants": 449,
+      "caught": 286,
+      "rate": 0.637,
+      "ci95": [
+        0.593,
+        0.681
+      ]
+    },
+    "invented": {
+      "mutants": 449,
+      "caught": 449,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "swapped": {
+      "mutants": 449,
+      "caught": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "false_alarms": 0,
+  "numbers": 449
+}
