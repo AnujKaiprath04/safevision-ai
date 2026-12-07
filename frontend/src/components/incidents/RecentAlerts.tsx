@@ -1,6 +1,7 @@
-import { Bell } from "lucide-react";
+import { AlertTriangle, Bell } from "lucide-react";
 import { Link } from "react-router";
 
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIncidents } from "@/hooks/useIncidents";
 import { timeAgo } from "@/lib/time";
@@ -11,7 +12,15 @@ import { SeverityBadge } from "./SeverityBadge";
 export function RecentAlerts({ cameraId, limit = 5 }: { cameraId?: string; limit?: number }) {
   const q = useIncidents({ status: "active", camera_id: cameraId, page_size: limit });
   if (q.isPending) return <Skeleton className="h-24" />;
-  if (q.isError) return <p className="text-sm text-muted-foreground">Alerts could not be loaded.</p>;
+  if (q.isError)
+    return (
+      <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <AlertTriangle className="size-4 text-destructive" aria-hidden="true" /> Alerts could not be loaded.
+        <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void q.refetch()}>
+          Try again
+        </Button>
+      </p>
+    );
   if (q.data.items.length === 0)
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">

@@ -53,7 +53,10 @@ def compute_risk(
     confidence: float,
     persistence_s: float,
     repeats_24h: int,
+    weights: dict[str, float] | None = None,
 ) -> dict:
+    """`weights` overrides WEIGHTS (from the Settings page); they must add up to 1."""
+    w = {**WEIGHTS, **(weights or {})}
     hazard = HAZARD.get(violation, 0.5)
     zone = 0.5 if zone_criticality is None else (min(max(zone_criticality, 1), 5) - 1) / 4
     repeat = min(repeats_24h, REPEAT_CAP) / REPEAT_CAP
@@ -72,7 +75,7 @@ def compute_risk(
         ("persistence", "Persistence", persist, f"Seen for {persistence_s:.1f} s before the alert"),
     ]
     factors = [
-        RiskFactor(name, label, round(value, 3), WEIGHTS[name], round(100 * WEIGHTS[name] * value, 1), detail)
+        RiskFactor(name, label, round(value, 3), w[name], round(100 * w[name] * value, 1), detail)
         for name, label, value, detail in rows
     ]
     score = round(sum(f.contribution for f in factors))

@@ -65,3 +65,9 @@ export class FakeWebSocket {
 afterEach(() => {
   FakeWebSocket.instances = [];
 });
+
+// The onboarding tour's "dismissed" flag lives in memory; start each test with it cleared.
+import { useTourStore } from "@/stores/tour";
+afterEach(() => {
+  useTourStore.setState({ restarted: false, dismissed: false });
+});

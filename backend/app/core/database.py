@@ -72,6 +72,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     "documents": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
     "copilot_sessions": [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)], name="user_updated")],
     "reports": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
+    # Phase 6: runtime settings (one document) and offline video analysis.
+    "video_jobs": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
+    "video_findings": [IndexModel([("job_id", ASCENDING), ("t_start", ASCENDING)], name="job_t")],
     "feedback": [IndexModel([("incident_id", ASCENDING)], name="incident")],
     "audit_logs": [
         IndexModel([("ts", DESCENDING)], name="ts_desc"),

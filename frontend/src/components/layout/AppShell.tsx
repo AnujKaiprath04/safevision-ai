@@ -9,6 +9,7 @@ import { useAlertStream } from "@/hooks/useAlertStream";
 import { GlobalSearch } from "./GlobalSearch";
 import { Logo } from "./Logo";
 import { NotificationsMenu } from "./NotificationsMenu";
+import { OnboardingTour } from "./OnboardingTour";
 import { Sidebar, SidebarNav } from "./Sidebar";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
@@ -54,6 +55,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <OnboardingTour />
     </div>
   );
 }

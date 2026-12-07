@@ -400,3 +400,106 @@ export interface Report {
   validation: ReportValidation | null;
   narrative: ReportNarrative | null;
 }
+
+// ---- Phase 6: settings, audit log, video analysis -------------------------------------------
+
+export type RiskWeightKey = "hazard" | "zone" | "repeat" | "confidence" | "persistence";
+
+export interface RuntimeSettingsValues {
+  detect_confidence: number;
+  alert_min_confidence: number;
+  rule_window_frames: number;
+  rule_min_hits: number;
+  alert_cooldown_seconds: number;
+  enable_heatmaps: boolean;
+  active_model: string;
+  risk_weights: Record<RiskWeightKey, number>;
+}
+
+export interface RuntimeSettings extends RuntimeSettingsValues {
+  version: number;
+  updated_at: string | null;
+  updated_by_name: string | null;
+  defaults: RuntimeSettingsValues;
+}
+
+export interface ModelFile {
+  file: string;
+  size_mb: number;
+  label: string;
+  metrics: {
+    precision: number | null;
+    recall: number | null;
+    map50: number | null;
+    map50_95: number | null;
+    latency_ms: number | null;
+    epochs: number | null;
+  };
+  source: string | null;
+  active: boolean;
+}
+
+export interface AuditLog {
+  id: string;
+  ts: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  changes: Record<string, unknown> | null;
+  ip: string | null;
+}
+
+export type VideoJobStatus = "queued" | "running" | "done" | "failed" | "cancelled";
+export type PpeItem = "helmet" | "vest" | "mask" | "goggles" | "gloves" | "boots";
+
+export interface VideoJob {
+  id: string;
+  title: string;
+  filename: string;
+  size: number;
+  status: VideoJobStatus;
+  progress: number;
+  required_ppe: PpeItem[];
+  sample_fps: number;
+  duration_s: number | null;
+  native_fps: number | null;
+  frames_total: number | null;
+  frames_done: number | null;
+  findings_count: number;
+  by_violation: Record<string, number>;
+  by_severity: Record<string, number>;
+  processing_s: number | null;
+  speed: number | null;
+  model: string | null;
+  error: string | null;
+  cancel_requested: boolean;
+  created_by_name: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface VideoTimeline {
+  step_s: number;
+  points: { t: number; people: number; violations: Record<string, number> }[];
+}
+
+export interface VideoFinding {
+  id: string;
+  rule: IncidentRule;
+  rule_label: string;
+  violation: string;
+  title: string;
+  t_start: number;
+  t_alert: number;
+  t_end: number;
+  confidence: number;
+  risk_score: number;
+  severity: Severity;
+  risk: { score: number; severity: Severity; factors: RiskFactor[] };
+  rule_trace: string[];
+  sightings: number;
+  bbox: number[];
+}

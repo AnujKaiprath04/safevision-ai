@@ -14,7 +14,7 @@ export const makeUser = (overrides: Partial<User> = {}): User => ({
   role: "admin",
   is_active: true,
   notification_prefs: { sound: true, email: false, min_severity: "medium" },
-  tour_completed: false,
+  tour_completed: true,
   last_login_at: null,
   created_at: "2026-12-01T10:00:00Z",
   ...overrides,

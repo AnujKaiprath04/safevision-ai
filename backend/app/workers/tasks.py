@@ -48,3 +48,15 @@ def generate_report(report_id: str) -> str:
             await client.close()
 
     return asyncio.run(main())
+
+
+@celery.task(name="app.workers.tasks.analyze_video")
+def analyze_video(job_id: str) -> str:
+    """Runs on the `video` queue, served by the vision image (it has PyTorch)."""
+    from app.ml.video import run_job
+
+    db = _sync_db()
+    try:
+        return run_job(db, job_id)
+    finally:
+        db.client.close()

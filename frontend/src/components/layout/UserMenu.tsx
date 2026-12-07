@@ -1,4 +1,5 @@
-import { LogOut, UserRound } from "lucide-react";
+import { Compass, LogOut, Settings, UserRound } from "lucide-react";
+import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,10 +14,13 @@ import { useLogout } from "@/hooks/useAuth";
 import { initials } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/types";
 import { useAuthStore } from "@/stores/auth";
+import { useTourStore } from "@/stores/tour";
 
 export function UserMenu() {
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
+  const restartTour = useTourStore((s) => s.restart);
+  const navigate = useNavigate();
   if (!user) return null;
   return (
     <DropdownMenu>
@@ -36,6 +40,12 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled>
           <UserRound /> {ROLE_LABELS[user.role]}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => navigate("/settings")}>
+          <Settings /> Settings
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={restartTour}>
+          <Compass /> Restart tour
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => logout.mutate()}>

@@ -52,11 +52,12 @@ def build_incident(
     frame_ts: datetime,
     model: str,
     repeats_24h: int,
+    risk_weights: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """The MongoDB document for a new incident (pure function, unit-tested)."""
     zone = alert.zone or {}
     persistence = max(0.0, alert.confirmed_at - alert.first_seen)
-    risk = compute_risk(alert.violation, zone.get("criticality"), alert.confidence, persistence, repeats_24h)
+    risk = compute_risk(alert.violation, zone.get("criticality"), alert.confidence, persistence, repeats_24h, risk_weights)
     trace = [*alert.trace, f"Risk {risk['score']} ({risk['severity']}): see the breakdown"]
     oid = ObjectId()
     now = datetime.now(UTC)
@@ -150,6 +151,11 @@ class Explainer:
         self._cam = None
         threading.Thread(target=self._run, daemon=True, name="explainer").start()
 
+    def use_model(self, model_path: str) -> None:
+        """Switch weights (Settings page); the model reloads on the next heatmap."""
+        if model_path != self.model_path:
+            self.model_path, self._cam = model_path, None
+
     def submit(self, incident_id: ObjectId, frame: np.ndarray, bbox: tuple) -> None:
         try:
             self.jobs.put_nowait((incident_id, frame, bbox))
@@ -189,9 +195,11 @@ class IncidentWriter:
     def __init__(self, redis: Any, db: Any, model_path: str | None = None, imgsz: int = 640, heatmaps: bool = True) -> None:
         self.redis = redis
         self.db = db
-        self.explainer = Explainer(model_path, imgsz, self._heatmap_done) if heatmaps and model_path else None
+        self.explainer = Explainer(model_path, imgsz, self._heatmap_done) if model_path else None
         self._compliance: dict[tuple[str, str, datetime], list[int]] = {}
         self._compliance_lock = threading.Lock()
+        self.risk_weights: dict[str, float] | None = None  # from runtime settings
+        self.heatmaps = heatmaps
 
     def repeats_24h(self, camera_id: str, violation: str) -> int:
         since = datetime.now(UTC) - timedelta(hours=24)
@@ -200,7 +208,8 @@ class IncidentWriter:
         )
 
     def create(self, alert: Alert, camera_id: str, camera_name: str, clean: np.ndarray, frame_ts: datetime, model: str) -> str:
-        doc = build_incident(alert, camera_id, camera_name, frame_ts, model, self.repeats_24h(camera_id, alert.violation))
+        repeats = self.repeats_24h(camera_id, alert.violation)
+        doc = build_incident(alert, camera_id, camera_name, frame_ts, model, repeats, self.risk_weights)
         _write_jpeg(doc["snapshot_key"], annotate.draw_incident(clean, alert.evidence, alert.person, doc["title"]))
         self.db.incidents.insert_one(doc)
         self.redis.publish(INCIDENT_CHANNEL, event_payload(doc))
@@ -213,7 +222,7 @@ class IncidentWriter:
             score=doc["risk_score"],
             detect_to_store_ms=doc["timings"]["detect_to_store_ms"],
         )
-        if self.explainer is not None:
+        if self.explainer is not None and self.heatmaps:
             self.explainer.submit(doc["_id"], clean, alert.evidence.bbox)
         return str(doc["_id"])
 

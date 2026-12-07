@@ -33,6 +33,7 @@ from app.ml.keys import (
 )
 from app.ml.rules import RuleEngine, RuleSettings
 from app.ml.runner import CameraConfig, CameraRunner
+from app.services import settings_service
 from app.services.storage import path_for
 
 log = get_logger("vision")
@@ -117,21 +118,42 @@ class VisionWorker:
         self.publisher = RedisMongoPublisher(self.redis, self.db)
         model_file, _ = resolve_model_path(s.model_path, s.fallback_model)
         self.incidents = IncidentWriter(self.redis, self.db, model_file, s.detect_imgsz, heatmaps=s.enable_heatmaps)
-        self.rule_settings = RuleSettings(
-            window=s.rule_window_frames,
-            min_hits=s.rule_min_hits,
-            cooldown_s=s.alert_cooldown_seconds,
-            min_confidence=s.alert_min_confidence,
-        )
+        self.runtime: dict[str, Any] = settings_service.defaults(s)
+        self.runtime_version = -1
+        self.rule_settings = RuleSettings()
+        self.apply_runtime(settings_service.load_sync(self.db))
         self.runners: dict[str, CameraRunner] = {}
         self.wake = threading.Event()
         self.stopping = threading.Event()
 
+    def apply_runtime(self, rt: dict[str, Any]) -> bool:
+        """Use the Settings-page values. Returns True when they changed (cameras then restart)."""
+        if rt["version"] == self.runtime_version:
+            return False
+        self.runtime, self.runtime_version = rt, rt["version"]
+        self.rule_settings = RuleSettings(
+            window=rt["rule_window_frames"],
+            min_hits=rt["rule_min_hits"],
+            cooldown_s=rt["alert_cooldown_seconds"],
+            min_confidence=rt["alert_min_confidence"],
+        )
+        self.incidents.risk_weights = rt["risk_weights"]
+        self.incidents.heatmaps = rt["enable_heatmaps"]
+        if self.incidents.explainer is not None:
+            path, _ = resolve_model_path(self.model_path(), self.settings.fallback_model)
+            self.incidents.explainer.use_model(path)
+        log.info("runtime_settings_applied", version=rt["version"], model=rt["active_model"])
+        return True
+
+    def model_path(self) -> str:
+        return str(settings_service.model_dir(self.settings) / self.runtime["active_model"])
+
     def make_detector(self) -> Detector:
         s = self.settings
-        return Detector(s.model_path, s.fallback_model, s.detect_confidence, s.detect_imgsz)
+        return Detector(self.model_path(), s.fallback_model, self.runtime["detect_confidence"], s.detect_imgsz)
 
     def reconcile(self) -> None:
+        self.apply_runtime(settings_service.load_sync(self.db))
         cams = {str(c["_id"]): c for c in self.db.cameras.find({"enabled": True})}
         zones_by_cam: dict[str, list[dict]] = defaultdict(list)
         for z in self.db.zones.find({"camera_id": {"$in": [c["_id"] for c in cams.values()]}}):
@@ -140,7 +162,7 @@ class VisionWorker:
         # Stop cameras that were deleted, disabled or changed.
         for cid, runner in list(self.runners.items()):
             cam = cams.get(cid)
-            if cam is None or runner.cfg.version != str(cam.get("updated_at")) or not runner.is_alive():
+            if cam is None or runner.cfg.version != self.version_of(cam) or not runner.is_alive():
                 runner.stop()
                 del self.runners[cid]
                 log.info("camera_stopped", camera=cid)
@@ -150,8 +172,10 @@ class VisionWorker:
                 self.runners[cid].set_zones(zones_by_cam[cid])  # live zone update
                 continue
             pose = PoseFallConfirmer(self.settings.fall_pose_model) if self.settings.fall_pose_model else None
+            cfg = camera_config(cam, zones_by_cam[cid])
+            cfg.version = self.version_of(cam)
             runner = CameraRunner(
-                camera_config(cam, zones_by_cam[cid]),
+                cfg,
                 self.make_detector,
                 self.publisher,
                 rules=RuleEngine(self.rule_settings, confirm_fall=pose),
@@ -161,6 +185,10 @@ class VisionWorker:
             runner.start()
             self.runners[cid] = runner
             log.info("camera_started", camera=cid, name=cam["name"])
+
+    def version_of(self, cam: dict) -> str:
+        """A camera restarts when its document or the runtime settings change."""
+        return f"{cam.get('updated_at')}|settings-{self.runtime_version}"
 
     def _listen(self) -> None:
         pubsub = self.redis.pubsub(ignore_subscribe_messages=True)

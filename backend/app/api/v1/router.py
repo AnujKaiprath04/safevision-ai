@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import analytics, auth, cameras, copilot, health, incidents, reports, users, zones
+from app.api.v1 import admin, analytics, auth, cameras, copilot, health, incidents, reports, users, video_jobs, zones
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -14,3 +14,5 @@ api_router.include_router(incidents.router)
 api_router.include_router(analytics.router)
 api_router.include_router(copilot.router)
 api_router.include_router(reports.router)
+api_router.include_router(admin.router)
+api_router.include_router(video_jobs.router)

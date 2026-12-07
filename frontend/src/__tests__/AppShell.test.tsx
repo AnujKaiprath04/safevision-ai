@@ -30,12 +30,21 @@ describe("AppShell", () => {
     expect(within(nav).queryByText("Cameras & zones")).not.toBeInTheDocument();
   });
 
-  it("marks pages from later phases as coming soon, not as links", () => {
+  it("links every page now that all phases are built", () => {
     signIn();
     renderRoutes(routes, "/dashboard");
     const nav = screen.getAllByRole("navigation", { name: "Main" })[0];
-    expect(within(nav).queryByRole("link", { name: /Video analysis/ })).not.toBeInTheDocument();
-    expect(within(nav).getByText("Video analysis").closest("[aria-disabled]")).toHaveAttribute("aria-disabled", "true");
+    expect(within(nav).getByRole("link", { name: /Video analysis/ })).toHaveAttribute("href", "/video");
+    expect(within(nav).getByRole("link", { name: /Audit log/ })).toHaveAttribute("href", "/audit");
+    expect(within(nav).queryByText("Soon")).not.toBeInTheDocument();
+  });
+
+  it("gives officers Settings but not the audit log", () => {
+    signIn(makeUser({ role: "officer", name: "Owen Officer" }));
+    renderRoutes(routes, "/dashboard");
+    const nav = screen.getAllByRole("navigation", { name: "Main" })[0];
+    expect(within(nav).getByRole("link", { name: /Settings/ })).toBeInTheDocument();
+    expect(within(nav).queryByText("Audit log")).not.toBeInTheDocument();
   });
 
   it("search jumps to a page with the keyboard", async () => {

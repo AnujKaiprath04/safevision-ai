@@ -65,6 +65,9 @@ async def clean_state(app):
         "documents",
         "copilot_sessions",
         "reports",
+        "settings",
+        "video_jobs",
+        "video_findings",
     ):
         await db[name].delete_many({})
     fresh_redis()
