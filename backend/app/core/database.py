@@ -52,6 +52,14 @@ INDEXES: dict[str, list[IndexModel]] = {
         # TTL: raw detections expire after DETECTION_TTL_DAYS; incidents (Phase 3) are kept.
         IndexModel([("frame_ts", ASCENDING)], name="ttl_frame_ts", expireAfterSeconds=7 * 24 * 3600),
     ],
+    "incidents": [
+        IndexModel([("status", ASCENDING), ("detected_at", DESCENDING)], name="status_ts"),
+        IndexModel([("camera_id", ASCENDING), ("detected_at", DESCENDING)], name="camera_ts"),
+        IndexModel([("camera_id", ASCENDING), ("violation", ASCENDING), ("created_at", DESCENDING)], name="repeat_lookup"),
+        IndexModel([("severity", ASCENDING), ("detected_at", DESCENDING)], name="severity_ts"),
+        IndexModel([("detected_at", DESCENDING)], name="ts_desc"),
+    ],
+    "feedback": [IndexModel([("incident_id", ASCENDING)], name="incident")],
     "audit_logs": [
         IndexModel([("ts", DESCENDING)], name="ts_desc"),
         IndexModel([("actor_id", ASCENDING), ("ts", DESCENDING)], name="actor_ts"),

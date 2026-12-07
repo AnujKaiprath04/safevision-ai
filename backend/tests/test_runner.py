@@ -204,3 +204,41 @@ def test_redis_mongo_publisher(app):
     doc = db.detections.find_one({"camera_id": ObjectId(cid)})
     assert doc["track_id"] == 7 and doc["class_name"] == "Person" and len(doc["zone_ids"]) == 1
     db.client.close()
+
+
+class FakeSink:
+    def __init__(self) -> None:
+        self.created: list = []
+        self.seen_calls: list = []
+
+    def create(self, alert, camera_id, camera_name, clean, frame_ts, model):
+        self.created.append((alert, clean.shape, model))
+        return f"inc-{len(self.created)}"
+
+    def seen(self, incident_id, at, hits):
+        self.seen_calls.append(incident_id)
+
+
+def test_runner_turns_detections_into_incidents():
+    from app.ml.rules import RuleEngine, RuleSettings
+
+    sink = FakeSink()
+    runner = CameraRunner(
+        cfg(), lambda: FakeDetector(), FakePublisher(), rules=RuleEngine(RuleSettings(window=3, min_hits=2)), incidents=sink
+    )
+    det = FakeDetector()
+    frame = np.zeros((240, 320, 3), np.uint8)
+    created = []
+    for i in range(3):
+        dets = runner.process(frame.copy(), det, include_raw=False)
+        created += runner.apply_rules(dets, datetime.fromtimestamp(1000 + i * 0.2, UTC), "fake-ppe")
+    assert created == ["inc-1"]  # person #1 stands in the restricted zone ZONE
+    alert, shape, model = sink.created[0]
+    assert alert.rule == "restricted_zone" and alert.person.track_id == 1
+    assert shape == (240, 320, 3) and model == "fake-ppe"
+
+
+def test_runner_without_rules_creates_nothing():
+    runner = CameraRunner(cfg(), lambda: FakeDetector(), FakePublisher())
+    dets = runner.process(np.zeros((240, 320, 3), np.uint8), FakeDetector(), include_raw=False)
+    assert runner.apply_rules(dets, datetime.now(UTC), "m") == []

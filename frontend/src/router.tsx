@@ -4,6 +4,8 @@ import { RedirectIfAuthed, RequireAuth, RequireRole } from "@/components/auth/Gu
 import { AppShell } from "@/components/layout/AppShell";
 import { CamerasPage } from "@/pages/CamerasPage";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { IncidentDetailPage } from "@/pages/IncidentDetailPage";
+import { IncidentsPage } from "@/pages/IncidentsPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { LiveCameraPage } from "@/pages/LiveCameraPage";
 import { LivePage } from "@/pages/LivePage";
@@ -28,6 +30,8 @@ export const routes = [
           { path: "/dashboard", element: <DashboardPage /> },
           { path: "/live", element: <LivePage /> },
           { path: "/live/:cameraId", element: <LiveCameraPage /> },
+          { path: "/incidents", element: <IncidentsPage /> },
+          { path: "/incidents/:incidentId", element: <IncidentDetailPage /> },
           { path: "/403", element: <ForbiddenPage /> },
           {
             element: <RequireRole roles={["admin"]} />,

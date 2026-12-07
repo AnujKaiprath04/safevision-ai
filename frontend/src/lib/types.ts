@@ -70,7 +70,7 @@ export interface Camera {
 }
 
 export type ZoneType = "restricted" | "ppe_required";
-export type PPEItem = "helmet" | "vest" | "gloves" | "boots" | "goggles";
+export type PPEItem = "helmet" | "vest" | "gloves" | "boots" | "goggles" | "mask";
 export type Point = [number, number];
 
 export interface Zone {
@@ -104,6 +104,7 @@ export const PPE_LABELS: Record<PPEItem, string> = {
   gloves: "Gloves",
   boots: "Safety boots",
   goggles: "Goggles",
+  mask: "Face mask",
 };
 
 export const CRITICALITY_LABELS: Record<number, string> = {
@@ -112,4 +113,100 @@ export const CRITICALITY_LABELS: Record<number, string> = {
   3: "3 · Significant",
   4: "4 · High",
   5: "5 · Critical",
+};
+
+// ---- Incidents (Phase 3) -------------------------------------------------------------
+
+export type Severity = "low" | "medium" | "high" | "critical";
+export type IncidentStatus = "open" | "acknowledged" | "resolved" | "false_positive";
+export type IncidentRule = "missing_ppe" | "restricted_zone" | "fall";
+export type IncidentAction = "acknowledge" | "resolve" | "false_positive" | "reopen";
+
+export interface IncidentSummary {
+  id: string;
+  camera_id: string;
+  camera_name: string | null;
+  zone_id: string | null;
+  zone_name: string | null;
+  rule: IncidentRule;
+  violation: string;
+  title: string;
+  severity: Severity;
+  risk_score: number;
+  status: IncidentStatus;
+  confidence: number;
+  detected_at: string;
+  last_seen: string | null;
+  sightings: number;
+  has_heatmap: boolean;
+}
+
+export interface RiskFactor {
+  name: string;
+  label: string;
+  value: number;
+  weight: number;
+  contribution: number;
+  detail: string;
+}
+
+export interface Incident extends IncidentSummary {
+  zone_type: ZoneType | null;
+  track_id: number | null;
+  bbox: [number, number, number, number];
+  person_bbox: [number, number, number, number] | null;
+  risk: { score: number; severity: Severity; factors: RiskFactor[] };
+  first_seen: string;
+  created_at: string;
+  updated_at: string;
+  rule_trace: string[];
+  model_version: string;
+  xai: { method: string; evidence_share: number; attention_lift: number; compute_ms: number } | null;
+  timings: { persistence_s?: number; detect_to_store_ms?: number };
+  delivery: { latency_ms: number; delivered_at: string } | null;
+  history: { action: string; at: string; by: string | null; by_name: string | null; note: string | null }[];
+}
+
+export interface IncidentCounts {
+  total: number;
+  by_severity: Record<Severity, number>;
+  today: number;
+}
+
+export interface LatencyStats {
+  samples: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+  max_ms: number | null;
+  under_1s_share: number | null;
+}
+
+/** What the WebSocket sends for a new or updated incident. */
+export interface IncidentEvent {
+  type: "incident.created" | "incident.updated";
+  published_at: string;
+  incident: Pick<
+    IncidentSummary,
+    "id" | "camera_id" | "camera_name" | "zone_name" | "rule" | "violation" | "title" | "severity" | "risk_score" | "status" | "detected_at" | "has_heatmap"
+  >;
+}
+
+export const SEVERITY_LABELS: Record<Severity, string> = {
+  critical: "Critical",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+};
+
+export const STATUS_LABELS: Record<IncidentStatus, string> = {
+  open: "Open",
+  acknowledged: "Acknowledged",
+  resolved: "Resolved",
+  false_positive: "False positive",
+};
+
+export const RULE_LABELS: Record<IncidentRule, string> = {
+  missing_ppe: "Missing safety gear",
+  restricted_zone: "Restricted zone",
+  fall: "Possible fall",
 };

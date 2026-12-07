@@ -6,9 +6,12 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RecentAlerts } from "@/components/incidents/RecentAlerts";
+import { SeverityBadge } from "@/components/incidents/SeverityBadge";
 import { CURRENT_PHASE } from "@/config/nav";
 import { useCameras } from "@/hooks/useCameras";
-import { ROLE_LABELS } from "@/lib/types";
+import { useAlertLatency, useIncidentCounts } from "@/hooks/useIncidents";
+import { ROLE_LABELS, type Severity } from "@/lib/types";
 import { useAuthStore } from "@/stores/auth";
 
 // What each build phase unlocks, shown so the demo audience knows what is live.
@@ -21,10 +24,50 @@ const ROADMAP = [
   { phase: 6, label: "Video analysis, settings and audit log" },
 ];
 
-/**
- * Dashboard. Incident KPIs arrive with analytics in Phase 4; until then the page
- * shows live camera numbers (real data) and never placeholder figures.
- */
+/** Open alerts by severity, the latest few, and how fast alerts reach the browser. Real data only. */
+function AlertSummary() {
+  const counts = useIncidentCounts();
+  const latency = useAlertLatency();
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+        <div>
+          <CardTitle>Open alerts</CardTitle>
+          <CardDescription>
+            {counts.data ? `${counts.data.total} need attention · ${counts.data.today} detected today` : "Loading…"}
+          </CardDescription>
+        </div>
+        <Button variant="outline" size="sm" asChild>
+          <Link to="/incidents">View all</Link>
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {counts.isError ? (
+          <p className="text-sm text-muted-foreground">Alert counts could not be loaded.</p>
+        ) : counts.data ? (
+          <div className="flex flex-wrap gap-2">
+            {(["critical", "high", "medium", "low"] as Severity[]).map((sev) => (
+              <Link key={sev} to={`/incidents?severity=${sev}`} className="rounded-md focus-visible:outline-2 focus-visible:outline-ring">
+                <SeverityBadge severity={sev} score={counts.data.by_severity[sev]} className="text-sm" />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <Skeleton className="h-7 w-72" />
+        )}
+        <RecentAlerts limit={4} />
+        {latency.data && latency.data.samples > 0 && (
+          <p className="border-t pt-3 text-xs text-muted-foreground">
+            Alert delivery, last {latency.data.samples}: median {Math.round(latency.data.p50_ms!)} ms, 95th percentile{" "}
+            {Math.round(latency.data.p95_ms!)} ms, {Math.round(latency.data.under_1s_share! * 100)}% under 1 s.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Live camera numbers (real data, never placeholder figures). Trends arrive with analytics in Phase 4. */
 function CameraSummary({ isAdmin }: { isAdmin: boolean }) {
   const cameras = useCameras({ poll: true });
   if (cameras.isPending) return <Skeleton className="h-40" />;
@@ -95,7 +138,8 @@ export function DashboardPage() {
         }
       />
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
+          <AlertSummary />
           <CameraSummary isAdmin={isAdmin} />
         </div>
         <Card>
