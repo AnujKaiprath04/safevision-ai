@@ -16,7 +16,7 @@ incident history in plain English.
 | 2b | Dataset merge + EDA, training on GitHub (CPU) and Colab (GPU), model comparison | **In review** |
 | 3 | WebSocket alerts, incident detail, XAI heatmaps, risk scoring | **In review** |
 | 4 | Analytics dashboard, CSV export | **In review** |
-| 5 | RAG Safety Copilot, LLM incident reports | Planned |
+| 5 | RAG Safety Copilot, LLM incident reports | **In review** |
 | 6 | Video analysis, settings, audit log page, landing page | Planned |
 | 7 | Tests, evaluation scripts, deployment | Planned |
 
@@ -45,7 +45,11 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as JWT_SE
 docker compose up --build -d
 docker compose exec api python -m app.scripts.seed               # 3 demo users + a demo camera
 docker compose exec api python -m app.scripts.seed_demo_week     # optional: a week of DEMO incidents for analytics
+docker compose exec worker python -m app.scripts.seed_demo_knowledge  # optional: the SAMPLE SOP for the Copilot
 ```
+
+For written Copilot answers and AI report summaries, put a free Groq key in `.env` as `GROQ_API_KEY`
+(https://console.groq.com/keys). Without it the Copilot shows the matching sources and reports use a template summary.
 
 Open http://localhost:8080 and sign in with one of the demo accounts (password = `SEED_ADMIN_PASSWORD`):
 
@@ -96,8 +100,12 @@ GitHub Actions runs all of the above on every push and pull request, plus a Dock
 flowchart LR
   B["Browser: React 18 + Vite"] -->|"/api, /docs"| N["Nginx (frontend container)"]
   N --> A["FastAPI /api/v1"]
-  A --> M[("MongoDB: users, cameras, zones, detections, audit_logs")]
-  A --> R[("Redis: tokens, rate limits, live frames, camera status")]
+  A --> M[("MongoDB: users, cameras, zones, incidents, compliance, documents, chats, reports, audit_logs")]
+  A --> R[("Redis: tokens, rate limits, live frames, camera status, job queue")]
+  R --> W["Celery worker: indexing, reports (WeasyPrint)"]
+  W --> CH[("ChromaDB: SOP passages + incident summaries")]
+  A --> CH
+  A -->|"Copilot answers"| G["Groq LLM (optional)"]
   C["Cameras: RTSP / HTTP / file / webcam"] --> V["Vision worker: YOLO26 + ByteTrack"]
   V --> R
   V --> M
@@ -105,7 +113,7 @@ flowchart LR
   V --- S
 ```
 
-The complete target architecture (Celery workers, RAG Copilot) is in the blueprint.
+The complete target architecture is in the blueprint.
 
 ## Project structure
 
@@ -117,7 +125,9 @@ safevision-ai/
     app/models/       Pydantic schemas
     app/services/     business logic (auth, users, audit)
     app/ml/           vision pipeline: geometry, detector, runner, worker
-    app/rag|workers   filled in Phases 5 and 6
+    app/rag/          Copilot: chunking, embeddings, hybrid retrieval, LLM, cited answers
+    app/reports/      report facts, validated narrative, HTML -> PDF
+    app/workers/      Celery app and tasks (indexing, reports)
     tests/            pytest suite
   frontend/           React 18 + TypeScript + Vite + Tailwind + shadcn/ui
     src/components/   ui (design system), layout (shell), states (empty/error/loading), auth guards

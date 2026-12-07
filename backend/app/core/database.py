@@ -58,6 +58,8 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("camera_id", ASCENDING), ("violation", ASCENDING), ("created_at", DESCENDING)], name="repeat_lookup"),
         IndexModel([("severity", ASCENDING), ("detected_at", DESCENDING)], name="severity_ts"),
         IndexModel([("detected_at", DESCENDING)], name="ts_desc"),
+        # Phase 5: the indexer looks for incidents not yet (re)indexed into the Copilot store.
+        IndexModel([("indexed_at", ASCENDING)], name="indexed_at"),
     ],
     # 15-minute person-frame counts per zone (Phase 4 compliance %). Small, kept indefinitely.
     "compliance": [
@@ -66,6 +68,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         ),
         IndexModel([("bucket", ASCENDING)], name="bucket"),
     ],
+    # Phase 5: Copilot knowledge documents, chat history and generated reports.
+    "documents": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
+    "copilot_sessions": [IndexModel([("user_id", ASCENDING), ("updated_at", DESCENDING)], name="user_updated")],
+    "reports": [IndexModel([("created_at", DESCENDING)], name="created_desc")],
     "feedback": [IndexModel([("incident_id", ASCENDING)], name="incident")],
     "audit_logs": [
         IndexModel([("ts", DESCENDING)], name="ts_desc"),

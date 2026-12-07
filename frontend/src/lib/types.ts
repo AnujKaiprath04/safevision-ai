@@ -289,3 +289,114 @@ export interface ViolationStats {
   false_positive_rate: number | null;
   avg_risk: number;
 }
+
+// ---- Phase 5: Safety Copilot and reports ----------------------------------------------------
+
+export type DocumentStatus = "queued" | "indexing" | "ready" | "failed";
+
+export interface KnowledgeDocument {
+  id: string;
+  title: string;
+  filename: string;
+  content_type: string;
+  size: number;
+  status: DocumentStatus;
+  pages: number | null;
+  chunks: number | null;
+  error: string | null;
+  demo: boolean;
+  uploaded_by_name: string | null;
+  created_at: string;
+  indexed_at: string | null;
+}
+
+export type SourceKind = "document" | "incident" | "query";
+
+export interface CopilotSource {
+  n: number;
+  kind: SourceKind;
+  title: string;
+  /** Opens the source: an API file URL for documents, an app route for incidents and counts. */
+  url: string;
+  snippet: string;
+  page: number | null;
+}
+
+export interface CopilotToolCall {
+  name: string;
+  arguments?: Record<string, unknown>;
+  source?: number;
+  total?: number;
+  error?: string;
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  created_at: string;
+  sources: CopilotSource[];
+  cited: number[];
+  mode: "llm" | "retrieval_only" | null;
+  tool_calls: CopilotToolCall[];
+  model: string | null;
+}
+
+export interface ChatSessionSummary {
+  id: string;
+  title: string;
+  updated_at: string;
+  message_count: number;
+}
+
+export interface ChatSession extends ChatSessionSummary {
+  messages: ChatMessage[];
+}
+
+export interface ChatReply {
+  session_id: string;
+  message: ChatMessage;
+}
+
+export interface CopilotStatus {
+  llm: boolean;
+  model: string | null;
+  documents: number;
+  indexed_chunks: number | null;
+}
+
+export type ReportKind = "daily" | "weekly";
+export type ReportStatus = "queued" | "running" | "ready" | "failed";
+
+export interface ReportNarrative {
+  summary: string;
+  highlights: string[];
+  recommendations: string[];
+}
+
+export interface ReportValidation {
+  source: "llm" | "template";
+  model: string | null;
+  numbers_checked: number;
+  mismatches: string[];
+  attempts: { numbers_checked?: number; mismatches?: string[]; error?: string }[];
+}
+
+export interface Report {
+  id: string;
+  kind: ReportKind;
+  title: string;
+  period_label: string;
+  since: string;
+  until: string;
+  tz: string;
+  status: ReportStatus;
+  error: string | null;
+  created_at: string;
+  finished_at: string | null;
+  requested_by_name: string | null;
+  has_pdf: boolean;
+  mismatches: number | null;
+  narrative_source: "llm" | "template" | null;
+  validation: ReportValidation | null;
+  narrative: ReportNarrative | null;
+}

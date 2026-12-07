@@ -62,6 +62,11 @@ class ForbiddenError(AppError):
     code = "forbidden"
 
 
+class ServiceUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "service_unavailable"
+
+
 class RateLimitError(AppError):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     code = "rate_limited"
@@ -91,6 +96,7 @@ _HTTP_CODES = {
     409: "conflict",
     422: "validation_error",
     429: "rate_limited",
+    503: "service_unavailable",
 }
 
 

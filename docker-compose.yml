@@ -2,7 +2,7 @@
 #   cp .env.example .env   (then set JWT_SECRET and SEED_ADMIN_PASSWORD)
 #   docker compose up --build
 # App: http://localhost:8080   API docs: http://localhost:8080/docs
-# Later phases add: worker (Celery) and chroma (vector store).
+# Phase 5 adds: worker (Celery: indexing + reports) and chroma (vector store).
 
 name: safevision
 
@@ -37,12 +37,36 @@ services:
       REDIS_URL: redis://redis:6379/0
       STORAGE_DIR: /data/storage
       MODEL_PATH: /models/ppe-yolov8n.pt
+      CHROMA_URL: http://chroma:8000
     volumes:
       - storage:/data/storage
     depends_on:
       mongo: { condition: service_healthy }
       redis: { condition: service_healthy }
+      chroma: { condition: service_started }
     ports: ["8000:8000"]
+
+  worker:
+    # Background jobs: index uploaded documents and new incidents (every minute), generate reports.
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment: *backend-env
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-B", "--loglevel=INFO", "--concurrency=2"]
+    healthcheck:
+      disable: true
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      chroma: { condition: service_started }
+
+  chroma:
+    # Vector store for the Copilot. Not exposed on the host.
+    image: chromadb/chroma:1.5.9
+    restart: unless-stopped
+    volumes: [chroma-data:/data]
 
   vision:
     # One thread per enabled camera: read frames, detect + track, draw, publish.
@@ -71,3 +95,4 @@ volumes:
   mongo-data:
   redis-data:
   storage:
+  chroma-data:

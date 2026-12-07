@@ -7,7 +7,7 @@ All secrets come from the environment. Nothing sensitive is hard-coded:
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -76,6 +76,25 @@ class Settings(BaseSettings):
     fall_pose_model: str = "yolo26n-pose.pt"
     # EigenCAM heatmap for each new incident (runs in a background thread).
     enable_heatmaps: bool = True
+
+    # --- Safety Copilot and reports (Phase 5) -------------------------------
+    # Groq hosts the LLM. Without a key the Copilot still retrieves and shows sources, and reports
+    # use a fixed template instead of an LLM narrative. Model ids are checked against Groq's docs:
+    # the Llama 3.x models were retired on 2026-08-16; gpt-oss-120b is the recommended replacement.
+    groq_api_key: SecretStr | None = None
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_fallback_model: str = "openai/gpt-oss-20b"
+    llm_timeout_seconds: float = Field(30.0, ge=1, le=120)
+    # Retrieval: fastembed (ONNX, no PyTorch) downloads these from Hugging Face on first use.
+    embed_model: str = "BAAI/bge-small-en-v1.5"
+    rerank_model: str = "Xenova/ms-marco-MiniLM-L-12-v2"  # 120 MB; BAAI/bge-reranker-base is 1 GB
+    # Empty = embedded Chroma under STORAGE_DIR/chroma (one process); docker-compose sets the server URL.
+    chroma_url: str = ""
+    rag_top_k: int = Field(6, ge=1, le=20)
+    max_document_mb: int = Field(20, ge=1, le=200)
+    copilot_requests_per_minute: int = Field(12, ge=1, le=600)
+    # Celery runs indexing and report jobs; tests and small setups can run them inline.
+    celery_eager: bool = False
 
     # --- Seed / demo -------------------------------------------------------
     seed_admin_email: str = "admin@safevision.example.com"

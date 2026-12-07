@@ -4,6 +4,7 @@ import { RedirectIfAuthed, RequireAuth, RequireRole } from "@/components/auth/Gu
 import { AppShell } from "@/components/layout/AppShell";
 import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { CamerasPage } from "@/pages/CamerasPage";
+import { CopilotPage } from "@/pages/CopilotPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { IncidentDetailPage } from "@/pages/IncidentDetailPage";
 import { IncidentsPage } from "@/pages/IncidentsPage";
@@ -11,6 +12,7 @@ import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { LiveCameraPage } from "@/pages/LiveCameraPage";
 import { LivePage } from "@/pages/LivePage";
 import { LoginPage } from "@/pages/LoginPage";
+import { ReportsPage } from "@/pages/ReportsPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { ForbiddenPage, NotFoundPage } from "@/pages/StatusPages";
 import { UsersPage } from "@/pages/UsersPage";
@@ -33,10 +35,14 @@ export const routes = [
           { path: "/live/:cameraId", element: <LiveCameraPage /> },
           { path: "/incidents", element: <IncidentsPage /> },
           { path: "/incidents/:incidentId", element: <IncidentDetailPage /> },
+          { path: "/copilot", element: <CopilotPage /> },
           { path: "/403", element: <ForbiddenPage /> },
           {
             element: <RequireRole roles={["admin", "manager"]} />,
-            children: [{ path: "/analytics", element: <AnalyticsPage /> }],
+            children: [
+              { path: "/analytics", element: <AnalyticsPage /> },
+              { path: "/reports", element: <ReportsPage /> },
+            ],
           },
           {
             element: <RequireRole roles={["admin"]} />,

@@ -1,1 +1,1 @@
-"""Placeholder package: implemented in a later phase (see docs/blueprint)."""
+"""Celery worker: document indexing, incident indexing and report generation (Phase 5)."""

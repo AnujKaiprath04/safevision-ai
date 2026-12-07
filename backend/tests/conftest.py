@@ -11,6 +11,8 @@ import uuid
 os.environ.setdefault("JWT_SECRET", "test-secret-" + "x" * 40)
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("BCRYPT_ROUNDS", "4")  # fast hashing in tests
+os.environ["CELERY_EAGER"] = "true"  # background jobs run inline (in a thread)
+os.environ["GROQ_API_KEY"] = ""  # never call the real LLM from tests
 os.environ["MONGO_DB"] = f"safevision_test_{uuid.uuid4().hex[:8]}"
 os.environ["STORAGE_DIR"] = f"/tmp/safevision-test-storage-{uuid.uuid4().hex[:8]}"
 
@@ -52,7 +54,18 @@ async def clean_state(app):
     """Each test starts with empty collections and an empty Redis."""
     db = get_db()
     await db.users.delete_many({})
-    for name in ("audit_logs", "cameras", "zones", "detections", "incidents", "feedback", "compliance"):
+    for name in (
+        "audit_logs",
+        "cameras",
+        "zones",
+        "detections",
+        "incidents",
+        "feedback",
+        "compliance",
+        "documents",
+        "copilot_sessions",
+        "reports",
+    ):
         await db[name].delete_many({})
     fresh_redis()
     yield

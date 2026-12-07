@@ -40,6 +40,9 @@ def build_filter(
     rule: str | None = None,
     since: datetime | None = None,
     until: datetime | None = None,
+    violation: str | None = None,
+    zone_name: str | None = None,
+    camera_name: str | None = None,
 ) -> dict[str, Any]:
     f: dict[str, Any] = {}
     if status == "active":
@@ -52,6 +55,12 @@ def build_filter(
         f["camera_id"] = camera_id
     if rule:
         f["rule"] = rule
+    if violation:
+        f["violation"] = violation
+    if zone_name:
+        f["zone_name"] = zone_name
+    if camera_name:
+        f["camera_name"] = camera_name
     if since or until:
         f["detected_at"] = {k: v for k, v in (("$gte", since), ("$lt", until)) if v}
     return f
