@@ -147,6 +147,38 @@ def _who(person: Detection | None) -> str:
     return f"person #{person.track_id}" if person.track_id is not None else "a person (no track id yet)"
 
 
+def compliance_counts(dets: list[Detection], zones: list[dict], min_confidence: float = 0.0) -> dict[str, list[int]]:
+    """Person-frame compliance for one frame: {zone_id: [people in zone, people without a violation]}.
+
+    Only PPE-required zones count. A person is non-compliant in a zone when they own a violation
+    box (at or above `min_confidence`) for an item that zone requires. This is the denominator
+    the analytics "compliance %" needs; incidents alone can't give it.
+    """
+    zmap = {str(z["_id"]): z for z in zones if z.get("active", True) and z.get("zone_type") == "ppe_required"}
+    if not zmap:
+        return {}
+    people = [d for d in dets if d.is_person]
+    missing: dict[int, set[str]] = {}  # id(person) -> items they are missing
+    for v in dets:
+        item = VIOLATION_ITEM.get(v.class_name)
+        if item is None or v.confidence < min_confidence:
+            continue
+        owner = owner_of(v, people)
+        if owner is not None:
+            missing.setdefault(id(owner), set()).add(item)
+    out: dict[str, list[int]] = {}
+    for p in people:
+        for zid in p.zone_ids:
+            z = zmap.get(zid)
+            if z is None:
+                continue
+            row = out.setdefault(zid, [0, 0])
+            row[0] += 1
+            if not (missing.get(id(p), set()) & set(z.get("required_ppe", []))):
+                row[1] += 1
+    return out
+
+
 class RuleEngine:
     def __init__(self, settings: RuleSettings | None = None, confirm_fall: FallConfirmer | None = None) -> None:
         self.s = settings or RuleSettings()

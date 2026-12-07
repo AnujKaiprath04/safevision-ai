@@ -52,7 +52,7 @@ async def main() -> int:
 
 
 async def seed_demo_camera(db) -> None:  # type: ignore[no-untyped-def]
-    if await db.cameras.find_one({"is_demo": True}):
+    if await db.cameras.find_one({"is_demo": True, "demo_data": {"$ne": True}}):
         print("exists   demo camera")
         return
     if not DEMO_VIDEO.is_file():

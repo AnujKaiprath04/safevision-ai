@@ -59,6 +59,13 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("severity", ASCENDING), ("detected_at", DESCENDING)], name="severity_ts"),
         IndexModel([("detected_at", DESCENDING)], name="ts_desc"),
     ],
+    # 15-minute person-frame counts per zone (Phase 4 compliance %). Small, kept indefinitely.
+    "compliance": [
+        IndexModel(
+            [("camera_id", ASCENDING), ("zone_id", ASCENDING), ("bucket", ASCENDING)], unique=True, name="cam_zone_bucket"
+        ),
+        IndexModel([("bucket", ASCENDING)], name="bucket"),
+    ],
     "feedback": [IndexModel([("incident_id", ASCENDING)], name="incident")],
     "audit_logs": [
         IndexModel([("ts", DESCENDING)], name="ts_desc"),

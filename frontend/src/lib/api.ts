@@ -93,7 +93,8 @@ function buildUrl(path: string, query?: Query): string {
   return qs ? `${url}?${qs}` : url;
 }
 
-export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+/** Sends the request with auth and one silent refresh; throws ApiError for non-2xx. */
+async function request(path: string, opts: RequestOptions = {}): Promise<Response> {
   const { body, form, query, noRetry, headers, ...rest } = opts;
   const send = () => {
     const token = useAuthStore.getState().accessToken;
@@ -120,8 +121,30 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     res = await send();
   }
   if (!res.ok) throw await toApiError(res);
+  return res;
+}
+
+export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const res = await request(path, opts);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+/** Downloads a file response (e.g. a CSV export) and saves it under the server's filename. */
+export async function downloadFile(path: string, opts: RequestOptions = {}, fallbackName = "download"): Promise<string> {
+  const res = await request(path, opts);
+  const blob = await res.blob();
+  const match = /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "");
+  const name = match?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return name;
 }
 
 /** URL for an <img> that needs auth (MJPEG stream, snapshot): the token goes in the query. */

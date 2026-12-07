@@ -210,3 +210,82 @@ export const RULE_LABELS: Record<IncidentRule, string> = {
   restricted_zone: "Restricted zone",
   fall: "Possible fall",
 };
+
+// ---- Analytics (Phase 4) -------------------------------------------------------------------
+
+export interface AnalyticsRange {
+  since: string;
+  until: string;
+  tz: string;
+  camera_id: string | null;
+}
+
+export interface Kpis {
+  range: AnalyticsRange;
+  incidents: number;
+  incidents_previous: number;
+  by_severity: Record<Severity, number>;
+  severe: number;
+  open_now: number;
+  incidents_today: number;
+  /** 0..1, or null when no person was seen in a PPE zone. */
+  compliance: number | null;
+  compliance_previous: number | null;
+  person_frames: number;
+  mtta_s: number | null;
+  mtta_n: number;
+  mttr_s: number | null;
+  mttr_n: number;
+  false_positive_rate: number | null;
+  reviewed: number;
+  demo_incidents: number;
+}
+
+export interface TrendPoint extends Record<Severity, number> {
+  start: string;
+  total: number;
+  compliance: number | null;
+  person_frames: number;
+}
+
+export interface Trends {
+  range: AnalyticsRange;
+  unit: "hour" | "day";
+  points: TrendPoint[];
+}
+
+export interface HeatmapRow {
+  zone_id: string | null;
+  zone_name: string;
+  camera_name: string | null;
+  hours: number[];
+  total: number;
+}
+
+export interface ZoneHourHeatmap {
+  range: AnalyticsRange;
+  rows: HeatmapRow[];
+  max: number;
+}
+
+export interface CameraStats {
+  camera_id: string;
+  camera_name: string;
+  location: string | null;
+  incidents: number;
+  severe: number;
+  open: number;
+  false_positive_rate: number | null;
+  mtta_s: number | null;
+  mttr_s: number | null;
+  compliance: number | null;
+}
+
+export interface ViolationStats {
+  violation: string;
+  label: string;
+  rule: IncidentRule;
+  incidents: number;
+  false_positive_rate: number | null;
+  avg_risk: number;
+}

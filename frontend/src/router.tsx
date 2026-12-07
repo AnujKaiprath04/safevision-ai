@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 
 import { RedirectIfAuthed, RequireAuth, RequireRole } from "@/components/auth/Guards";
 import { AppShell } from "@/components/layout/AppShell";
+import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { CamerasPage } from "@/pages/CamerasPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { IncidentDetailPage } from "@/pages/IncidentDetailPage";
@@ -33,6 +34,10 @@ export const routes = [
           { path: "/incidents", element: <IncidentsPage /> },
           { path: "/incidents/:incidentId", element: <IncidentDetailPage /> },
           { path: "/403", element: <ForbiddenPage /> },
+          {
+            element: <RequireRole roles={["admin", "manager"]} />,
+            children: [{ path: "/analytics", element: <AnalyticsPage /> }],
+          },
           {
             element: <RequireRole roles={["admin"]} />,
             children: [

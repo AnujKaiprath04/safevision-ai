@@ -15,7 +15,7 @@ incident history in plain English.
 | 2 | Cameras, zones, YOLO inference, live feed | **Done** |
 | 2b | Dataset merge + EDA, training on GitHub (CPU) and Colab (GPU), model comparison | **In review** |
 | 3 | WebSocket alerts, incident detail, XAI heatmaps, risk scoring | **In review** |
-| 4 | Analytics dashboard, CSV export | Planned |
+| 4 | Analytics dashboard, CSV export | **In review** |
 | 5 | RAG Safety Copilot, LLM incident reports | Planned |
 | 6 | Video analysis, settings, audit log page, landing page | Planned |
 | 7 | Tests, evaluation scripts, deployment | Planned |
@@ -44,6 +44,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as JWT_SE
 
 docker compose up --build -d
 docker compose exec api python -m app.scripts.seed               # 3 demo users + a demo camera
+docker compose exec api python -m app.scripts.seed_demo_week     # optional: a week of DEMO incidents for analytics
 ```
 
 Open http://localhost:8080 and sign in with one of the demo accounts (password = `SEED_ADMIN_PASSWORD`):

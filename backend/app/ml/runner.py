@@ -22,7 +22,7 @@ from app.core.logging import get_logger
 from app.ml import annotate
 from app.ml.detector import Detection, ModelInfo
 from app.ml.geometry import foot_point, point_in_polygon
-from app.ml.rules import Alert, RuleEngine
+from app.ml.rules import Alert, RuleEngine, compliance_counts
 
 log = get_logger(__name__)
 
@@ -65,6 +65,8 @@ class IncidentSink(Protocol):
     ) -> str: ...
 
     def seen(self, incident_id: str, at: float, hits: int) -> None: ...
+
+    def compliance(self, camera_id: str, frame_ts: datetime, counts: dict[str, list[int]]) -> None: ...
 
 
 @dataclass
@@ -197,6 +199,12 @@ class CameraRunner(threading.Thread):
         if self.pose is not None:
             self.pose.frame = self.last_clean
         alerts, seen = self.rules.update(frame_ts.timestamp(), dets, zones)
+        counts = compliance_counts(dets, zones, self.rules.s.min_confidence)
+        if counts:
+            try:
+                self.incidents.compliance(self.cfg.id, frame_ts, counts)
+            except Exception:  # noqa: BLE001
+                log.exception("compliance_record_failed", camera=self.cfg.id)
         created = []
         for a in alerts:
             try:
