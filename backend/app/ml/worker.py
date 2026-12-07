@@ -136,6 +136,7 @@ class VisionWorker:
             min_hits=rt["rule_min_hits"],
             cooldown_s=rt["alert_cooldown_seconds"],
             min_confidence=rt["alert_min_confidence"],
+            near_miss_distance=rt["near_miss_distance"],
         )
         self.incidents.risk_weights = rt["risk_weights"]
         self.incidents.heatmaps = rt["enable_heatmaps"]

@@ -50,6 +50,7 @@ function pick(s: Draft): Draft {
     rule_window_frames: s.rule_window_frames,
     rule_min_hits: s.rule_min_hits,
     alert_cooldown_seconds: s.alert_cooldown_seconds,
+    near_miss_distance: s.near_miss_distance,
     enable_heatmaps: s.enable_heatmaps,
     active_model: s.active_model,
     risk_weights: { ...s.risk_weights },
@@ -210,6 +211,7 @@ function validate(d: Draft): Record<string, string> {
   range("rule_window_frames", 1, 60);
   range("rule_min_hits", 1, 60);
   range("alert_cooldown_seconds", 0, 3600);
+  range("near_miss_distance", 0, 5);
   if (!errs.rule_window_frames && !Number.isInteger(d.rule_window_frames)) errs.rule_window_frames = "Use a whole number.";
   if (!errs.rule_min_hits && !Number.isInteger(d.rule_min_hits)) errs.rule_min_hits = "Use a whole number.";
   if (!errs.rule_min_hits && !errs.rule_window_frames && d.rule_min_hits > d.rule_window_frames) {
@@ -351,6 +353,19 @@ function DetectionForm({ s, isAdmin }: { s: RuntimeSettings; isAdmin: boolean })
               disabled={readOnly}
               defaultValue={defaults.rule_min_hits}
               error={errors.rule_min_hits}
+            />
+            <NumberField
+              id="near-miss"
+              label="Forklift near-miss distance"
+              hint="Alert when a person on foot is this many body heights from a forklift. 0 turns it off."
+              value={draft.near_miss_distance}
+              onChange={(v) => set("near_miss_distance", v)}
+              min={0}
+              max={5}
+              step={0.25}
+              disabled={readOnly}
+              defaultValue={defaults.near_miss_distance}
+              error={errors.near_miss_distance}
             />
             <div className="space-y-2">
               <span className="text-sm font-medium">Heatmaps</span>

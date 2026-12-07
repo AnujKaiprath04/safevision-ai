@@ -119,7 +119,7 @@ export const CRITICALITY_LABELS: Record<number, string> = {
 
 export type Severity = "low" | "medium" | "high" | "critical";
 export type IncidentStatus = "open" | "acknowledged" | "resolved" | "false_positive";
-export type IncidentRule = "missing_ppe" | "restricted_zone" | "fall";
+export type IncidentRule = "missing_ppe" | "restricted_zone" | "fall" | "near_miss";
 export type IncidentAction = "acknowledge" | "resolve" | "false_positive" | "reopen";
 
 export interface IncidentSummary {
@@ -209,6 +209,7 @@ export const RULE_LABELS: Record<IncidentRule, string> = {
   missing_ppe: "Missing safety gear",
   restricted_zone: "Restricted zone",
   fall: "Possible fall",
+  near_miss: "Forklift near miss",
 };
 
 // ---- Analytics (Phase 4) -------------------------------------------------------------------
@@ -411,6 +412,7 @@ export interface RuntimeSettingsValues {
   rule_window_frames: number;
   rule_min_hits: number;
   alert_cooldown_seconds: number;
+  near_miss_distance: number;
   enable_heatmaps: boolean;
   active_model: string;
   risk_weights: Record<RiskWeightKey, number>;

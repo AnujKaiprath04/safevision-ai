@@ -1,6 +1,6 @@
 """Rule engine: turns per-frame detections into alerts.
 
-Three rules:
+Four rules:
 
 * missing_ppe      a `no_<item>` box belongs to a person standing in a PPE-required zone
                    that requires <item>.
@@ -8,6 +8,9 @@ Three rules:
 * fall             a tracked person goes from upright (box taller than wide) to lying
                    (box wider than tall) within a short window; optionally confirmed
                    by a pose model (torso angle).
+* near_miss        a person on foot is within `near_miss_distance` body heights of a
+                   forklift (feet to forklift box). People whose box lies mostly inside
+                   the forklift box are taken to be the operator and are skipped.
 
 Two filters stop alert spam:
 
@@ -27,7 +30,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.ml.detector import Detection
-from app.ml.geometry import foot_point, point_in_polygon
+from app.ml.geometry import foot_point, ground_gap, point_in_polygon
 
 VIOLATION_ITEM = {
     "no_helmet": "helmet",
@@ -37,6 +40,8 @@ VIOLATION_ITEM = {
     "no_goggle": "goggles",
     "no_mask": "mask",
 }
+
+VEHICLE_CLASSES = {"forklift"}
 
 # confirm(person) -> (True/False, explanation) or (None, why it could not decide)
 FallConfirmer = Callable[[Detection], tuple[bool | None, str]]
@@ -53,6 +58,8 @@ class RuleSettings:
     fall_window_s: float = 2.0  # the change upright -> lying must happen within this time
     min_confidence: float = 0.0  # sightings below this confidence do not count
     same_subject_iou: float = 0.2  # a new track id overlapping an alerted box this much is the same subject
+    near_miss_distance: float = 1.0  # body heights from feet to forklift box; 0 turns the rule off
+    near_miss_operator_share: float = 0.6  # a person box this much inside a forklift box is its operator
 
 
 @dataclass
@@ -274,13 +281,44 @@ class RuleEngine:
                 del self.shapes[tid]
         return out
 
+    def _near_miss(self, dets: list[Detection], zones: dict[str, dict], aspect: float) -> list[_Candidate]:
+        limit = self.s.near_miss_distance
+        vehicles = [d for d in dets if d.class_name in VEHICLE_CLASSES and d.confidence >= self.s.min_confidence]
+        if limit <= 0 or not vehicles:
+            return []
+        out = []
+        for p in dets:
+            if not p.is_person:
+                continue
+            if any(_contains(v.bbox, p.bbox) >= self.s.near_miss_operator_share for v in vehicles):
+                continue  # riding or driving the forklift
+            gap, v = min(((ground_gap(p.bbox, v.bbox, aspect), v) for v in vehicles), key=lambda x: x[0])
+            if gap > limit:
+                continue
+            track = p.track_id if p.track_id is not None else f"box:{round(p.bbox[0], 1)}"
+            trace = [
+                f"Detected {_who(p)} ({p.confidence:.0%}) and a {v.class_name} ({v.confidence:.0%})",
+                f"Person is on foot: less than {self.s.near_miss_operator_share:.0%} of their box "
+                f"is inside the {v.class_name} box",
+                f"Feet at {_fmt_pt(foot_point(p.bbox))} are {gap:.2f} body heights from the {v.class_name} (limit {limit:.2f})",
+            ]
+            zone = next((zones[z] for z in p.zone_ids if z in zones), None)
+            out.append(_Candidate(("near_miss", track), "near_miss", "near_miss", zone, p, p, trace))
+        return out
+
     # ---- main entry ---------------------------------------------------------------------
 
-    def update(self, now: float, dets: list[Detection], zones: list[dict]) -> tuple[list[Alert], list[Seen]]:
-        """Feed one frame. `now` is wall-clock seconds. Returns (new alerts, updates for open incidents)."""
+    def update(
+        self, now: float, dets: list[Detection], zones: list[dict], aspect: float = 16 / 9
+    ) -> tuple[list[Alert], list[Seen]]:
+        """Feed one frame. `now` is wall-clock seconds, `aspect` the frame's width / height.
+
+        Returns (new alerts, updates for open incidents).
+        """
         self.frame_no += 1
         zmap = {str(z["_id"]): z for z in zones if z.get("active", True)}
         candidates = self._missing_ppe(dets, zmap) + self._restricted(dets, zmap) + self._falls(now, dets, zmap)
+        candidates += self._near_miss(dets, zmap, aspect)
         candidates = [c for c in candidates if c.evidence.confidence >= self.s.min_confidence]
 
         alerts: list[Alert] = []

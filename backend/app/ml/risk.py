@@ -19,6 +19,7 @@ from dataclasses import asdict, dataclass
 
 HAZARD = {
     "fall": 1.0,
+    "near_miss": 0.9,
     "restricted_zone": 0.85,
     "no_helmet": 0.8,
     "no_vest": 0.6,

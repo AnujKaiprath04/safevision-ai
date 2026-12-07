@@ -17,6 +17,7 @@ const values = {
   rule_window_frames: 10,
   rule_min_hits: 6,
   alert_cooldown_seconds: 60,
+  near_miss_distance: 1,
   enable_heatmaps: true,
   active_model: "ppe-yolov8n.pt",
   risk_weights: { hazard: 0.35, zone: 0.25, repeat: 0.15, confidence: 0.15, persistence: 0.1 },

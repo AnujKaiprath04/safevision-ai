@@ -32,7 +32,12 @@ from app.services.storage import path_for
 
 log = get_logger(__name__)
 
-RULE_LABELS = {"missing_ppe": "Missing PPE", "restricted_zone": "Restricted zone", "fall": "Possible fall"}
+RULE_LABELS = {
+    "missing_ppe": "Missing PPE",
+    "restricted_zone": "Restricted zone",
+    "fall": "Possible fall",
+    "near_miss": "Forklift near miss",
+}
 VIOLATION_LABELS = {
     "no_helmet": "No helmet",
     "no_vest": "No vest",
@@ -42,6 +47,7 @@ VIOLATION_LABELS = {
     "no_mask": "No mask",
     "restricted_zone": "Entered restricted zone",
     "fall": "Person down",
+    "near_miss": "Near miss with forklift",
 }
 
 

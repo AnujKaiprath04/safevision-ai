@@ -198,7 +198,8 @@ class CameraRunner(threading.Thread):
             zones = list(self.cfg.zones)
         if self.pose is not None:
             self.pose.frame = self.last_clean
-        alerts, seen = self.rules.update(frame_ts.timestamp(), dets, zones)
+        h, w = self.last_clean.shape[:2]
+        alerts, seen = self.rules.update(frame_ts.timestamp(), dets, zones, aspect=w / h)
         counts = compliance_counts(dets, zones, self.rules.s.min_confidence)
         if counts:
             try:

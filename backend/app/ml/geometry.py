@@ -85,3 +85,22 @@ def foot_point(bbox: Sequence[float]) -> Point:
     """Bottom-centre of a box: where a person stands, used for zone membership."""
     x1, _, x2, y2 = bbox
     return ((x1 + x2) / 2, y2)
+
+
+def ground_gap(person: Sequence[float], vehicle: Sequence[float], aspect: float = 1.0) -> float:
+    """Distance from a person's feet to a vehicle box, in units of the person's own height.
+
+    Boxes are normalised (0..1). `aspect` is frame width / height, so x and y distances are
+    in the same units before they are compared. Dividing by the person's box height makes the
+    distance roughly independent of how far the pair is from the camera (a person near the
+    lens is tall in pixels, so the same pixel gap means less real distance). 0 means the feet
+    are inside the vehicle box. This is an image-plane approximation, not a calibrated ground
+    distance: it overestimates gaps along the camera's line of sight.
+    """
+    fx, fy = foot_point(person)
+    dx = max(vehicle[0] - fx, 0.0, fx - vehicle[2]) * aspect
+    dy = max(vehicle[1] - fy, 0.0, fy - vehicle[3])
+    height = person[3] - person[1]
+    if height <= 0:
+        return float("inf")
+    return (dx * dx + dy * dy) ** 0.5 / height

@@ -62,7 +62,17 @@ COUNT_TOOL = {
                 "group_by": {"type": "string", "enum": ["none", "zone", "camera", "violation", "severity", "status", "day"]},
                 "violation": {
                     "type": "string",
-                    "enum": ["no_helmet", "no_vest", "no_mask", "no_goggle", "no_gloves", "no_boots", "restricted_zone", "fall"],
+                    "enum": [
+                        "no_helmet",
+                        "no_vest",
+                        "no_mask",
+                        "no_goggle",
+                        "no_gloves",
+                        "no_boots",
+                        "restricted_zone",
+                        "fall",
+                        "near_miss",
+                    ],
                 },
                 "zone_name": {"type": "string", "description": "Exact zone name, e.g. 'Dock apron'"},
                 "camera_name": {"type": "string"},

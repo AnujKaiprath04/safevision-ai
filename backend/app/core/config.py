@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     alert_min_confidence: float = Field(0.45, ge=0.05, le=0.99)
     # After an alert, the same person + rule stays quiet for this long.
     alert_cooldown_seconds: float = Field(60.0, ge=0, le=3600)
+    # Near miss: a person's feet within this many body heights of a forklift (0 turns the rule off).
+    # Body height is the person's box height, so the distance scales with how far the person is from the camera.
+    near_miss_distance: float = Field(1.0, ge=0, le=5)
     # Pose model used to confirm falls; empty string = box-shape check only.
     fall_pose_model: str = "yolo26n-pose.pt"
     # EigenCAM heatmap for each new incident (runs in a background thread).

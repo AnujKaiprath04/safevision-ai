@@ -45,6 +45,7 @@ class RuntimeSettings(BaseModel):
     rule_window_frames: int = Field(ge=1, le=60)
     rule_min_hits: int = Field(ge=1, le=60)
     alert_cooldown_seconds: float = Field(ge=0, le=3600)
+    near_miss_distance: float = Field(ge=0, le=5)
     enable_heatmaps: bool
     active_model: str = Field(min_length=1, max_length=100, pattern=r"^[\w.\-]+\.pt$")
     risk_weights: RiskWeights
@@ -68,6 +69,7 @@ def defaults(s: Settings | None = None) -> dict[str, Any]:
         "rule_window_frames": s.rule_window_frames,
         "rule_min_hits": s.rule_min_hits,
         "alert_cooldown_seconds": s.alert_cooldown_seconds,
+        "near_miss_distance": s.near_miss_distance,
         "enable_heatmaps": s.enable_heatmaps,
         "active_model": Path(s.model_path).name,
         "risk_weights": dict(WEIGHTS),
