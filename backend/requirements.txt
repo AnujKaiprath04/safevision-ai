@@ -10,6 +10,7 @@ pyjwt>=2.15,<3.0
 bcrypt>=5.1,<6.0
 structlog>=26.1
 python-multipart>=0.0.34
+tzdata>=2026.1              # full IANA zone list incl. old names (Asia/Calcutta) that slim images lack
 # Phase 5: Safety Copilot (RAG) and reports
 groq>=1.7,<2.0              # LLM API (OpenAI-compatible tool calling)
 chromadb>=1.5,<2.0          # vector store (HTTP client to the chroma service, or embedded)
