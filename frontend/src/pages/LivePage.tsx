@@ -1,14 +1,11 @@
-import { Camera as CameraIcon, Maximize2, Users } from "lucide-react";
+import { Camera as CameraIcon } from "lucide-react";
 import { Link } from "react-router";
 
-import { CameraStatusBadge } from "@/components/cameras/CameraStatusBadge";
-import { StreamView } from "@/components/cameras/StreamView";
+import { CameraWall } from "@/components/cameras/CameraWall";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCameras } from "@/hooks/useCameras";
 import { useAuthStore } from "@/stores/auth";
@@ -55,36 +52,7 @@ export function LivePage() {
         />
       ) : (
         <>
-          <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-            {list.map((c) => (
-              <li key={c.id}>
-                <Card className="overflow-hidden">
-                  <Link to={`/live/${c.id}`} className="group relative block" aria-label={`Open ${c.name} full size`}>
-                    <StreamView camera={c} className="rounded-none" />
-                    <span className="absolute top-2 right-2 rounded-md bg-black/60 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                      <Maximize2 className="size-4" aria-hidden="true" />
-                    </span>
-                  </Link>
-                  <div className="flex items-center gap-3 px-4 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 truncate text-sm font-medium">
-                        {c.name}
-                        {c.is_demo && <Badge variant="muted">Demo</Badge>}
-                      </p>
-                      <CameraStatusBadge status={c.status} showFps />
-                    </div>
-                    {c.status.state === "online" && (
-                      <span className="flex items-center gap-1 text-sm text-muted-foreground" title="People in view">
-                        <Users className="size-4" aria-hidden="true" />
-                        {c.status.people}
-                        <span className="sr-only">people in view</span>
-                      </span>
-                    )}
-                  </div>
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <CameraWall cameras={list} />
           {off > 0 && (
             <p className="mt-4 text-sm text-muted-foreground">
               {off} camera{off === 1 ? " is" : "s are"} turned off and not shown.

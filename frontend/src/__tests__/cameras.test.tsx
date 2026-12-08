@@ -5,6 +5,8 @@ import { CamerasPage } from "@/pages/CamerasPage";
 import { LivePage } from "@/pages/LivePage";
 import { ZoneEditorPage } from "@/pages/ZoneEditorPage";
 import type { Camera } from "@/lib/types";
+import { useAlertsStore } from "@/stores/alerts";
+import { useUiStore } from "@/stores/ui";
 import { makeUser, mockFetch, renderPage, renderRoutes, signIn } from "@/test/utils";
 
 const cam = (over: Partial<Camera> = {}): Camera => ({
@@ -84,6 +86,44 @@ describe("LivePage", () => {
     renderPage(<LivePage />);
     expect(await screen.findByText("Vision worker has not reported yet")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+});
+
+describe("Camera grid", () => {
+  beforeEach(() => {
+    signIn();
+    useUiStore.setState({ wallLayout: "auto" });
+    useAlertsStore.setState({ recent: [], unread: 0, soundOn: false });
+  });
+
+  it("switches layout and remembers it", async () => {
+    mockFetch(() => [200, [cam(), cam({ id: "c2", name: "Yard" }), cam({ id: "c3", name: "Dock" })]]);
+    renderPage(<LivePage />);
+    expect(await screen.findByText("3 cameras live")).toBeInTheDocument();
+    const group = screen.getByRole("radiogroup", { name: "Grid layout" });
+    expect(within(group).getByRole("radio", { name: "Auto" })).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(within(group).getByRole("radio", { name: "3×3" }));
+    expect(within(group).getByRole("radio", { name: "3×3" })).toHaveAttribute("aria-checked", "true");
+    expect(useUiStore.getState().wallLayout).toBe("3");
+    expect(screen.getByRole("list").className).toContain("lg:grid-cols-3");
+  });
+
+  it("flags a camera that just raised an alert, with text not only colour", async () => {
+    const alert = {
+      id: "i1", camera_id: "c2", camera_name: "Yard", zone_name: "Work area", rule: "missing_ppe", violation: "no_helmet",
+      title: "No helmet", severity: "high", risk_score: 70, status: "open", detected_at: new Date().toISOString(),
+      has_heatmap: false,
+    } as const;
+    useAlertsStore.setState({
+      recent: [
+        { ...alert, receivedAt: new Date().toISOString() },
+        { ...alert, id: "old", camera_id: "c1", title: "No vest", receivedAt: new Date(Date.now() - 120_000).toISOString() },
+      ],
+    });
+    mockFetch(() => [200, [cam(), cam({ id: "c2", name: "Yard" })]]);
+    renderPage(<LivePage />);
+    expect(await screen.findByText("New alert: No helmet")).toBeInTheDocument();
+    expect(screen.queryByText("New alert: No vest")).not.toBeInTheDocument(); // older than 30 s
   });
 });
 
