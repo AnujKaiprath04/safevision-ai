@@ -22,6 +22,8 @@ import json
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -49,14 +51,24 @@ OK_LICENCES = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? ?\d?(\.\d)?)", re.
 TARGET = {"helmet", "vest", "no_helmet", "no_vest", "forklift"}
 
 
-def _get(url: str, dest: Path | None = None, timeout: int = 120) -> bytes | None:
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        if dest is None:
-            return r.read()
-        with open(dest, "wb") as f:
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
+def _get(url: str, dest: Path | None = None, timeout: int = 120, tries: int = 6) -> bytes | None:
+    """GET with Commons' etiquette: one request at a time, and back off on 429/503 (Retry-After if given)."""
+    for attempt in range(tries):
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                if dest is None:
+                    return r.read()
+                with open(dest, "wb") as f:
+                    while chunk := r.read(1 << 20):
+                        f.write(chunk)
+                return None
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == tries - 1:
+                raise
+            wait = float(e.headers.get("Retry-After") or 0) or 5 * 2**attempt
+            print(f"  {e.code}, waiting {wait:.0f} s", file=sys.stderr, flush=True)
+            time.sleep(min(wait, 120))
     return None
 
 
@@ -71,6 +83,7 @@ def search(limit_per_query: int = 50) -> list[dict]:
         params = {
             "action": "query",
             "format": "json",
+            "maxlag": "5",
             "generator": "search",
             "gsrnamespace": "6",
             "gsrsearch": f"{q} filetype:video",
@@ -80,6 +93,7 @@ def search(limit_per_query: int = 50) -> list[dict]:
             "iiextmetadatafilter": "LicenseShortName|Artist|LicenseUrl|ImageDescription",
         }
         data = json.loads(_get(f"{API}?{urllib.parse.urlencode(params)}") or b"{}")
+        time.sleep(1)
         for page in data.get("query", {}).get("pages", {}).values():
             info = (page.get("imageinfo") or [{}])[0]
             meta = info.get("extmetadata", {})
