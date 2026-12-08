@@ -1,0 +1,49 @@
+name: Demo footage
+
+# Finds openly licensed construction-site and forklift videos on Wikimedia Commons, downloads them and scores
+# each 60 s window with the PPE detector (ml/footage/demo_footage.py search). The ranked list is printed in the log
+# and the best clips are kept as an artifact. Chosen clips go in research/demo-footage/manifest.json, which
+# `python ml/footage/demo_footage.py fetch` turns into demo videos on any machine.
+# Push a branch named footage/<anything>, or run it by hand.
+on:
+  push:
+    branches: ["footage/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      YOLO_CONFIG_DIR: ${{ github.workspace }}/.ultralytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Install
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements-vision.txt
+      - name: Search and score
+        run: python ml/footage/demo_footage.py search --out footage-work --max-files 25
+      - name: Fetch the manifest's clips (checks the fetch path end to end)
+        if: hashFiles('research/demo-footage/manifest.json') != ''
+        run: python ml/footage/demo_footage.py fetch --dest footage-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-footage
+          path: |
+            footage-work/candidates.json
+            footage-work/*.webm
+            footage-work/*.ogv
+            footage-work/*.mp4
+            footage-out/
+          retention-days: 14
+          if-no-files-found: ignore

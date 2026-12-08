@@ -1,0 +1,336 @@
+% SafeVision AI -- 6-page IEEE conference version (IEEEtran, two columns, A4/letter).
+% Build: latexmk -pdf main.tex   (or push a branch paper/<name>; .github/workflows/paper.yml builds it
+% and prints the page count). \pending{...} marks results that still need the Colab run or real footage;
+% \final hides them (and fails the build if any are left) for the camera-ready.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\newif\iffinal
+% \finaltrue   % uncomment for submission: pending slots then stop the build
+\newcommand{\pending}[1]{\iffinal\errmessage{PENDING left in the paper: #1}\else\textcolor{red}{[PENDING: #1]}\fi}
+
+\begin{document}
+
+\title{SafeVision AI: Persistence-Filtered, Explainable PPE Compliance Monitoring with a Retrieval-Grounded Safety Copilot}
+
+\author{\IEEEauthorblockN{Anuj Kaiprath}
+\IEEEauthorblockA{\textit{Department, College} \\
+City, India \\
+email}}
+% TODO(author): fill in the affiliation, guide and e-mail; for double-blind venues replace with "Anonymous".
+
+\maketitle
+
+\begin{abstract}
+Computer-vision systems that check personal protective equipment (PPE) are usually evaluated per frame, yet the
+people who act on them see \emph{alerts}, which are often noisy, unexplained and disconnected from site procedures.
+We present SafeVision AI, an open platform that turns a nano YOLO detector into an alerting system and evaluates it at
+the alert level. It combines ByteTrack identities and per-zone PPE rules; a $k$-of-$n$ persistence rule; EigenCAM
+heatmaps with a border-neutralisation step; a worker--forklift near-miss rule with a monocular depth check; and a hybrid
+retrieval copilot (BM25 + dense + reciprocal rank fusion + cross-encoder) whose reports bind every number to a database
+fact. On 200 simulated noisy clips, the 6-of-10 rule raises alert precision from 0.913 to 0.987 (95\% CI 0.96--1.00)
+and removes 48 wrong alerts per hour (CI 21--78) for a 0.120 recall drop and a 1.0\,s median delay. EigenCAM's hottest
+pixel lands on a labelled object in 85.5\% of images against 38.7\% by chance and falls to chance with randomised
+weights. Hybrid retrieval with reranking reaches MRR@10 0.839 (CI 0.76--0.91) on 82 questions, 0.833 on 48 held out;
+the reranker, not fusion, gives the significant gain ($p=0.001$). The pipeline runs at 26 frames/s on a 4-thread CPU.
+\pending{real-footage precision/recall; 3-seed detector comparison; user study SUS}
+\end{abstract}
+
+\begin{IEEEkeywords}
+personal protective equipment, object detection, temporal filtering, explainable AI, retrieval-augmented generation, construction safety
+\end{IEEEkeywords}
+
+\section{Introduction}
+Construction and warehouse sites require helmets and high-visibility vests, but supervisors cannot watch every zone.
+Camera-based PPE detection is therefore well studied~\cite{fang2018,nath2020,wu2019,sh17,cao2026}. Most work stops at
+the detector and reports mAP on still images. A deployed system must answer different questions:
+(1)~\emph{Is an alert worth a supervisor's attention?} A detector that flickers between \texttt{helmet} and
+\texttt{no\_helmet} floods the operator; the figure that matters is alert precision per hour of video.
+(2)~\emph{Why did it fire?} Saliency maps for detectors exist~\cite{gradcam,eigencam} but are rarely checked for
+faithfulness~\cite{adebayo2018} inside an application. (3)~\emph{What should happen next?} The response is written in
+site SOPs; retrieval-augmented generation (RAG)~\cite{rag} can connect the two, but a safety tool cannot let a language
+model invent procedures or numbers.
+
+\textbf{Contributions.} \textbf{C1}~An alert-level evaluation of temporal persistence: one fixed set of tracked
+detections replayed through six rule settings, with precision, recall, wrong alerts per hour and delay, bootstrap
+intervals and paired tests. \textbf{C2}~A faithfulness-checked explanation for every alert (EigenCAM with border
+neutralisation) evaluated with energy lift, the pointing game~\cite{pointing} and model randomisation. \textbf{C3}~A
+grounded copilot: hybrid retrieval evaluated on 82 questions (48 held out) and reports whose numbers are placeholders
+bound to database facts. \textbf{C4}~An open, reproducible platform (FastAPI, React, MongoDB, Redis) with a script for
+every reported number.
+
+\section{Related Work}
+\textbf{PPE detection.} Early work found missing hard hats in far-field video with region-based detectors~\cite{fang2018};
+later work moved to one-stage YOLO models~\cite{nath2020,ultralytics,wu2025} and benchmarks such as GDUT-HWD~\cite{wu2019}
+and SH17~\cite{sh17}. Recent studies compare YOLOv10 and transformers across surveillance and body-worn
+cameras~\cite{wang2025}, and track helmet state over time with fuzzy logic~\cite{zhou2025}; a 2026 review~\cite{cao2026}
+notes that most evaluations remain image-level. We measure what the operator sees: alerts over time.
+
+\textbf{Explaining detectors.} Grad-CAM~\cite{gradcam} needs a class gradient, awkward for a detector's many outputs;
+EigenCAM~\cite{eigencam} projects activations on their first principal component and is gradient-free. Adebayo
+et al.~\cite{adebayo2018} showed some maps barely change under weight randomisation; we apply that check to the
+heatmaps operators see.
+
+\textbf{Retrieval for safety knowledge.} BM25~\cite{bm25} handles exact codes, dense embeddings~\cite{bge} handle
+paraphrase, RRF~\cite{rrf} fuses rankings and cross-encoders~\cite{monobert} refine the top. Lee et al.~\cite{lee2024}
+found RAG competitive with fine-tuning for construction-safety knowledge, and Guo et al.~\cite{guo2025} paired a
+visual LLM with two-stage RAG for compliance checking. We evaluate retrieval directly with held-out questions, since a
+wrong passage is the failure that matters, and constrain generated numbers.
+
+\section{System}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 4mm,
+  b/.style={draw, rounded corners=2pt, align=center, minimum height=5mm, inner sep=2pt, text width=17mm},
+  a/.style={-{Stealth[length=1.6mm]}}]
+\node[b] (cam) {Cameras / video\\(RTSP, files)};
+\node[b, below=of cam] (det) {YOLO + ByteTrack\\5 frames/s};
+\node[b, below=of det] (rule) {Zones + $k$-of-$n$\\rules, near miss};
+\node[b, below=of rule] (xai) {EigenCAM +\\risk score};
+\node[b, right=9mm of det] (api) {FastAPI\\(JWT, roles, audit)};
+\node[b, below=of api] (db) {MongoDB, Redis,\\evidence store};
+\node[b, above=of api] (ui) {React UI\\(live, alerts, analytics)};
+\node[b, right=9mm of db] (rag) {BM25 + BGE\\RRF + reranker};
+\node[b, above=of rag] (llm) {LLM (optional)\\bound numbers};
+\node[b, below=of rag] (docs) {SOPs +\\incident summaries};
+\draw[a] (cam)--(det); \draw[a] (det)--(rule); \draw[a] (rule)--(xai);
+\draw[a] (xai.east) -| ([xshift=-3mm]db.west) -- (db.west);
+\draw[a] (api)--(ui); \draw[a] (db)--(api);
+\draw[a] (docs)--(rag); \draw[a] (rag)--(llm); \draw[a] (llm.west)--(api.east);
+\end{tikzpicture}
+\caption{SafeVision AI: the vision path (left) and the knowledge path (right) meet at one API.}
+\label{fig:arch}
+\end{figure}
+
+Each camera is read by a vision worker at 5 frames/s (Fig.~\ref{fig:arch}). The detector produces boxes for people and
+PPE states and ByteTrack~\cite{bytetrack} assigns track IDs. A person belongs to the zone containing the bottom-centre
+of their box; zones are polygons drawn in the UI with required PPE, a criticality (1--5) and a type (PPE-required or
+restricted). The rule engine decides when a sustained violation becomes an alert, which is saved with its evidence
+frame, heatmap and risk score (Fig.~\ref{fig:alert}) and pushed to browsers over a WebSocket. Uploaded SOPs and a one-paragraph summary of
+each incident are indexed for the copilot. The stack starts with \texttt{docker compose up}; CI runs unit,
+end-to-end and deployment smoke tests on every pull request.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/alert-detail.png}
+\caption{What a supervisor sees for one alert: evidence frame with the EigenCAM heatmap, the share of heat inside the
+flagged box, the risk-score breakdown and the rule trace (cropped below).}
+\label{fig:alert}
+\end{figure}
+
+\section{Methods}
+\textbf{Detector.} COCO-pretrained YOLOv8n, YOLO11n and YOLO26n~\cite{ultralytics} are fine-tuned on
+Construction-PPE~\cite{constructionppe} (12 classes including \texttt{no\_helmet} and \texttt{no\_vest}), so missing PPE is
+detected directly. The deployed weights are YOLOv8n at 640\,px.
+
+\textbf{Temporal rule.} For tracked person $p$ in zone $z$, a candidate violation $v$ is recorded per frame if its box
+belongs to $p$ with confidence $\ge c$. An alert fires when $v$ is seen in at least $k$ of the last $n$ frames for
+$(p,z,v)$; the same key then stays silent for a cooldown $T$. A new track overlapping a recently alerted box
+(IoU\,$\ge$\,0.2) is treated as the same subject, so ID switches do not duplicate alerts. Every alert stores a readable
+trace of the checks that fired. Defaults: $k{=}6$, $n{=}10$, $c{=}0.45$, $T{=}60$\,s.
+
+\textbf{Near miss.} A person on foot alerts when the gap between their feet and a forklift box, divided by their own
+box height, is below $d$ (default 1.0), so the limit scales with distance from the camera. People whose box is $\ge$60\%
+inside the forklift are taken as operators. Because one camera cannot see depth, a worker far \emph{behind} a forklift
+can look close to it; a \emph{monocular depth check} therefore requires the pair to appear at a similar distance from
+the camera: person height 0.4--2.5$\times$ the forklift's, and feet within one forklift height of its ground line.
+
+\textbf{EigenCAM with border neutralisation.} We hook the three feature maps feeding the detection head, project each
+on its first principal component, orient the sign to the mean activation, subtract the median, resize and
+average~\cite{eigencam}. Zero padding makes the outer cell ring of every map light up regardless of content, so we
+replace that ring with the map's median before thresholding.
+
+\textbf{Hybrid retrieval and bound numbers.} For a query we take the top 20 by BM25 and by BGE-small cosine similarity,
+fuse them with RRF ($\sum 1/(60+\mathrm{rank})$) and rerank with a MiniLM-L-12 cross-encoder. Reports and shift
+handovers are assembled from database facts; the LLM writes numbers as placeholders naming a fact path
+(e.g.\ \texttt{\{open\_at\_end.count\}}) that the server fills in. Any literal digit left is checked against the facts;
+on failure the LLM gets one retry, then a deterministic template is used.
+
+\section{Experimental Setup}
+\textbf{Simulated clips.} Lacking labelled CCTV, we turn each of the 200 validation images containing a person into a
+6\,s clip at 5 frames/s with fresh per-frame camera noise (shift $\le$2\%, zoom $\le$3\%, brightness $\pm$15\%,
+Gaussian noise $\sigma{=}5$, JPEG quality 50--90), moving the labels with the same transform (309 violation boxes).
+Detection and tracking run once and are cached; every rule is replayed on identical detections. An alert is
+\emph{correct} if its box overlaps a ground-truth box of the same violation (IoU\,$\ge$\,0.3), a \emph{duplicate} if that
+box already has an alert, and \emph{wrong} otherwise. Noise was re-simulated with three seeds. For the near-miss rule,
+the ground truth is the same geometry applied to labelled boxes, plus a by-eye depth audit of all 50 labelled people
+within 1.5 body heights of a forklift.
+
+\textbf{Explanations.} EigenCAM on the 200 labelled images, scored against Person, Head and Torso boxes: \emph{lift} is
+a region's share of heat over its share of area; the \emph{pointing game} counts the hottest pixel inside any labelled
+object, with chance equal to the labelled area fraction.
+
+\textbf{Retrieval.} A 7-passage site SOP plus 197 incident summaries from a generated week; 82 hand-written questions
+(54 paraphrases, 10 exact codes, 18 incident lookups), 48 written after the settings were frozen.
+
+\textbf{Statistics.} All intervals are 95\% percentile bootstraps with 2{,}000 resamples over the natural unit (clips,
+images, questions)~\cite{efron}; methods on the same units are compared by a paired bootstrap of the difference.
+
+\section{Results}
+\begin{table}[t]
+\caption{Detectors on Construction-PPE validation, CPU fine-tuning with an equal 3.5\,h budget, and full-loop latency
+at 640\,px on one runner (3 interleaved rounds $\times$ 300 frames).}
+\label{tab:det}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Epochs & mAP50 & mAP50-95 & Median ms & FPS \\
+\midrule
+YOLOv8n & 95 & 0.771 & 0.544 & 48.0 & 20.8 \\
+YOLO11n & 51 & 0.763 & 0.542 & 44.3 & 22.6 \\
+YOLO26n & 58 & 0.749 & 0.532 & 42.4 & 23.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Detector.} The three models are within 0.012 mAP50-95 (Table~\ref{tab:det}), but YOLOv8n completed almost twice
+the epochs, so the table cannot rank them. Timed on one machine, YOLO26n is fastest, reversing per-run timings on
+different CPUs. The rule engine costs 0.1\,ms per frame; on a 4-thread Xeon the default pipeline runs at 26.4
+frames/s, enough for five cameras at 5 frames/s per process. \pending{3-seed, 80-epoch GPU comparison; cross-dataset}
+
+\begin{table}[t]
+\caption{Rule settings replayed on identical detections (200 clips, 20\,min, 309 violations). 95\% CI over clips.}
+\label{tab:rule}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrlll}
+\toprule
+Rule & Wrong & Precision & Recall & Wrong/h \\
+\midrule
+1 frame, $c\ge0.25$ & 29 & 0.861 [.81,.91] & 0.644 [.57,.73] & 87 [51,126] \\
+1 frame, $c\ge0.45$ & 18 & 0.913 [.87,.95] & 0.615 [.54,.71] & 54 [27,84] \\
+2 of 3 & 6 & 0.961 [.93,.99] & 0.557 [.48,.65] & 18 [6,33] \\
+3 of 5 & 4 & 0.970 [.94,.99] & 0.521 [.44,.62] & 12 [3,24] \\
+\textbf{6 of 10} & 2 & \textbf{0.987} [.96,1.0] & 0.495 [.41,.60] & 6 [0,15] \\
+8 of 10 & 2 & 0.986 [.96,1.0] & 0.456 [.37,.56] & 6 [0,15] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\columnwidth, height=40mm, xlabel={Recall}, ylabel={Alert precision},
+  xmin=0.42, xmax=0.68, ymin=0.84, ymax=1.0, grid=major, grid style={gray!25},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  nodes near coords, point meta=explicit symbolic, every node near coord/.style={font=\tiny, anchor=south west, inner sep=1pt}]
+\addplot[mark=*, mark size=1.4pt, thick, blue!70!black] coordinates {
+  (0.644,0.861) [1f, c.25] (0.615,0.913) [1f] (0.557,0.961) [2/3] (0.521,0.970) [3/5] (0.495,0.987) [6/10] (0.456,0.986) [8/10]};
+\end{axis}
+\end{tikzpicture}
+\caption{Precision--recall trade-off of the persistence rule on identical detections (Table~\ref{tab:rule}).
+Gains flatten after 6 of 10.}
+\label{fig:tradeoff}
+\end{figure}
+
+\textbf{Temporal rule.} Persistence trades recall for precision monotonically (Table~\ref{tab:rule}, Fig.~\ref{fig:tradeoff}). Against single-frame
+alerting at the same confidence, 6-of-10 changes precision by +0.074 [+0.035, +0.117], recall by $-0.120$ [$-0.167$,
+$-0.072$] and wrong alerts by $-48$/h [$-78$, $-21$], all $p<0.0005$, for a 1.0\,s median delay. Beyond 6 of 10 the gain
+flattens. Over three noise seeds the default's precision was 0.987 every time. Recall is pessimistic, since a 6\,s
+clip ends before slow tracks confirm. \pending{the same settings on labelled real footage}
+
+\begin{table}[t]
+\caption{EigenCAM faithfulness on 200 images: median lift and pointing game, 95\% CI.}
+\label{tab:xai}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Heatmap & Lift: head & Lift: torso & Pointing game \\
+\midrule
+Trained (ours) & 2.89 [2.36,3.72] & 2.80 [2.36,3.63] & \textbf{85.5\%} [80.5,90.0] \\
+No border fix & 2.35 [1.95,2.92] & 2.17 [1.79,2.73] & 66.5\% [59.5,73.0] \\
+Random weights & 1.12 [0.91,1.30] & 0.71 [0.62,0.81] & 38.0\% [31.0,45.0] \\
+Random point & 1.00 & 1.00 & 38.7\% [35.2,42.1] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Explanations.} The trained model beats chance on the pointing game by +46.8 points [+41.7, +52.5], and border
+neutralisation adds +19.0 [+13.5, +25.0] (Table~\ref{tab:xai}). With randomised weights the pointing game falls to
+chance and lift to about 1, so the maps depend on what the model learned, not only on image edges (all $p<0.0005$).
+
+\begin{table}[t]
+\caption{Retrieval on 82 questions (48 held out). 95\% CI over questions.}
+\label{tab:rag}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lllrr}
+\toprule
+Mode & Hit@1 & MRR@10 & Held-out & ms/q \\
+\midrule
+BM25 & 0.573 [.46,.68] & 0.678 [.58,.76] & 0.649 & 0.5 \\
+Dense (BGE-small) & 0.598 [.49,.70] & 0.657 [.56,.75] & 0.588 & 10 \\
+Hybrid (RRF) & 0.659 [.55,.76] & 0.730 [.64,.81] & 0.696 & 10 \\
+\textbf{Hybrid + rerank} & \textbf{0.805} [.71,.89] & \textbf{0.839} [.76,.91] & \textbf{0.833} & 979 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Retrieval.} Dense retrieval misses exact codes (exact-term MRR 0.233 vs 0.917 for BM25) but is better at incident
+lookups (P@5 0.767 vs 0.589); RRF keeps most of both (Table~\ref{tab:rag}). Paired tests on MRR@10: reranker over
+hybrid +0.109 [+0.044, +0.181], $p=0.001$; hybrid over BM25 +0.053 [$-0.014$, +0.122], $p=0.14$, not significant. The
+measurable gain therefore comes from reranking, at about 1\,s per query on CPU. Held-out MRR (0.833) matches the
+development questions (0.848), so we see no sign of tuning to the questions.
+
+\begin{table}[t]
+\caption{Near-miss rule at $d=1.0$ body heights, 6 of 10, against audited ground truth (20 near people).}
+\label{tab:nm}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrlll}
+\toprule
+Depth check & Alerts & Precision & Recall & Wrong/h \\
+\midrule
+Off (2D gap only) & 29 & 0.448 [.28,.67] & 0.650 [.44,.86] & 48 [18,84] \\
+On & 25 & 0.520 [.36,.74] & 0.650 [.44,.86] & 36 [12,63] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Near miss and grounded reports.} Against the purely geometric ground truth, persistence removes about 15 wrong
+near-miss alerts per hour versus single-frame alerting ($p=0.036$). The depth check removes a further 12 per hour at no
+recall cost (Table~\ref{tab:nm}), but the paired difference is not significant ($p=0.19$); at $d=1.5$ it cuts wrong
+alerts from 84 to 48 per hour for one missed person. A mutation test on shift handovers showed that checking only
+whether a number appears in the facts catches all invented numbers but none of the swapped ones, which motivated
+binding numbers by placeholder. \pending{real LLM first-pass validator rate and answer faithfulness~\cite{ragas}}
+
+\section{Discussion and Limitations}
+\textbf{Alert precision is a design choice.} One set of detections gives precision from 0.861 to 0.987 depending only on
+the rule, so $k$-of-$n$ should be chosen from the cost of a missed violation against an operator who stops trusting
+alerts. \textbf{Equal conditions matter.} Two of our earlier conclusions reversed once conditions were equalised: YOLOv8n
+looked fastest until all models ran on one machine, and fusion looked better than BM25 until a larger, partly held-out
+question set gave it an interval.
+
+\textbf{Limitations.} (i)~Clips are simulated from still images, so motion, occlusion and viewpoint change are missing
+and recall is pessimistic. (ii)~The detector comparison is confounded by unequal epochs. (iii)~\texttt{no\_goggle},
+\texttt{no\_gloves} and \texttt{no\_boots} are too weak to enforce. (iv)~The SOP, questions, relevance labels and depth
+audit were written by the authors. (v)~Generated-answer faithfulness is not yet measured. (vi)~The depth check is a
+monocular heuristic; metric distance needs per-camera homography. (vii)~A false-positive feedback loop reduced wrong
+alerts, but no more than a control fine-tuned without the feedback ($p=0.80$, one seed). (viii)~A deployment processes
+images of workers and needs consent, retention limits and compliance with data-protection law such as India's DPDP
+Act 2023; evidence frames, not video, are stored, behind role-based, audited access.
+\pending{user study: SUS and task success (kit in docs/user-study)}
+
+\section{Conclusion}
+SafeVision AI measures a PPE detector at the level an operator experiences, with confidence intervals and paired
+tests. A 6-of-10 persistence rule raises alert precision from 0.913 to 0.987 and removes about 48 wrong alerts per
+hour for a 1\,s delay; border-neutralised EigenCAM points at labelled objects 85.5\% of the time and passes the
+randomisation test; and in the copilot the cross-encoder reranker provides the significant retrieval gain. Next steps
+are labelled real footage, multi-seed GPU training with masks via SH17, cross-site testing and a user study.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

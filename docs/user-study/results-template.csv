@@ -1,0 +1,4 @@
+participant,role,experience_years,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,trust,t1_success,t1_time_s,t2_success,t2_time_s,t3_success,t3_time_s,t4_success,t4_time_s,t5_success,t5_time_s,notes
+P01,student,0,4,2,4,2,4,2,5,1,4,2,4,1,48,1,71,1,22,1,105,1,96,DEMO ROW - replace with real data
+P02,safety_officer,6,5,1,4,2,4,2,4,2,4,1,3,1,39,0.5,118,1,15,1,88,0,180,DEMO ROW - replace with real data
+P03,student,0,4,2,5,1,4,1,4,2,5,2,4,1,52,1,64,1,31,0.5,150,1,122,DEMO ROW - replace with real data

@@ -1,0 +1,41 @@
+name: Paper
+
+# Builds paper/main.tex (IEEEtran, 2 columns) and reports the page count, so edits can be checked against a
+# venue's limit (IEEE CONECCT and most IEEE conferences: 6 pages). The PDF is kept as an artifact.
+on:
+  push:
+    branches: ["paper/**"]
+    paths: ["paper/**", ".github/workflows/paper.yml"]
+  pull_request:
+    paths: ["paper/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PAGE_LIMIT: "6"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: paper
+          latexmk_use_pdflatex: true
+      - name: Page count
+        run: |
+          sudo apt-get install -y -q poppler-utils >/dev/null 2>&1 || true
+          pages=$(pdfinfo paper/main.pdf | awk '/^Pages:/ {print $2}')
+          echo "PAGES=$pages (limit $PAGE_LIMIT)"
+          echo "### Paper: $pages pages (limit $PAGE_LIMIT)" >> "$GITHUB_STEP_SUMMARY"
+          pdftotext -layout paper/main.pdf - | grep -c "PENDING" | xargs -I{} echo "PENDING slots: {}"
+          if [ "$pages" -gt "$PAGE_LIMIT" ]; then echo "::warning::paper is $pages pages, over the $PAGE_LIMIT-page limit"; fi
+          pdftotext -f "$pages" -l "$pages" -layout paper/main.pdf - | tail -25
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf

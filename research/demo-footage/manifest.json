@@ -1,0 +1,77 @@
+{
+ "note": "Openly licensed real construction-site video from Wikimedia Commons (all CC BY-SA 4.0, by Acabashi, Moira Close, Broadwater Farm, Haringey, 2025), chosen by ml/footage/demo_footage.py search (Actions run 48029365249): highest share of 1-frame/s samples with people and PPE detected. Segments were picked by detector score, not checked by eye. CC BY-SA requires attribution (CREDITS.md is written next to the clips) and that edited clips are shared under the same licence. Used for the demo only, not as labelled evaluation data.",
+ "clips": [
+  {
+   "name": "site-1.mp4",
+   "title": "File:Building construction crane Moira Close Broadwater Farm Haringey 2025 92.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Building_construction_crane_Moira_Close_Broadwater_Farm_Haringey_2025_92.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Building_construction_crane_Moira_Close_Broadwater_Farm_Haringey_2025_92.webm",
+   "bytes": 0,
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "author": "Acabashi",
+   "start_s": 55,
+   "length_s": 60,
+   "detector_check": {
+    "frames_with_people": 0.97,
+    "frames_with_ppe": 0.98,
+    "frames_with_violation": 0.44,
+    "frames_with_forklift": 0.03
+   }
+  },
+  {
+   "name": "site-2.mp4",
+   "title": "File:Building construction Moira Close Broadwater Farm Haringey 2025 16.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_16.webm",
+   "bytes": 0,
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "author": "Acabashi",
+   "start_s": 180,
+   "length_s": 60,
+   "detector_check": {
+    "frames_with_people": 0.98,
+    "frames_with_ppe": 0.96,
+    "frames_with_violation": 0.29,
+    "frames_with_forklift": 0.0
+   }
+  },
+  {
+   "name": "site-3.mp4",
+   "title": "File:Building construction Moira Close Broadwater Farm Haringey 2025 35 - part two.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_two.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_two.webm",
+   "bytes": 0,
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "author": "Acabashi",
+   "start_s": 180,
+   "length_s": 60,
+   "detector_check": {
+    "frames_with_people": 0.88,
+    "frames_with_ppe": 0.88,
+    "frames_with_violation": 0.23,
+    "frames_with_forklift": 0.0
+   }
+  },
+  {
+   "name": "site-4.mp4",
+   "title": "File:Building construction Moira Close Broadwater Farm Haringey 2025 35 - part one.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_one.webm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Building_construction_Moira_Close_Broadwater_Farm_Haringey_2025_35_-_part_one.webm",
+   "bytes": 0,
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "author": "Acabashi",
+   "start_s": 180,
+   "length_s": 60,
+   "detector_check": {
+    "frames_with_people": 0.96,
+    "frames_with_ppe": 0.97,
+    "frames_with_violation": 0.13,
+    "frames_with_forklift": 0.11
+   }
+  }
+ ]
+}
