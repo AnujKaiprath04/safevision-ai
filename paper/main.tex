@@ -11,6 +11,8 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage[hidelinks]{hyperref}
 
 \newif\iffinal
@@ -114,9 +116,17 @@ Each camera is read by a vision worker at 5 frames/s (Fig.~\ref{fig:arch}). The 
 PPE states and ByteTrack~\cite{bytetrack} assigns track IDs. A person belongs to the zone containing the bottom-centre
 of their box; zones are polygons drawn in the UI with required PPE, a criticality (1--5) and a type (PPE-required or
 restricted). The rule engine decides when a sustained violation becomes an alert, which is saved with its evidence
-frame, heatmap and risk score and pushed to browsers over a WebSocket. Uploaded SOPs and a one-paragraph summary of
+frame, heatmap and risk score (Fig.~\ref{fig:alert}) and pushed to browsers over a WebSocket. Uploaded SOPs and a one-paragraph summary of
 each incident are indexed for the copilot. The stack starts with \texttt{docker compose up}; CI runs unit,
 end-to-end and deployment smoke tests on every pull request.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/alert-detail.png}
+\caption{What a supervisor sees for one alert: evidence frame with the EigenCAM heatmap, the share of heat inside the
+flagged box, the risk-score breakdown and the rule trace (cropped below).}
+\label{fig:alert}
+\end{figure}
 
 \section{Methods}
 \textbf{Detector.} COCO-pretrained YOLOv8n, YOLO11n and YOLO26n~\cite{ultralytics} are fine-tuned on
@@ -208,7 +218,23 @@ Rule & Wrong & Precision & Recall & Wrong/h \\
 \end{tabular}
 \end{table}
 
-\textbf{Temporal rule.} Persistence trades recall for precision monotonically (Table~\ref{tab:rule}). Against single-frame
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\columnwidth, height=40mm, xlabel={Recall}, ylabel={Alert precision},
+  xmin=0.42, xmax=0.68, ymin=0.84, ymax=1.0, grid=major, grid style={gray!25},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  nodes near coords, point meta=explicit symbolic, every node near coord/.style={font=\tiny, anchor=south west, inner sep=1pt}]
+\addplot[mark=*, mark size=1.4pt, thick, blue!70!black] coordinates {
+  (0.644,0.861) [1f, c.25] (0.615,0.913) [1f] (0.557,0.961) [2/3] (0.521,0.970) [3/5] (0.495,0.987) [6/10] (0.456,0.986) [8/10]};
+\end{axis}
+\end{tikzpicture}
+\caption{Precision--recall trade-off of the persistence rule on identical detections (Table~\ref{tab:rule}).
+Gains flatten after 6 of 10.}
+\label{fig:tradeoff}
+\end{figure}
+
+\textbf{Temporal rule.} Persistence trades recall for precision monotonically (Table~\ref{tab:rule}, Fig.~\ref{fig:tradeoff}). Against single-frame
 alerting at the same confidence, 6-of-10 changes precision by +0.074 [+0.035, +0.117], recall by $-0.120$ [$-0.167$,
 $-0.072$] and wrong alerts by $-48$/h [$-78$, $-21$], all $p<0.0005$, for a 1.0\,s median delay. Beyond 6 of 10 the gain
 flattens. Over three noise seeds the default's precision was 0.987 every time. Recall is pessimistic, since a 6\,s
