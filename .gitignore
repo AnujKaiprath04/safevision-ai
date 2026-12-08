@@ -39,3 +39,6 @@ runs/
 frontend/test-results/
 frontend/playwright-report/
 frontend/coverage/
+
+# Openly licensed demo clips fetched by ml/footage/demo_footage.py (large; fetch, do not commit)
+backend/demo/footage/

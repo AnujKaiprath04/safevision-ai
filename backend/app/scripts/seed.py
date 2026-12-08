@@ -28,6 +28,8 @@ from app.services import camera_service, storage, user_service, zone_service
 
 DEMO_VIDEO = Path(__file__).resolve().parents[2] / "demo" / "demo-site.mp4"
 DEMO_KEY = "videos/demo-site.mp4"
+# Real site clips fetched by `python ml/footage/demo_footage.py fetch` (openly licensed, not in git).
+FOOTAGE_DIR = Path(__file__).resolve().parents[2] / "demo" / "footage"
 
 DEMO_USERS = [
     ("Asha Admin", "admin@safevision.example.com", Role.ADMIN),
@@ -39,6 +41,11 @@ DEMO_USERS = [
 async def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Seed demo users and demo cameras.")
     ap.add_argument("--demo-cameras", type=int, default=1, choices=range(1, 5), metavar="N", help="demo cameras, 1-4")
+    ap.add_argument(
+        "--site-footage",
+        action="store_true",
+        help="also add one camera per real site clip in backend/demo/footage (fetch them first)",
+    )
     args = ap.parse_args([] if argv is None else argv)
     s = get_settings()
     if not s.seed_admin_password:
@@ -56,6 +63,8 @@ async def main(argv: list[str] | None = None) -> int:
         print(f"created  {email} ({role})")
     await seed_demo_camera(db)
     await seed_extra_demo_cameras(db, args.demo_cameras)
+    if args.site_footage:
+        await seed_footage_cameras(db, FOOTAGE_DIR)
     await close_client()
     return 0
 
@@ -124,6 +133,44 @@ async def seed_extra_demo_cameras(db, total: int) -> None:  # type: ignore[no-un
         )
         await _add_work_area(db, cam["_id"])
         print(f"created  {name} with zone 'Work area'")
+
+
+def _site_clips(folder: Path) -> list[Path]:
+    return sorted(folder.glob("site-*.mp4")) if folder.is_dir() else []
+
+
+async def seed_footage_cameras(db, folder: Path) -> int:  # type: ignore[no-untyped-def]
+    """One looping camera per site-*.mp4 clip in `folder`. Returns how many were created."""
+    clips = _site_clips(folder)
+    if not clips:
+        print(f"skipped  site footage (no site-*.mp4 in {folder}; run ml/footage/demo_footage.py fetch)")
+        return 0
+    created = 0
+    for clip in clips:
+        name = f"Site clip {clip.stem.removeprefix('site-')}"
+        if await db.cameras.find_one({"name": name, "is_demo": True}):
+            print(f"exists   {name}")
+            continue
+        key = f"videos/footage/{clip.name}"
+        dest = storage.path_for(key)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(clip, dest)
+        cam = await camera_service.create_camera(
+            db,
+            CameraCreate(
+                name=name,
+                location="Real construction site (Wikimedia Commons, CC BY-SA; see footage/CREDITS.md)",
+                source_type=SourceType.FILE,
+                source_uri=key,
+                fps_target=3,
+            ),
+            created_by=None,
+            is_demo=True,
+        )
+        await _add_work_area(db, cam["_id"])
+        created += 1
+        print(f"created  {name} with zone 'Work area'")
+    return created
 
 
 if __name__ == "__main__":

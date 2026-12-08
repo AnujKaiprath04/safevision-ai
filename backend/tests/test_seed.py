@@ -24,3 +24,16 @@ async def test_seed_extra_demo_cameras(monkeypatch):
     assert sorted(c["name"] for c in cams) == ["Demo camera", "Demo camera 2", "Demo camera 3"]
     for c in cams:
         assert await get_db().zones.count_documents({"camera_id": c["_id"]}) == 1
+
+
+async def test_seed_footage_cameras(tmp_path):
+    from app.core.database import get_db
+
+    db = get_db()
+    assert await seed.seed_footage_cameras(db, tmp_path / "missing") == 0
+    (tmp_path / "site-1.mp4").write_bytes(b"not really a video")
+    (tmp_path / "notes.txt").write_text("ignored")
+    assert await seed.seed_footage_cameras(db, tmp_path) == 1
+    assert await seed.seed_footage_cameras(db, tmp_path) == 0  # idempotent
+    cam = await db.cameras.find_one({"name": "Site clip 1"})
+    assert cam["source_uri"] == "videos/footage/site-1.mp4"
