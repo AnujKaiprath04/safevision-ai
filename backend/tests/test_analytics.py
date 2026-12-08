@@ -166,6 +166,25 @@ async def test_validation_and_auth(client):
         assert r.status_code in (404, 422), params
 
 
+async def test_legacy_zone_names_work_without_system_tzdata(client):
+    """Windows/Chrome report India as "Asia/Calcutta". python:3.11-slim's system zone files lack
+    that old name, so the API must fall back to the bundled tzdata package. Simulate the slim image
+    by hiding the system zone files."""
+    import zoneinfo
+
+    _, h = await auth_headers(client, Role.MANAGER)
+    saved = zoneinfo.TZPATH
+    zoneinfo.reset_tzpath(to=[])
+    try:
+        zoneinfo.ZoneInfo.clear_cache()
+        for tz in ("Asia/Calcutta", "Asia/Kolkata", "US/Eastern"):
+            r = await client.get("/api/v1/analytics/kpis", headers=h, params={**PARAMS, "tz": tz})
+            assert r.status_code == 200, (tz, r.text)
+    finally:
+        zoneinfo.reset_tzpath(to=list(saved))
+        zoneinfo.ZoneInfo.clear_cache()
+
+
 async def test_csv_export(client):
     user, h = await auth_headers(client, Role.MANAGER)
     inc, _ = await seed()
