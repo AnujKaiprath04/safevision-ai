@@ -14,7 +14,7 @@ import { Logo } from "./Logo";
 function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate?: () => void }) {
   const Icon = item.icon;
   const available = item.phase <= CURRENT_PHASE;
-  const base = "flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-all duration-200";
+  const base = "flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors";
 
   const content = available ? (
     <NavLink
@@ -25,8 +25,8 @@ function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: b
         cn(
           base,
           isActive
-            ? "bg-accent-gradient font-medium text-primary-foreground shadow-md shadow-primary/25"
-            : "text-sidebar-foreground hover:translate-x-0.5 hover:bg-white/60 dark:hover:bg-white/[0.06]",
+            ? "bg-accent font-medium text-accent-foreground"
+            : "text-sidebar-foreground hover:bg-muted",
           collapsed && "justify-center px-0",
         )
       }
@@ -96,7 +96,7 @@ export function Sidebar() {
         collapsed ? "w-[5.25rem]" : "w-[17rem]",
       )}
     >
-      <div className="glass flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-sidebar-border bg-sidebar">
+      <div className="surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-sidebar-border bg-sidebar">
       <div className={cn("flex h-16 items-center px-4", collapsed && "justify-center px-0")}>
         <Logo collapsed={collapsed} />
       </div>

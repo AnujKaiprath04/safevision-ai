@@ -11,7 +11,7 @@ export function SelectTrigger({ className, children, ...props }: React.Component
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-input bg-white/60 backdrop-blur-md dark:bg-white/5 px-3 py-2 text-sm shadow-xs whitespace-nowrap data-[placeholder]:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+        "flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-xs whitespace-nowrap data-[placeholder]:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
         className,
       )}
       {...props}
@@ -35,7 +35,7 @@ export function SelectContent({
       <SelectPrimitive.Content
         position={position}
         className={cn(
-          "relative z-50 max-h-72 min-w-32 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl backdrop-blur-xl animate-in fade-in-0",
+          "relative z-50 max-h-72 min-w-32 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl animate-in fade-in-0",
           position === "popper" && "w-full min-w-[var(--radix-select-trigger-width)] translate-y-1",
           className,
         )}

@@ -95,7 +95,7 @@ export function GlobalSearch() {
         <ul
           id={listId}
           role="listbox"
-          className="absolute top-full z-50 mt-1 w-full overflow-hidden rounded-xl border bg-popover p-1 shadow-xl backdrop-blur-xl"
+          className="absolute top-full z-50 mt-1 w-full overflow-hidden rounded-xl border bg-popover p-1 shadow-xl"
         >
           {results.length === 0 ? (
             <li className="px-3 py-2 text-sm text-muted-foreground">No matching pages</li>

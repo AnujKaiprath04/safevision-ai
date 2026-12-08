@@ -26,7 +26,7 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-9 gap-2 px-2" aria-label={`Account menu for ${user.name}`}>
-          <span className="flex size-7 items-center justify-center bg-accent-gradient rounded-full text-xs font-semibold text-primary-foreground shadow-sm shadow-primary/30">
+          <span className="flex size-7 items-center justify-center bg-primary rounded-full text-xs font-semibold text-primary-foreground">
             {initials(user.name)}
           </span>
           <span className="hidden text-sm font-medium lg:inline">{user.name}</span>

@@ -29,8 +29,7 @@ const FEATURES = [
 function ExampleAlert() {
   return (
     <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-sm lg:block">
-      <div className="bg-accent-gradient absolute -inset-6 -z-10 rounded-[2.5rem] opacity-25 blur-3xl" />
-      <div className="glass rotate-1 space-y-4 rounded-3xl border border-white/60 p-6 transition-transform duration-500 hover:rotate-0 dark:border-white/10">
+      <div className="surface space-y-4 rounded-2xl border p-6">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Example alert</span>
           <span className="inline-flex items-center gap-1 rounded-full border border-sev-high/40 bg-sev-high/12 px-2.5 py-0.5 text-xs font-medium">
@@ -41,16 +40,16 @@ function ExampleAlert() {
           <p className="text-lg font-semibold">No helmet</p>
           <p className="text-sm text-muted-foreground">Scaffold zone · camera 2</p>
         </div>
-        <div className="space-y-2 rounded-2xl bg-white/50 p-4 text-sm dark:bg-white/5">
+        <div className="space-y-2 rounded-xl bg-muted p-4 text-sm">
           <p className="font-medium">Why it fired</p>
           <p className="text-muted-foreground">Helmet missing in 8 of the last 10 frames, inside a PPE-required zone.</p>
           <div className="h-2 overflow-hidden rounded-full bg-muted">
-            <div className="bg-accent-gradient h-full w-[72%] rounded-full" />
+            <div className="bg-primary h-full w-[72%] rounded-full" />
           </div>
         </div>
         <div className="flex gap-2">
-          <span className="bg-accent-gradient flex-1 rounded-xl py-2 text-center text-sm font-medium text-primary-foreground">Acknowledge</span>
-          <span className="flex-1 rounded-xl border border-white/70 bg-white/55 py-2 text-center text-sm font-medium dark:border-white/10 dark:bg-white/5">
+          <span className="bg-primary flex-1 rounded-xl py-2 text-center text-sm font-medium text-primary-foreground">Acknowledge</span>
+          <span className="flex-1 rounded-xl border bg-card py-2 text-center text-sm font-medium dark:bg-white/5">
             False alarm
           </span>
         </div>
@@ -73,7 +72,7 @@ export function LandingPage() {
         Skip to content
       </a>
       <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-        <div className="glass mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-white/60 px-4 dark:border-white/10">
+        <div className="surface mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border px-4">
           <Logo />
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -87,11 +86,11 @@ export function LandingPage() {
       <main id="content">
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
           <div className="animate-page-in space-y-6">
-            <p className="glass inline-flex items-center gap-2 rounded-full border border-white/60 px-3 py-1 text-xs text-muted-foreground dark:border-white/10">
+            <p className="surface inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground">
               <ShieldCheck className="size-3.5" aria-hidden="true" /> Final-year project · computer vision for site safety
             </p>
             <h1 className="text-4xl font-bold tracking-tight sm:text-6xl sm:leading-[1.05]">
-              See PPE problems <span className="text-accent-gradient">as they happen</span>, and understand why they were
+              See PPE problems <span className="text-primary">as they happen</span>, and understand why they were
               flagged.
             </h1>
             <p className="text-lg text-muted-foreground">
@@ -113,14 +112,14 @@ export function LandingPage() {
         </section>
 
         <section id="results" aria-labelledby="results-heading" className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="glass rounded-3xl border border-white/60 p-8 dark:border-white/10 sm:p-10">
+          <div className="surface rounded-3xl border p-8 sm:p-10">
             <h2 id="results-heading" className="mb-6 text-sm font-medium tracking-wide text-muted-foreground uppercase">
               Measured results
             </h2>
             <ul className="grid gap-6 sm:grid-cols-3">
               {RESULTS.map((r) => (
                 <li key={r.label} className="space-y-1">
-                  <p className="text-accent-gradient text-5xl font-bold tracking-tight tabular-nums">{r.value}</p>
+                  <p className="text-5xl font-bold tracking-tight tabular-nums">{r.value}</p>
                   <p className="font-medium">{r.label}</p>
                   <p className="text-sm text-muted-foreground">{r.note}</p>
                 </li>
@@ -141,9 +140,9 @@ export function LandingPage() {
             {FEATURES.map((f) => (
               <li
                 key={f.title}
-                className="glass group space-y-2 rounded-2xl border border-white/60 p-6 transition-transform duration-300 hover:-translate-y-1 dark:border-white/10"
+                className="surface group space-y-2 rounded-2xl border p-6"
               >
-                <span className="bg-accent-gradient flex size-10 items-center justify-center rounded-xl text-primary-foreground shadow-md shadow-primary/25 transition-transform duration-300 group-hover:scale-110">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
                   <f.icon className="size-5" aria-hidden="true" />
                 </span>
                 <h3 className="font-medium">{f.title}</h3>

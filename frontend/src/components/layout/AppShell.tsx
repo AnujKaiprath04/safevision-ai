@@ -40,7 +40,7 @@ export function AppShell() {
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4 lg:px-5">
-          <div className="glass flex h-14 items-center gap-2 rounded-2xl border border-white/60 px-3 dark:border-white/10 sm:px-4">
+          <div className="surface flex h-14 items-center gap-2 rounded-2xl border px-3 sm:px-4">
           <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
             <Menu />
           </Button>
