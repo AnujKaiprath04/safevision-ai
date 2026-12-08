@@ -9,7 +9,7 @@ export function ChartTooltip({ x, y, width, children }: { x: number; y: number; 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute z-10 w-max max-w-[220px] rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
+      className="pointer-events-none absolute z-10 w-max max-w-[220px] rounded-xl border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
       style={{ left, top: Math.max(0, y - 8) }}
     >
       {children}

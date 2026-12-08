@@ -14,7 +14,7 @@ import { Logo } from "./Logo";
 function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate?: () => void }) {
   const Icon = item.icon;
   const available = item.phase <= CURRENT_PHASE;
-  const base = "flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors";
+  const base = "flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors";
 
   const content = available ? (
     <NavLink
@@ -24,7 +24,9 @@ function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: b
       className={({ isActive }) =>
         cn(
           base,
-          isActive ? "bg-accent font-medium text-accent-foreground" : "text-sidebar-foreground hover:bg-muted",
+          isActive
+            ? "bg-accent font-medium text-accent-foreground"
+            : "text-sidebar-foreground hover:bg-muted",
           collapsed && "justify-center px-0",
         )
       }
@@ -90,15 +92,16 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-svh shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 md:flex",
-        collapsed ? "w-16" : "w-64",
+        "sticky top-0 hidden h-svh shrink-0 p-3 pr-0 transition-[width] duration-200 md:flex",
+        collapsed ? "w-[5.25rem]" : "w-[17rem]",
       )}
     >
-      <div className={cn("flex h-14 items-center border-b border-sidebar-border px-4", collapsed && "justify-center px-0")}>
+      <div className="surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-sidebar-border bg-sidebar">
+      <div className={cn("flex h-16 items-center px-4", collapsed && "justify-center px-0")}>
         <Logo collapsed={collapsed} />
       </div>
       <SidebarNav collapsed={collapsed} />
-      <div className={cn("border-t border-sidebar-border p-3", collapsed && "flex justify-center")}>
+      <div className={cn("border-t border-border p-3", collapsed && "flex justify-center")}>
         <Button
           variant="ghost"
           size={collapsed ? "icon" : "sm"}
@@ -109,6 +112,7 @@ export function Sidebar() {
           {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           {!collapsed && "Collapse"}
         </Button>
+      </div>
       </div>
     </aside>
   );

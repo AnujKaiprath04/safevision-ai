@@ -62,7 +62,7 @@ export function GlobalSearch() {
         aria-label="Search pages"
         placeholder="Search pages…"
         aria-keyshortcuts="/"
-        className="pl-9 md:pr-9"
+        className="rounded-full pl-9 md:pr-9"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -87,7 +87,7 @@ export function GlobalSearch() {
       />
       <kbd
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 text-xs text-muted-foreground md:block"
+        className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-md border bg-muted px-1.5 text-xs text-muted-foreground md:block"
       >
         /
       </kbd>
@@ -95,7 +95,7 @@ export function GlobalSearch() {
         <ul
           id={listId}
           role="listbox"
-          className="absolute top-full z-50 mt-1 w-full overflow-hidden rounded-md border bg-popover p-1 shadow-md"
+          className="absolute top-full z-50 mt-1 w-full overflow-hidden rounded-xl border bg-popover p-1 shadow-xl"
         >
           {results.length === 0 ? (
             <li className="px-3 py-2 text-sm text-muted-foreground">No matching pages</li>

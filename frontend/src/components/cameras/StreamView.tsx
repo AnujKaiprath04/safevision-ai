@@ -30,7 +30,7 @@ export function StreamView({ camera, className }: { camera: Camera; className?: 
   }, [broken]);
 
   return (
-    <div className={cn("relative aspect-video w-full overflow-hidden rounded-md bg-neutral-900", className)}>
+    <div className={cn("relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-900", className)}>
       {online && !broken && token && (
         <img
           key={`${attempt}-${token}`}

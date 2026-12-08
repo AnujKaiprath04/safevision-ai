@@ -12,14 +12,14 @@ export function AuthLayout({ title, description, children }: { title: string; de
   }, [title]);
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="flex h-14 items-center justify-between px-4 sm:px-6">
+      <header className="flex h-16 items-center justify-between px-4 sm:px-6">
         <Logo />
         <ThemeToggle />
       </header>
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
-        <Card className="w-full max-w-sm">
+        <Card className="animate-page-in w-full max-w-sm rounded-3xl p-2 shadow-2xl">
           <CardHeader>
-            <h1 className="text-xl leading-none font-semibold">{title}</h1>
+            <h1 className="text-2xl leading-none font-bold tracking-tight">{title}</h1>
             <CardDescription>{description}</CardDescription>
           </CardHeader>
           <CardContent>{children}</CardContent>

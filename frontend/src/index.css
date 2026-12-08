@@ -10,7 +10,7 @@
  * All text/background pairs meet WCAG 2.1 AA (4.5:1) in both themes.
  */
 :root {
-  --radius: 0.5rem;
+  --radius: 0.875rem;
   --background: oklch(0.985 0 0);
   --foreground: oklch(0.205 0 0);
   --card: oklch(1 0 0);
@@ -32,6 +32,7 @@
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.3 0 0);
   --sidebar-border: oklch(0.92 0 0);
+  --surface-shadow: 0 1px 2px oklch(0 0 0 / 0.04), 0 4px 16px -8px oklch(0 0 0 / 0.08);
   /* Severity scale (only for alerts / risk). */
   --sev-critical: oklch(0.5 0.2 27);
   --sev-high: oklch(0.56 0.19 41);
@@ -72,6 +73,7 @@
   --sidebar: oklch(0.2 0 0);
   --sidebar-foreground: oklch(0.88 0 0);
   --sidebar-border: oklch(0.28 0 0);
+  --surface-shadow: 0 1px 2px oklch(0 0 0 / 0.3);
   --sev-critical: oklch(0.7 0.19 25);
   --sev-high: oklch(0.74 0.16 45);
   --sev-medium: oklch(0.82 0.14 85);
@@ -140,4 +142,19 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Card surface: solid fill and a soft shadow. */
+@utility surface {
+  background-color: var(--card);
+  box-shadow: var(--surface-shadow);
+}
+
+/* Short fade when a page opens (disabled by the reduced-motion rule above). */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-page-in {
+  animation: page-in 0.25s ease-out both;
 }
