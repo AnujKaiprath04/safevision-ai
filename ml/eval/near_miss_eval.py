@@ -18,12 +18,20 @@ Method (SIMULATED clips, the same ones as the rule ablation, stated as such in t
   alert for the same labelled person is a duplicate. Recall counts "near" labelled people with a correct alert.
   Results are bootstrapped by clip.
 
+Depth check (second part): a 2D gap cannot tell a worker beside a forklift from one far behind it. Every labelled
+person on foot within 1.5 body heights of a labelled forklift was audited by eye
+(research/metrics/near-miss/depth_audit_labels.json, one annotator, the author of the depth check). With that audit
+as ground truth ("near" = within the limit AND audited as the same distance from the camera), the default rule is
+replayed with the depth check off and on and compared by paired bootstrap. The thresholds were chosen from
+physical reasoning before this run, but the audit is not independent of them, so read it as a sanity check.
+
 Writes research/metrics/near-miss/{results.json,RESULTS.md}.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -43,6 +51,7 @@ OPERATOR_SHARE = 0.6
 PERSISTENCE = [("Single frame", 1, 1), ("3 of 5 frames", 5, 3), ("6 of 10 frames (default)", 10, 6)]
 DISTANCES = [0.5, 1.0, 1.5]
 DEFAULT_DISTANCE = 1.0
+AUDIT = ROOT / "research/metrics/near-miss/depth_audit_labels.json"
 MIN_CONF = 0.45
 
 
@@ -53,11 +62,23 @@ def _contains(outer: tuple, inner: tuple) -> float:
     return ix * iy / area if area > 0 else 0.0
 
 
-def near_people(people: list[tuple], lifts: list[tuple], limit: float, aspect: float) -> list[int]:
-    """Indexes of labelled people on foot within `limit` body heights of a labelled forklift."""
+def _key(image: str, box) -> tuple:
+    return (image, *(round(v, 3) for v in box))
+
+
+def load_audit() -> dict:
+    """(image, rounded person box) -> audited near/far, for people on foot within 1.5 body heights."""
+    data = json.loads(AUDIT.read_text())
+    return {_key(p["image"], p["person"]): p["near"] for p in data["pairs"]}
+
+
+def near_people(people: list[tuple], lifts: list[tuple], limit: float, aspect: float, far: frozenset = frozenset()) -> list[int]:
+    """Indexes of labelled people on foot within `limit` body heights of a labelled forklift.
+
+    `far` holds indexes the depth audit marked as not at the forklift's distance from the camera."""
     out = []
     for i, p in enumerate(people):
-        if not lifts or any(_contains(f, p) >= OPERATOR_SHARE for f in lifts):
+        if i in far or not lifts or any(_contains(f, p) >= OPERATOR_SHARE for f in lifts):
             continue
         if min(ground_gap(p, f, aspect) for f in lifts) <= limit:
             out.append(i)
@@ -88,7 +109,7 @@ def scene_stats(dataset: Path) -> dict:
     }
 
 
-def wrong_reason(box: tuple, people: list[tuple], lifts: list[tuple], aspect: float) -> str:
+def wrong_reason(box: tuple, people: list[tuple], lifts: list[tuple], aspect: float, far: frozenset = frozenset()) -> str:
     """Why an alert matched no "near" labelled person."""
     o, i = max(((iou(box, p), i) for i, p in enumerate(people)), default=(0.0, None))
     if i is None or o < MATCH_IOU:
@@ -97,15 +118,34 @@ def wrong_reason(box: tuple, people: list[tuple], lifts: list[tuple], aspect: fl
         return "no labelled forklift in the image"
     if any(_contains(f, people[i]) >= OPERATOR_SHARE for f in lifts):
         return "labelled operator"
+    if i in far:
+        return "audited as farther from the camera than the forklift"
     return "labelled person farther than the limit"
 
 
-def replay_clips(cache: dict, labels: dict, window: int, hits: int, limit: float) -> list[dict]:
+def replay_clips(
+    cache: dict,
+    labels: dict,
+    window: int,
+    hits: int,
+    limit: float,
+    depth_check: bool = False,
+    audit: dict | None = None,
+) -> list[dict]:
+    """Replay every clip. Without `audit` the ground truth is purely 2D (the original measurement)."""
     out = []
     for clip in cache["clips"]:
         people, lifts, aspect = labels[clip["image"]]
+        far = frozenset(i for i, p in enumerate(people) if audit is not None and audit.get(_key(clip["image"], p)) is False)
         engine = RuleEngine(
-            RuleSettings(window=window, min_hits=hits, cooldown_s=60, min_confidence=MIN_CONF, near_miss_distance=limit)
+            RuleSettings(
+                window=window,
+                min_hits=hits,
+                cooldown_s=60,
+                min_confidence=MIN_CONF,
+                near_miss_distance=limit,
+                near_miss_depth_check=depth_check,
+            )
         )
         gt_near: set[int] = set()
         alerts = correct = dup = 0
@@ -115,7 +155,7 @@ def replay_clips(cache: dict, labels: dict, window: int, hits: int, limit: float
             t = tuple(fr["t"])
             moved_people = [move(p, t) for p in people]
             moved_lifts = [move(f, t) for f in lifts]
-            near = near_people(moved_people, moved_lifts, limit, aspect)
+            near = near_people(moved_people, moved_lifts, limit, aspect, far)
             gt_near.update(near)
             dets = [Detection(c, conf, tuple(b), tid) for c, conf, b, tid in fr["dets"]]
             new, _ = engine.update(n / FPS, dets, [], aspect=aspect)
@@ -133,7 +173,7 @@ def replay_clips(cache: dict, labels: dict, window: int, hits: int, limit: float
                         found.add(best)
                         correct += 1
                 else:
-                    reasons.append(wrong_reason(a.evidence.bbox, moved_people, moved_lifts, aspect))
+                    reasons.append(wrong_reason(a.evidence.bbox, moved_people, moved_lifts, aspect, far))
         out.append(
             {"alerts": alerts, "correct": correct, "dup": dup, "gt": len(gt_near), "found": len(found), "reasons": reasons}
         )
@@ -227,6 +267,35 @@ def main() -> None:
         return f"{v:+.0f}" if t["metric"].startswith("Wrong") else f"{v:+.3f}"
 
     reasons = Counter(r for c in default for r in c["reasons"])
+
+    # Depth check: audited ground truth, default persistence, depth check off vs on.
+    audit = load_audit()
+    win, hit = PERSISTENCE[-1][1], PERSISTENCE[-1][2]
+    depth_results, depth_rows, depth_clips = [], [], {}
+    for limit in DISTANCES:
+        for on in (False, True):
+            clips = replay_clips(cache, labels, win, hit, limit, depth_check=on, audit=audit)
+            depth_clips[(limit, on)] = clips
+            r = summarise(clips)
+            depth_results.append({"distance": limit, "depth_check": on, **r})
+            depth_rows.append(
+                [
+                    f"{limit:g}",
+                    "on" if on else "off",
+                    r["gt_near_people"],
+                    r["alerts"],
+                    r["correct"],
+                    r["wrong"],
+                    fmt_ci(r["precision"], r["precision_ci95"]),
+                    fmt_ci(r["recall"], r["recall_ci95"]),
+                    f"{r['wrong_per_hour']:.0f} [{r['wrong_per_hour_ci95'][0]:.0f}, {r['wrong_per_hour_ci95'][1]:.0f}]",
+                ]
+            )
+    depth_tests = []
+    for metric, fn in (("Precision", precision), ("Recall", recall), ("Wrong alerts / hour", wrong_per_hour)):
+        d, lo, hi, pv = paired_bootstrap(depth_clips[(DEFAULT_DISTANCE, True)], depth_clips[(DEFAULT_DISTANCE, False)], fn)
+        depth_tests.append({"metric": metric, "difference": round(d, 3), "ci95": [round(lo, 3), round(hi, 3)], "p": pv})
+    depth_reasons = Counter(r for c in depth_clips[(DEFAULT_DISTANCE, True)] for r in c["reasons"])
     test_rows = [
         [t["metric"], f(t, t["difference"]), f"[{f(t, t['ci95'][0])}, {f(t, t['ci95'][1])}]", fmt_p(t["p"])] for t in tests
     ]
@@ -241,7 +310,8 @@ def main() -> None:
             f"{n} clips of {FRAMES / FPS:.0f} s at {FPS} frames/s ({n * FRAMES / FPS / 60:.0f} min), detector "
             f"{cache['weights']} + ByteTrack, confidence floor {MIN_CONF}. Ground truth is the same geometric rule "
             "applied to the labelled boxes, so this measures detection, tracking and persistence, not whether the "
-            "definition matches a safety officer's judgement. 95 % bootstrap intervals by clip.",
+            "definition matches a safety officer's judgement. The rule runs with the depth check off here (the "
+            "2D ground truth cannot see depth). 95 % bootstrap intervals by clip.",
             md_table(
                 [
                     "Distance (body heights)",
@@ -261,6 +331,35 @@ def main() -> None:
             md_table(["Metric", "Difference", "95% CI", "p"], test_rows),
             f"## Why the default rule's wrong alerts at {DEFAULT_DISTANCE:g} body heights were wrong",
             md_table(["Reason", "Alerts"], [[k, v] for k, v in reasons.most_common()]),
+            "## Depth check (audited ground truth)",
+            f"Ground truth here adds a by-eye depth audit of the {len(audit)} labelled people on foot within 1.5 body "
+            f"heights of a forklift ({sum(audit.values())} judged at the forklift's distance from the camera). One "
+            "annotator, who also wrote the check, so this is a sanity check rather than an independent test. "
+            "Persistence is the default 6 of 10 frames.",
+            md_table(
+                [
+                    "Distance (body heights)",
+                    "Depth check",
+                    "Near people (GT)",
+                    "Alerts",
+                    "Correct",
+                    "Wrong",
+                    "Precision [95% CI]",
+                    "Recall [95% CI]",
+                    "Wrong / hour [95% CI]",
+                ],
+                depth_rows,
+            ),
+            f"### Paired test at {DEFAULT_DISTANCE:g} body heights: depth check on minus off",
+            md_table(
+                ["Metric", "Difference", "95% CI", "p"],
+                [
+                    [t["metric"], f(t, t["difference"]), f"[{f(t, t['ci95'][0])}, {f(t, t['ci95'][1])}]", fmt_p(t["p"])]
+                    for t in depth_tests
+                ],
+            ),
+            "### Why wrong alerts were wrong with the depth check on",
+            md_table(["Reason", "Alerts"], [[k, v] for k, v in depth_reasons.most_common()]),
         ]
     )
     path = write(
@@ -272,6 +371,13 @@ def main() -> None:
             "results": results,
             "paired_tests": tests,
             "wrong_reasons": dict(reasons),
+            "depth_check": {
+                "audited_people": len(audit),
+                "audited_near": sum(audit.values()),
+                "results": depth_results,
+                "paired_tests": depth_tests,
+                "wrong_reasons": dict(depth_reasons),
+            },
         },
         table,
     )

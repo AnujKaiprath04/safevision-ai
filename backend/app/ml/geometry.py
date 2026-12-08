@@ -104,3 +104,40 @@ def ground_gap(person: Sequence[float], vehicle: Sequence[float], aspect: float 
     if height <= 0:
         return float("inf")
     return (dx * dx + dy * dy) ** 0.5 / height
+
+
+# A person (~1.75 m) next to a counterbalance forklift (~2.1 m overall) is about 0.8 of its height in
+# the image. Allow a factor of two either way (crouching, raised mast, partly visible truck).
+SAME_DEPTH_SCALE = (0.4, 2.5)
+# Feet within one forklift height (in the image) of the forklift's ground line.
+SAME_DEPTH_GROUND = 1.0
+
+
+def depth_cues(person: Sequence[float], vehicle: Sequence[float]) -> tuple[float, float]:
+    """(height ratio, ground offset) between a person and a vehicle box.
+
+    height ratio = person box height / vehicle box height. ground offset = how far the person's
+    feet are above (+) or below (-) the vehicle's bottom edge, in vehicle heights. On a flat floor
+    seen from above, things at the same distance from the camera stand on about the same image row
+    and keep their real size ratio; a worker far behind a forklift is small and stands higher up.
+    """
+    ph = person[3] - person[1]
+    vh = vehicle[3] - vehicle[1]
+    if ph <= 0 or vh <= 0:
+        return 0.0, float("inf")
+    return ph / vh, (vehicle[3] - person[3]) / vh
+
+
+def same_depth(
+    person: Sequence[float],
+    vehicle: Sequence[float],
+    scale: tuple[float, float] = SAME_DEPTH_SCALE,
+    ground: float = SAME_DEPTH_GROUND,
+) -> bool:
+    """True when a person and a vehicle are plausibly at a similar distance from the camera.
+
+    A monocular check, not a measurement: it rejects the common 2D false alarm of a worker far
+    behind (or far in front of) a forklift who only overlaps it in the image.
+    """
+    ratio, offset = depth_cues(person, vehicle)
+    return scale[0] <= ratio <= scale[1] and abs(offset) <= ground

@@ -277,5 +277,188 @@
   "wrong_reasons": {
     "labelled operator": 5,
     "no labelled forklift in the image": 3
+  },
+  "depth_check": {
+    "audited_people": 50,
+    "audited_near": 24,
+    "results": [
+      {
+        "distance": 0.5,
+        "depth_check": false,
+        "alerts": 22,
+        "correct": 10,
+        "duplicates": 0,
+        "wrong": 12,
+        "gt_near_people": 15,
+        "precision": 0.455,
+        "recall": 0.667,
+        "precision_ci95": [
+          0.267,
+          0.75
+        ],
+        "recall_ci95": [
+          0.429,
+          0.9
+        ],
+        "wrong_per_hour": 36.0,
+        "wrong_per_hour_ci95": [
+          9.0,
+          69.0
+        ]
+      },
+      {
+        "distance": 0.5,
+        "depth_check": true,
+        "alerts": 20,
+        "correct": 10,
+        "duplicates": 0,
+        "wrong": 10,
+        "gt_near_people": 15,
+        "precision": 0.5,
+        "recall": 0.667,
+        "precision_ci95": [
+          0.29,
+          0.8
+        ],
+        "recall_ci95": [
+          0.429,
+          0.9
+        ],
+        "wrong_per_hour": 30.0,
+        "wrong_per_hour_ci95": [
+          6.0,
+          57.0
+        ]
+      },
+      {
+        "distance": 1.0,
+        "depth_check": false,
+        "alerts": 29,
+        "correct": 13,
+        "duplicates": 0,
+        "wrong": 16,
+        "gt_near_people": 20,
+        "precision": 0.448,
+        "recall": 0.65,
+        "precision_ci95": [
+          0.28,
+          0.667
+        ],
+        "recall_ci95": [
+          0.444,
+          0.864
+        ],
+        "wrong_per_hour": 48.0,
+        "wrong_per_hour_ci95": [
+          18.0,
+          84.0
+        ]
+      },
+      {
+        "distance": 1.0,
+        "depth_check": true,
+        "alerts": 25,
+        "correct": 13,
+        "duplicates": 0,
+        "wrong": 12,
+        "gt_near_people": 20,
+        "precision": 0.52,
+        "recall": 0.65,
+        "precision_ci95": [
+          0.364,
+          0.737
+        ],
+        "recall_ci95": [
+          0.444,
+          0.864
+        ],
+        "wrong_per_hour": 36.0,
+        "wrong_per_hour_ci95": [
+          12.0,
+          63.0
+        ]
+      },
+      {
+        "distance": 1.5,
+        "depth_check": false,
+        "alerts": 43,
+        "correct": 15,
+        "duplicates": 0,
+        "wrong": 28,
+        "gt_near_people": 24,
+        "precision": 0.349,
+        "recall": 0.625,
+        "precision_ci95": [
+          0.231,
+          0.488
+        ],
+        "recall_ci95": [
+          0.47,
+          0.826
+        ],
+        "wrong_per_hour": 84.0,
+        "wrong_per_hour_ci95": [
+          42.0,
+          132.0
+        ]
+      },
+      {
+        "distance": 1.5,
+        "depth_check": true,
+        "alerts": 30,
+        "correct": 14,
+        "duplicates": 0,
+        "wrong": 16,
+        "gt_near_people": 24,
+        "precision": 0.467,
+        "recall": 0.583,
+        "precision_ci95": [
+          0.317,
+          0.667
+        ],
+        "recall_ci95": [
+          0.37,
+          0.826
+        ],
+        "wrong_per_hour": 48.0,
+        "wrong_per_hour_ci95": [
+          21.0,
+          84.0
+        ]
+      }
+    ],
+    "paired_tests": [
+      {
+        "metric": "Precision",
+        "difference": 0.072,
+        "ci95": [
+          -0.02,
+          0.185
+        ],
+        "p": 0.189
+      },
+      {
+        "metric": "Recall",
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "p": 1.0
+      },
+      {
+        "metric": "Wrong alerts / hour",
+        "difference": -12.0,
+        "ci95": [
+          -30.0,
+          3.0
+        ],
+        "p": 0.189
+      }
+    ],
+    "wrong_reasons": {
+      "labelled operator": 5,
+      "audited as farther from the camera than the forklift": 7
+    }
   }
 }

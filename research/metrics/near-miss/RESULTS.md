@@ -2,7 +2,7 @@
 
 Validation set: 46 images show both a person and a forklift; they hold 43 labelled operators (skipped by design) and 69 people on foot, of whom 22 / 35 / 50 are within 0.5 / 1.0 / 1.5 body heights of a forklift.
 
-200 clips of 6 s at 5 frames/s (20 min), detector ppe-yolov8n.pt + ByteTrack, confidence floor 0.45. Ground truth is the same geometric rule applied to the labelled boxes, so this measures detection, tracking and persistence, not whether the definition matches a safety officer's judgement. 95 % bootstrap intervals by clip.
+200 clips of 6 s at 5 frames/s (20 min), detector ppe-yolov8n.pt + ByteTrack, confidence floor 0.45. Ground truth is the same geometric rule applied to the labelled boxes, so this measures detection, tracking and persistence, not whether the definition matches a safety officer's judgement. The rule runs with the depth check off here (the 2D ground truth cannot see depth). 95 % bootstrap intervals by clip.
 
 | Distance (body heights) | Persistence | Near people (GT) | Alerts | Correct | Duplicates | Wrong | Precision [95% CI] | Recall [95% CI] | Wrong / hour [95% CI] |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,3 +30,31 @@ Validation set: 46 images show both a person and a forklift; they hold 43 labell
 | --- | --- |
 | labelled operator | 5 |
 | no labelled forklift in the image | 3 |
+
+## Depth check (audited ground truth)
+
+Ground truth here adds a by-eye depth audit of the 50 labelled people on foot within 1.5 body heights of a forklift (24 judged at the forklift's distance from the camera). One annotator, who also wrote the check, so this is a sanity check rather than an independent test. Persistence is the default 6 of 10 frames.
+
+| Distance (body heights) | Depth check | Near people (GT) | Alerts | Correct | Wrong | Precision [95% CI] | Recall [95% CI] | Wrong / hour [95% CI] |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.5 | off | 15 | 22 | 10 | 12 | 0.455 [0.27, 0.75] | 0.667 [0.43, 0.90] | 36 [9, 69] |
+| 0.5 | on | 15 | 20 | 10 | 10 | 0.500 [0.29, 0.80] | 0.667 [0.43, 0.90] | 30 [6, 57] |
+| 1 | off | 20 | 29 | 13 | 16 | 0.448 [0.28, 0.67] | 0.650 [0.44, 0.86] | 48 [18, 84] |
+| 1 | on | 20 | 25 | 13 | 12 | 0.520 [0.36, 0.74] | 0.650 [0.44, 0.86] | 36 [12, 63] |
+| 1.5 | off | 24 | 43 | 15 | 28 | 0.349 [0.23, 0.49] | 0.625 [0.47, 0.83] | 84 [42, 132] |
+| 1.5 | on | 24 | 30 | 14 | 16 | 0.467 [0.32, 0.67] | 0.583 [0.37, 0.83] | 48 [21, 84] |
+
+### Paired test at 1 body heights: depth check on minus off
+
+| Metric | Difference | 95% CI | p |
+| --- | --- | --- | --- |
+| Precision | +0.072 | [-0.020, +0.185] | 0.189 |
+| Recall | +0.000 | [+0.000, +0.000] | 1.000 |
+| Wrong alerts / hour | -12 | [-30, +3] | 0.189 |
+
+### Why wrong alerts were wrong with the depth check on
+
+| Reason | Alerts |
+| --- | --- |
+| audited as farther from the camera than the forklift | 7 |
+| labelled operator | 5 |

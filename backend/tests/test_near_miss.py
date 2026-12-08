@@ -88,3 +88,26 @@ def test_near_miss_cooldown_and_nearest_forklift():
 def test_labels_and_hazard():
     assert VIOLATION_LABELS["near_miss"] == "Near miss with forklift"
     assert HAZARD["near_miss"] > HAZARD["no_helmet"]
+
+
+def test_depth_cues_and_same_depth():
+    from app.ml.geometry import depth_cues, same_depth
+
+    ratio, offset = depth_cues((0.4, 0.5, 0.45, 0.9), FORKLIFT)
+    assert ratio == pytest.approx(0.8) and offset == pytest.approx(0.0)
+    assert same_depth((0.4, 0.5, 0.45, 0.9), FORKLIFT)
+    # small and standing high in the frame = far behind the forklift
+    assert not same_depth((0.55, 0.35, 0.57, 0.45), FORKLIFT)
+    assert depth_cues((0, 0, 1, 0), FORKLIFT) == (0.0, float("inf"))
+
+
+def test_person_far_behind_forklift_is_suppressed_by_depth_check():
+    behind = [[walker(0.55, height=0.1, bottom=0.45), forklift()]] * 5
+    assert feed(RuleEngine(RuleSettings(window=5, min_hits=3)), behind) == []
+    off = RuleEngine(RuleSettings(window=5, min_hits=3, near_miss_depth_check=False))
+    assert len(feed(off, behind)) == 1
+
+
+def test_trace_mentions_depth_cue():
+    alerts = feed(RuleEngine(RuleSettings(window=5, min_hits=3)), [[walker(0.35), forklift()]] * 5)
+    assert any("Similar distance from the camera" in line for line in alerts[0].trace)

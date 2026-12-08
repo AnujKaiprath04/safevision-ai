@@ -58,6 +58,7 @@ function pick(s: Draft): Draft {
     rule_min_hits: s.rule_min_hits,
     alert_cooldown_seconds: s.alert_cooldown_seconds,
     near_miss_distance: s.near_miss_distance,
+    near_miss_depth_check: s.near_miss_depth_check,
     enable_heatmaps: s.enable_heatmaps,
     active_model: s.active_model,
     risk_weights: { ...s.risk_weights },
@@ -375,6 +376,23 @@ function DetectionForm({ s, isAdmin }: { s: RuntimeSettings; isAdmin: boolean })
               defaultValue={defaults.near_miss_distance}
               error={errors.near_miss_distance}
             />
+            <div className="space-y-2">
+              <span className="text-sm font-medium">Near-miss depth check</span>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={draft.near_miss_depth_check}
+                  disabled={readOnly}
+                  onChange={(e) => set("near_miss_depth_check", e.target.checked)}
+                />
+                Ignore people who only overlap a forklift in the picture
+              </label>
+              <p className="text-xs text-muted-foreground">
+                Needs the person and forklift to look about the same distance from the camera. Default{" "}
+                {defaults.near_miss_depth_check ? "on" : "off"}.
+              </p>
+            </div>
             <div className="space-y-2">
               <span className="text-sm font-medium">Heatmaps</span>
               <label className="flex items-center gap-2 text-sm">
