@@ -75,6 +75,9 @@ class Settings(BaseSettings):
     # Near miss: a person's feet within this many body heights of a forklift (0 turns the rule off).
     # Body height is the person's box height, so the distance scales with how far the person is from the camera.
     near_miss_distance: float = Field(1.0, ge=0, le=5)
+    # Near miss: also require the person and forklift to look about the same distance from the camera
+    # (similar size, feet near the forklift's ground line), so workers far behind a forklift don't alert.
+    near_miss_depth_check: bool = True
     # Pose model used to confirm falls; empty string = box-shape check only.
     fall_pose_model: str = "yolo26n-pose.pt"
     # EigenCAM heatmap for each new incident (runs in a background thread).

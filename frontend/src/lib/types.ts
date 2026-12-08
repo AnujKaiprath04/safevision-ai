@@ -415,6 +415,7 @@ export interface RuntimeSettingsValues {
   rule_min_hits: number;
   alert_cooldown_seconds: number;
   near_miss_distance: number;
+  near_miss_depth_check: boolean;
   enable_heatmaps: boolean;
   active_model: string;
   risk_weights: Record<RiskWeightKey, number>;

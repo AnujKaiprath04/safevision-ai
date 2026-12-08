@@ -11,6 +11,10 @@ Four rules:
 * near_miss        a person on foot is within `near_miss_distance` body heights of a
                    forklift (feet to forklift box). People whose box lies mostly inside
                    the forklift box are taken to be the operator and are skipped.
+                   Depth check (single camera, no 3D): the pair must look about the
+                   same distance from the camera, i.e. person height 0.4-2.5x the
+                   forklift's and feet within one forklift height of its ground line.
+                   This drops workers who only overlap a forklift in the image.
 
 Two filters stop alert spam:
 
@@ -30,7 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.ml.detector import Detection
-from app.ml.geometry import foot_point, ground_gap, point_in_polygon
+from app.ml.geometry import depth_cues, foot_point, ground_gap, point_in_polygon, same_depth
 
 VIOLATION_ITEM = {
     "no_helmet": "helmet",
@@ -60,6 +64,7 @@ class RuleSettings:
     same_subject_iou: float = 0.2  # a new track id overlapping an alerted box this much is the same subject
     near_miss_distance: float = 1.0  # body heights from feet to forklift box; 0 turns the rule off
     near_miss_operator_share: float = 0.6  # a person box this much inside a forklift box is its operator
+    near_miss_depth_check: bool = True  # skip pairs at clearly different distances from the camera
 
 
 @dataclass
@@ -292,7 +297,10 @@ class RuleEngine:
                 continue
             if any(_contains(v.bbox, p.bbox) >= self.s.near_miss_operator_share for v in vehicles):
                 continue  # riding or driving the forklift
-            gap, v = min(((ground_gap(p.bbox, v.bbox, aspect), v) for v in vehicles), key=lambda x: x[0])
+            nearby = [v for v in vehicles if not self.s.near_miss_depth_check or same_depth(p.bbox, v.bbox)]
+            if not nearby:
+                continue  # every forklift is clearly nearer to or farther from the camera
+            gap, v = min(((ground_gap(p.bbox, v.bbox, aspect), v) for v in nearby), key=lambda x: x[0])
             if gap > limit:
                 continue
             track = p.track_id if p.track_id is not None else f"box:{round(p.bbox[0], 1)}"
@@ -302,6 +310,12 @@ class RuleEngine:
                 f"is inside the {v.class_name} box",
                 f"Feet at {_fmt_pt(foot_point(p.bbox))} are {gap:.2f} body heights from the {v.class_name} (limit {limit:.2f})",
             ]
+            if self.s.near_miss_depth_check:
+                ratio, offset = depth_cues(p.bbox, v.bbox)
+                trace.append(
+                    f"Similar distance from the camera: person is {ratio:.2f}x the {v.class_name}'s height "
+                    f"and stands {abs(offset):.2f} {v.class_name} heights from its ground line"
+                )
             zone = next((zones[z] for z in p.zone_ids if z in zones), None)
             out.append(_Candidate(("near_miss", track), "near_miss", "near_miss", zone, p, p, trace))
         return out

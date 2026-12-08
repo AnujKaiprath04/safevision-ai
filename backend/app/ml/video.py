@@ -249,6 +249,7 @@ def run_job(db: Any, job_id: str) -> str:
                 cooldown_s=rt["alert_cooldown_seconds"],
                 min_confidence=rt["alert_min_confidence"],
                 near_miss_distance=rt["near_miss_distance"],
+                near_miss_depth_check=rt["near_miss_depth_check"],
             ),
             risk_weights=rt["risk_weights"],
         )

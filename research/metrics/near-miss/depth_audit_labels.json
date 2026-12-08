@@ -1,0 +1,855 @@
+{
+ "note": "Author-labelled audit (2026-12-08) of every labelled person on foot within 1.5 body heights of a labelled forklift in the Construction-PPE validation set. 'near' = the person and the forklift look about the same distance from the camera, judged by eye from the image. One annotator (the author of the depth check), so this is not an independent test.",
+ "pairs": [
+  {
+   "image": "source-223442b1ecf2d156710f2b828bb05db2.jpg",
+   "person": [
+    0.49603,
+    0.44751,
+    0.51178,
+    0.51875
+   ],
+   "forklift": [
+    0.46422,
+    0.42192,
+    0.50221,
+    0.49645
+   ],
+   "gap_body_heights": 0.315,
+   "near": true
+  },
+  {
+   "image": "source-223442b1ecf2d156710f2b828bb05db2.jpg",
+   "person": [
+    0.56971,
+    0.45787,
+    0.58944,
+    0.55876
+   ],
+   "forklift": [
+    0.46422,
+    0.42192,
+    0.50221,
+    0.49645
+   ],
+   "gap_body_heights": 1.309,
+   "near": false
+  },
+  {
+   "image": "source-223442b1ecf2d156710f2b828bb05db2.jpg",
+   "person": [
+    0.56052,
+    0.39034,
+    0.57036,
+    0.43291
+   ],
+   "forklift": [
+    0.50336,
+    0.38295,
+    0.52808,
+    0.42886
+   ],
+   "gap_body_heights": 1.325,
+   "near": true
+  },
+  {
+   "image": "source-223442b1ecf2d156710f2b828bb05db2.jpg",
+   "person": [
+    0.53351,
+    0.37437,
+    0.53877,
+    0.39515
+   ],
+   "forklift": [
+    0.50336,
+    0.38295,
+    0.52808,
+    0.42886
+   ],
+   "gap_body_heights": 0.584,
+   "near": true
+  },
+  {
+   "image": "source-223442b1ecf2d156710f2b828bb05db2.jpg",
+   "person": [
+    0.551,
+    0.385,
+    0.561,
+    0.418
+   ],
+   "forklift": [
+    0.50336,
+    0.38295,
+    0.52808,
+    0.42886
+   ],
+   "gap_body_heights": 1.274,
+   "near": true
+  },
+  {
+   "image": "source-23d79ca5bf1c6544231641a70af3f37d.jpg",
+   "person": [
+    0.41813,
+    0.34619,
+    0.56526,
+    0.85692
+   ],
+   "forklift": [
+    0.46676,
+    0.23594,
+    0.51277,
+    0.32264
+   ],
+   "gap_body_heights": 1.046,
+   "near": false
+  },
+  {
+   "image": "source-3dec6deaf0d256258b125015a036bb67.jpg",
+   "person": [
+    0.03987,
+    0.28112,
+    0.06221,
+    0.37908
+   ],
+   "forklift": [
+    0.12543,
+    0.44212,
+    0.27329,
+    0.63209
+   ],
+   "gap_body_heights": 1.312,
+   "near": false
+  },
+  {
+   "image": "source-3dec6deaf0d256258b125015a036bb67.jpg",
+   "person": [
+    0.168,
+    0.30201,
+    0.19428,
+    0.40991
+   ],
+   "forklift": [
+    0.12543,
+    0.44212,
+    0.27329,
+    0.63209
+   ],
+   "gap_body_heights": 0.298,
+   "near": false
+  },
+  {
+   "image": "source-49167518cb619cd5c12a8f33872f9b7e.jpg",
+   "person": [
+    0.67098,
+    0.58439,
+    0.76752,
+    0.89219
+   ],
+   "forklift": [
+    0.593,
+    0.288,
+    0.759,
+    0.497
+   ],
+   "gap_body_heights": 1.284,
+   "near": false
+  },
+  {
+   "image": "source-49167518cb619cd5c12a8f33872f9b7e.jpg",
+   "person": [
+    0.56159,
+    0.51365,
+    0.62202,
+    0.74322
+   ],
+   "forklift": [
+    0.593,
+    0.288,
+    0.759,
+    0.497
+   ],
+   "gap_body_heights": 1.073,
+   "near": false
+  },
+  {
+   "image": "source-49167518cb619cd5c12a8f33872f9b7e.jpg",
+   "person": [
+    0.47562,
+    0.45693,
+    0.52094,
+    0.62415
+   ],
+   "forklift": [
+    0.593,
+    0.288,
+    0.759,
+    0.497
+   ],
+   "gap_body_heights": 1.143,
+   "near": true
+  },
+  {
+   "image": "source-56088ecf75821c1b93f4015a2bc0a071.jpg",
+   "person": [
+    0.46276,
+    0.26878,
+    0.51238,
+    0.45486
+   ],
+   "forklift": [
+    0.06851,
+    0.48362,
+    0.37755,
+    1.0
+   ],
+   "gap_body_heights": 0.9,
+   "near": false
+  },
+  {
+   "image": "source-565c1ab59a24c4d04e0909ae74c93f0d.jpg",
+   "person": [
+    0.85756,
+    0.24805,
+    0.88948,
+    0.35841
+   ],
+   "forklift": [
+    0.772,
+    0.14,
+    0.803,
+    0.239
+   ],
+   "gap_body_heights": 1.445,
+   "near": false
+  },
+  {
+   "image": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+   "person": [
+    0.33571,
+    0.26484,
+    0.35672,
+    0.344
+   ],
+   "forklift": [
+    0.25895,
+    0.36947,
+    0.3831,
+    0.58709
+   ],
+   "gap_body_heights": 0.322,
+   "near": false
+  },
+  {
+   "image": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+   "person": [
+    0.41811,
+    0.36725,
+    0.44177,
+    0.47313
+   ],
+   "forklift": [
+    0.25895,
+    0.36947,
+    0.3831,
+    0.58709
+   ],
+   "gap_body_heights": 0.666,
+   "near": true
+  },
+  {
+   "image": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+   "person": [
+    0.40121,
+    0.46681,
+    0.43669,
+    0.60638
+   ],
+   "forklift": [
+    0.25895,
+    0.36947,
+    0.3831,
+    0.58709
+   ],
+   "gap_body_heights": 0.411,
+   "near": true
+  },
+  {
+   "image": "source-8ab3d789269f96488e51d8550b563200.jpg",
+   "person": [
+    0.19323,
+    0.45493,
+    0.23525,
+    0.62705
+   ],
+   "forklift": [
+    0.01494,
+    0.24255,
+    0.21787,
+    0.48494
+   ],
+   "gap_body_heights": 0.826,
+   "near": true
+  },
+  {
+   "image": "source-8ab3d789269f96488e51d8550b563200.jpg",
+   "person": [
+    0.08581,
+    0.18409,
+    0.10682,
+    0.27413
+   ],
+   "forklift": [
+    0.01494,
+    0.24255,
+    0.21787,
+    0.48494
+   ],
+   "gap_body_heights": 0.0,
+   "near": false
+  },
+  {
+   "image": "source-aace0a9a1ad6cbfe9e492e99b2eb14e4.jpg",
+   "person": [
+    0.2891,
+    0.25891,
+    0.31341,
+    0.35587
+   ],
+   "forklift": [
+    0.29249,
+    0.33549,
+    0.43307,
+    0.52145
+   ],
+   "gap_body_heights": 0.0,
+   "near": false
+  },
+  {
+   "image": "source-aace0a9a1ad6cbfe9e492e99b2eb14e4.jpg",
+   "person": [
+    0.42007,
+    0.26189,
+    0.43981,
+    0.34997
+   ],
+   "forklift": [
+    0.29249,
+    0.33549,
+    0.43307,
+    0.52145
+   ],
+   "gap_body_heights": 0.0,
+   "near": false
+  },
+  {
+   "image": "source-aace0a9a1ad6cbfe9e492e99b2eb14e4.jpg",
+   "person": [
+    0.15964,
+    0.37567,
+    0.18854,
+    0.49638
+   ],
+   "forklift": [
+    0.1017,
+    0.54598,
+    0.34803,
+    0.90908
+   ],
+   "gap_body_heights": 0.411,
+   "near": false
+  },
+  {
+   "image": "source-aace0a9a1ad6cbfe9e492e99b2eb14e4.jpg",
+   "person": [
+    0.66628,
+    0.47006,
+    0.7116,
+    0.6403
+   ],
+   "forklift": [
+    0.45305,
+    0.59235,
+    0.65145,
+    0.95747
+   ],
+   "gap_body_heights": 0.332,
+   "near": true
+  },
+  {
+   "image": "source-aace0a9a1ad6cbfe9e492e99b2eb14e4.jpg",
+   "person": [
+    0.24,
+    0.133,
+    0.248,
+    0.167
+   ],
+   "forklift": [
+    0.2038,
+    0.20289,
+    0.27082,
+    0.31861
+   ],
+   "gap_body_heights": 1.056,
+   "near": true
+  },
+  {
+   "image": "source-af366d748c1fb9a8dbe8345ed8bd35c1.jpg",
+   "person": [
+    0.55225,
+    0.11622,
+    0.60499,
+    0.31837
+   ],
+   "forklift": [
+    0.742,
+    0.179,
+    1.0,
+    0.366
+   ],
+   "gap_body_heights": 1.212,
+   "near": false
+  },
+  {
+   "image": "source-af366d748c1fb9a8dbe8345ed8bd35c1.jpg",
+   "person": [
+    0.79897,
+    0.36425,
+    0.86017,
+    0.53417
+   ],
+   "forklift": [
+    0.742,
+    0.179,
+    1.0,
+    0.366
+   ],
+   "gap_body_heights": 0.99,
+   "near": false
+  },
+  {
+   "image": "source-af866a11bbf9d7013ede2dedda277e6f.jpg",
+   "person": [
+    0.37176,
+    0.29595,
+    0.42367,
+    0.54827
+   ],
+   "forklift": [
+    0.562,
+    0.174,
+    0.737,
+    0.401
+   ],
+   "gap_body_heights": 1.141,
+   "near": false
+  },
+  {
+   "image": "source-af866a11bbf9d7013ede2dedda277e6f.jpg",
+   "person": [
+    0.46659,
+    0.30636,
+    0.53292,
+    0.57064
+   ],
+   "forklift": [
+    0.562,
+    0.174,
+    0.737,
+    0.401
+   ],
+   "gap_body_heights": 0.733,
+   "near": true
+  },
+  {
+   "image": "source-af866a11bbf9d7013ede2dedda277e6f.jpg",
+   "person": [
+    0.62488,
+    0.41067,
+    0.72472,
+    0.77679
+   ],
+   "forklift": [
+    0.562,
+    0.174,
+    0.737,
+    0.401
+   ],
+   "gap_body_heights": 1.026,
+   "near": false
+  },
+  {
+   "image": "source-af866a11bbf9d7013ede2dedda277e6f.jpg",
+   "person": [
+    0.26004,
+    0.48646,
+    0.41042,
+    0.98812
+   ],
+   "forklift": [
+    0.562,
+    0.174,
+    0.737,
+    0.401
+   ],
+   "gap_body_heights": 1.354,
+   "near": false
+  },
+  {
+   "image": "source-c2db5b6bf60550cfcd7f562460c9e273.jpg",
+   "person": [
+    0.14269,
+    0.18945,
+    0.15321,
+    0.24387
+   ],
+   "forklift": [
+    0.14077,
+    0.24047,
+    0.23671,
+    0.35325
+   ],
+   "gap_body_heights": 0.0,
+   "near": true
+  },
+  {
+   "image": "source-c2db5b6bf60550cfcd7f562460c9e273.jpg",
+   "person": [
+    0.15383,
+    0.40943,
+    0.18601,
+    0.52515
+   ],
+   "forklift": [
+    0.23418,
+    0.41135,
+    0.39572,
+    0.60233
+   ],
+   "gap_body_heights": 0.836,
+   "near": true
+  },
+  {
+   "image": "source-c2db5b6bf60550cfcd7f562460c9e273.jpg",
+   "person": [
+    0.41316,
+    0.61688,
+    0.46768,
+    0.81476
+   ],
+   "forklift": [
+    0.23418,
+    0.41135,
+    0.39572,
+    0.60233
+   ],
+   "gap_body_heights": 1.126,
+   "near": false
+  },
+  {
+   "image": "source-c2db5b6bf60550cfcd7f562460c9e273.jpg",
+   "person": [
+    0.52334,
+    0.27169,
+    0.54307,
+    0.35775
+   ],
+   "forklift": [
+    0.38871,
+    0.10638,
+    0.49313,
+    0.52204
+   ],
+   "gap_body_heights": 0.701,
+   "near": false
+  },
+  {
+   "image": "source-ea0ae6faa6f33684ea285af1f6eae79c.jpg",
+   "person": [
+    0.47318,
+    0.44092,
+    0.53264,
+    0.62549
+   ],
+   "forklift": [
+    0.21918,
+    0.57608,
+    0.48396,
+    0.93566
+   ],
+   "gap_body_heights": 0.153,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-072.jpg",
+   "person": [
+    0.47498,
+    2e-05,
+    0.7838,
+    1.0
+   ],
+   "forklift": [
+    0.83978,
+    0.0,
+    1.0,
+    0.7429
+   ],
+   "gap_body_heights": 0.408,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-171.jpg",
+   "person": [
+    0.32755,
+    0.14156,
+    0.7427,
+    0.89748
+   ],
+   "forklift": [
+    0.14965,
+    2e-05,
+    0.98801,
+    0.55608
+   ],
+   "gap_body_heights": 0.452,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-172.jpg",
+   "person": [
+    0.55292,
+    0.02962,
+    0.79861,
+    1.0
+   ],
+   "forklift": [
+    2e-05,
+    0.01959,
+    0.5992,
+    0.85447
+   ],
+   "gap_body_heights": 0.191,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-174.jpg",
+   "person": [
+    0.51909,
+    0.23197,
+    0.96921,
+    0.86667
+   ],
+   "forklift": [
+    0.0,
+    0.01693,
+    0.83262,
+    0.5636
+   ],
+   "gap_body_heights": 0.477,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-199.jpg",
+   "person": [
+    0.20275,
+    0.0534,
+    0.9144,
+    0.97878
+   ],
+   "forklift": [
+    0.2204,
+    0.13893,
+    0.3856,
+    0.3669
+   ],
+   "gap_body_heights": 0.673,
+   "near": false
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-199.jpg",
+   "person": [
+    0.20573,
+    0.09989,
+    0.53212,
+    0.81859
+   ],
+   "forklift": [
+    0.2204,
+    0.13893,
+    0.3856,
+    0.3669
+   ],
+   "gap_body_heights": 0.628,
+   "near": false
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-246.jpg",
+   "person": [
+    0.32012,
+    0.13181,
+    0.83713,
+    0.9043
+   ],
+   "forklift": [
+    0.61135,
+    0.35781,
+    0.86029,
+    0.61733
+   ],
+   "gap_body_heights": 0.374,
+   "near": false
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-299.jpg",
+   "person": [
+    0.57482,
+    0.12607,
+    1.0,
+    0.97349
+   ],
+   "forklift": [
+    0.641,
+    0.123,
+    1.0,
+    0.477
+   ],
+   "gap_body_heights": 0.586,
+   "near": false
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-299.jpg",
+   "person": [
+    0.26155,
+    0.17315,
+    0.70087,
+    0.88933
+   ],
+   "forklift": [
+    0.641,
+    0.123,
+    1.0,
+    0.477
+   ],
+   "gap_body_heights": 0.594,
+   "near": false
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-348.jpg",
+   "person": [
+    0.21952,
+    0.12831,
+    0.43426,
+    0.98883
+   ],
+   "forklift": [
+    0.40868,
+    0.06759,
+    0.9282,
+    0.87679
+   ],
+   "gap_body_heights": 0.213,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-472.jpg",
+   "person": [
+    0.58171,
+    0.08537,
+    0.90559,
+    1.00001
+   ],
+   "forklift": [
+    0.026,
+    0.0,
+    0.611,
+    0.908
+   ],
+   "gap_body_heights": 0.24,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-546.jpg",
+   "person": [
+    0.50417,
+    0.21897,
+    0.88059,
+    0.89038
+   ],
+   "forklift": [
+    0.07629,
+    2e-05,
+    0.62145,
+    0.8356
+   ],
+   "gap_body_heights": 0.133,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-647.jpg",
+   "person": [
+    0.40295,
+    0.06404,
+    0.71227,
+    1.0
+   ],
+   "forklift": [
+    0.53442,
+    2e-05,
+    0.91286,
+    0.14719
+   ],
+   "gap_body_heights": 0.911,
+   "near": false
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-696.jpg",
+   "person": [
+    0.10319,
+    0.39798,
+    0.51307,
+    0.99748
+   ],
+   "forklift": [
+    0.19918,
+    2e-05,
+    0.9219,
+    0.77562
+   ],
+   "gap_body_heights": 0.37,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-698.jpg",
+   "person": [
+    0.14234,
+    0.01178,
+    0.36112,
+    0.99604
+   ],
+   "forklift": [
+    0.31193,
+    2e-05,
+    0.7935,
+    0.8941
+   ],
+   "gap_body_heights": 0.15,
+   "near": true
+  },
+  {
+   "image": "ultralytics-ppe-nov2026-698.jpg",
+   "person": [
+    0.68807,
+    0.04683,
+    0.85882,
+    0.95413
+   ],
+   "forklift": [
+    0.31193,
+    2e-05,
+    0.7935,
+    0.8941
+   ],
+   "gap_body_heights": 0.066,
+   "near": true
+  }
+ ]
+}
