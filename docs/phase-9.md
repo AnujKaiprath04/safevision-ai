@@ -60,7 +60,7 @@ How it works:
 
 - **What this shows.** The validator checks that every number is allowed, not which fact a number belongs to. Small counts often equal some other fact, so miscounts slip through about half the time.
 - **Why the page is still safe.** The handover page shows the structured counts and the open-incident table straight from the database, so a slipped number in the prose cannot hide an open incident.
-- **Future work.** A stricter design has the LLM cite a fact key for every number, for example `{open_at_end}`, and fills the value in from the database.
+- **Fix (after the test).** The LLM now writes every number as a placeholder that names its fact, for example `{open_at_end}`, `{pct:kpis.compliance}` or `{min:kpis.mtta_s}`, and the value is filled in from the database (`fill_placeholders` in `app/reports/narrative.py`). A placeholder that names no fact counts as a mismatch and triggers the retry. Digits typed outside placeholders still go through the membership check. In AI text, a number can therefore no longer be miscounted, slipped or swapped; the remaining risk is that the model names the wrong fact, and that choice is visible in the stored attempt record. This applies to reports and handovers. The template fallback writes its numbers straight from the facts. Measuring it with a real LLM needs `GROQ_API_KEY`.
 
 ## 3. Learning from false positives
 

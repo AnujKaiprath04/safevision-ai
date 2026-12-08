@@ -162,7 +162,7 @@ function HandoverDetail({ h }: { h: Handover }) {
             {v && (
               <Badge variant="outline" title={v.mismatches.join(", ") || undefined}>
                 {v.mismatches.length === 0 ? <ShieldCheck aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
-                {v.numbers_checked} numbers checked, {v.mismatches.length} mismatches
+                {v.numbers_checked} numbers checked, {v.mismatches.length} mismatches{v.numbers_bound ? `, ${v.numbers_bound} bound to facts` : ""}
               </Badge>
             )}
             {v && (

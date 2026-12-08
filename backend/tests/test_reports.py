@@ -213,3 +213,30 @@ async def test_failed_report_is_visible(client, monkeypatch):
     rid = (await client.post("/api/v1/reports", headers=h, json={"kind": "daily", "day": "2026-11-25"})).json()["id"]
     rep = (await client.get(f"/api/v1/reports/{rid}", headers=h)).json()
     assert rep["status"] == "failed" and "database went away" in rep["error"] and not rep["has_pdf"]
+
+
+# ---- numbers bound to named facts -----------------------------------------------------------------
+
+
+def test_placeholders_are_filled_from_the_facts():
+    from app.reports.narrative import fill_placeholders
+
+    facts = {"kpis": {"incidents": 1234, "compliance": 0.8612, "mtta_s": 150.0}, "violations": [{"incidents": 7}]}
+    text, bad, n = fill_placeholders(
+        "{kpis.incidents} incidents, compliance {pct:kpis.compliance}, acknowledged in {min:kpis.mtta_s}; "
+        "top violation {violations[0].incidents}; {kpis.nope} {violations[3].incidents}",
+        facts,
+    )
+    assert text.startswith("1,234 incidents, compliance 86.1%, acknowledged in 2.5 minutes; top violation 7;")
+    assert bad == ["{kpis.nope}", "{violations[3].incidents}"] and n == 4
+
+
+async def test_llm_placeholders_bind_numbers_and_unknown_ones_get_a_retry():
+    facts = {"open_at_end": 3, "closed_in_shift": 5}
+    bad = {"summary": "{open_count} incidents are open.", "highlights": [], "recommendations": []}
+    good = {"summary": "{open_at_end} open, {closed_in_shift} resolved.", "highlights": [], "recommendations": []}
+    llm = rag_fakes.ScriptedLLM(rag_fakes.text(json.dumps(bad)), rag_fakes.text(json.dumps(good)))
+    out, v = await write_narrative(llm, facts, "Shift")
+    assert out["summary"] == "3 open, 5 resolved."
+    assert v["source"] == "llm" and v["numbers_bound"] == 2 and v["attempts"][0]["mismatches"] == ["{open_count}"]
+    assert "placeholder" in llm.calls[0][0][0]["content"] and "{open_count}" in llm.calls[1][0][-1]["content"]

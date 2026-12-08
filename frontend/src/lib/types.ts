@@ -378,6 +378,8 @@ export interface ReportValidation {
   source: "llm" | "template";
   model: string | null;
   numbers_checked: number;
+  /** AI text only: numbers written as placeholders and filled in from the database. */
+  numbers_bound?: number;
   mismatches: string[];
   attempts: { numbers_checked?: number; mismatches?: string[]; error?: string }[];
 }

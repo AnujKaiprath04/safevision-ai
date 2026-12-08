@@ -24,7 +24,7 @@ from pymongo.errors import DuplicateKeyError
 from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.rag.llm import get_llm
-from app.reports.narrative import write_narrative
+from app.reports.narrative import PLACEHOLDERS, write_narrative
 from app.services.analytics_service import SEVERITIES
 
 log = get_logger(__name__)
@@ -32,12 +32,15 @@ log = get_logger(__name__)
 OPEN_ITEMS = 10  # open incidents listed by name; the counts cover all of them
 SEVERE = ("critical", "high")
 
-PROMPT = """You write the shift handover note for the safety lead taking over a site.
+PROMPT = (
+    """You write the shift handover note for the safety lead taking over a site.
 
 Use ONLY the numbers in the FACTS JSON below. Do not compute new numbers (no sums, differences or
-percentages of your own) and do not write any number that is not in the facts. Durations ending in
-_s are seconds and may be written in minutes or hours. Avoid numbered lists.
+percentages of your own). Avoid numbered lists.
 Say first what is still open and needs action, then what happened during the shift.
+"""
+    + PLACEHOLDERS
+    + """
 
 Return JSON only:
 {"summary": "2-3 sentences", "highlights": ["3-5 short points about the shift"],
@@ -45,6 +48,7 @@ Return JSON only:
 
 FACTS:
 """
+)
 
 
 # ---- shifts ----------------------------------------------------------------------------------
