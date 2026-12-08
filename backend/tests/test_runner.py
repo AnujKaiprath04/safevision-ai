@@ -165,6 +165,23 @@ def test_frame_source_loops_video_file(tmp_path):
     assert all(f is not None and f.shape == (48, 64, 3) for f in frames)
 
 
+def test_file_cameras_start_at_different_points(tmp_path):
+    path = tmp_path / "clip.mp4"
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 10, (64, 48))
+    for i in range(50):
+        writer.write(np.full((48, 64, 3), i * 5, np.uint8))
+    writer.release()
+    starts = set()
+    for cam_id in ("cam-a", "cam-b", "cam-c", "cam-d"):
+        src = FrameSource(cfg(id=cam_id, source=str(path), fps_target=10))
+        starts.add(int(src.cap.get(cv2.CAP_PROP_POS_FRAMES)))
+        again = FrameSource(cfg(id=cam_id, source=str(path), fps_target=10))
+        assert int(again.cap.get(cv2.CAP_PROP_POS_FRAMES)) == int(src.cap.get(cv2.CAP_PROP_POS_FRAMES))  # stable per camera
+        src.close()
+        again.close()
+    assert len(starts) > 1
+
+
 def test_frame_source_bad_file_raises():
     with pytest.raises(ConnectionError):
         FrameSource(cfg(source="/nope/missing.mp4"))

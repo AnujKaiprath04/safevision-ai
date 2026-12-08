@@ -10,6 +10,7 @@ the camera shows "Reconnecting" in the UI and recovers by itself.
 import contextlib
 import threading
 import time
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -103,12 +104,21 @@ class FrameSource:
         self.is_file = cfg.source_type == "file"
         native = self.cap.get(cv2.CAP_PROP_FPS) or 25
         self.skip = max(1, round(native / cfg.fps_target)) if self.is_file else 1
+        if self.is_file:
+            self._seek_start()
         self._latest: np.ndarray | None = None
         self._lock = threading.Lock()
         self._alive = True
         self._failed = False
         if not self.is_file:
             threading.Thread(target=self._grab_loop, daemon=True, name=f"grab-{cfg.id}").start()
+
+    def _seek_start(self) -> None:
+        """Start each file camera at its own point in the clip (fixed per camera id), so several
+        cameras playing the same demo video show different moments instead of identical tiles."""
+        total = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        if total > 1:
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, zlib.crc32(str(self.cfg.id).encode()) % total)
 
     def _grab_loop(self) -> None:
         while self._alive:

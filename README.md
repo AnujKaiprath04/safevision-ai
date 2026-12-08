@@ -68,6 +68,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as JWT_SE
 
 docker compose up --build -d
 docker compose exec api python -m app.scripts.seed               # 3 demo users + a demo camera
+docker compose exec api python -m app.scripts.seed --demo-cameras 4   # optional: 4 demo cameras to fill the camera grid (more CPU)
 docker compose exec api python -m app.scripts.seed_demo_week     # optional: a week of DEMO incidents for analytics
 docker compose exec worker python -m app.scripts.seed_demo_knowledge  # optional: the SAMPLE SOP for the Copilot
 ```
