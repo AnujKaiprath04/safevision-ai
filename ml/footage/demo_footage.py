@@ -68,7 +68,7 @@ def _get(url: str, dest: Path | None = None, timeout: int = 120, tries: int = 6)
                 raise
             wait = float(e.headers.get("Retry-After") or 0) or 5 * 2**attempt
             print(f"  {e.code}, waiting {wait:.0f} s", file=sys.stderr, flush=True)
-            time.sleep(min(wait, 120))
+            time.sleep(min(wait, 60))
     return None
 
 
@@ -114,9 +114,14 @@ def search(limit_per_query: int = 50) -> list[dict]:
     return list(seen.values())
 
 
+def clean(url: str) -> str:
+    """Commons adds utm_* tracking parameters to file URLs; drop them."""
+    return url.split("?", 1)[0]
+
+
 def transcode_url(url: str, height: int) -> str:
     """Commons' own downscaled WebM of a video file."""
-    head, name = url.rsplit("/", 1)
+    head, name = clean(url).rsplit("/", 1)
     head = head.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/", 1)
     return f"{head}/{name}/{name}.{height}p.vp9.webm"
 
@@ -124,14 +129,18 @@ def transcode_url(url: str, height: int) -> str:
 def download(c: dict, work: Path) -> Path | None:
     safe = re.sub(r"[^\w.-]+", "_", c["title"].removeprefix("File:"))[:120]
     dest = work / safe
-    urls = [c["url"]] if c["bytes"] < 80e6 else []
-    urls += [transcode_url(c["url"], 720), transcode_url(c["url"], 480)]
+    # The 480p rendition is small, quick to score and enough for a 720p-max demo; the original is the fallback.
+    urls = [transcode_url(c["url"], 480), transcode_url(c["url"], 720)]
+    if c["bytes"] < 150e6:
+        urls.append(clean(c["url"]))
     for u in urls:
         try:
             _get(u, dest, timeout=300)
             return dest
         except Exception as e:  # noqa: BLE001 - try the next rendition
             print(f"  {u}: {e}", file=sys.stderr)
+        finally:
+            time.sleep(3)  # upload.wikimedia.org rate-limits bursts from cloud runners
     return None
 
 
@@ -147,8 +156,8 @@ def duration(path: Path) -> float:
         return 0.0
 
 
-def score(path: Path, model, max_s: float = 600, window_s: int = 60) -> dict:
-    """Detections at 1 frame/s; the best 60 s window by people wearing or missing PPE."""
+def score(path: Path, model, max_s: float = 240, window_s: int = 60) -> dict:
+    """Detections at 1 frame/s over the first 4 min; the best 60 s window by people wearing or missing PPE."""
     import cv2
 
     cap = cv2.VideoCapture(str(path))
@@ -202,7 +211,13 @@ def cmd_search(args: argparse.Namespace) -> None:
     work.mkdir(parents=True, exist_ok=True)
     cands = search()
     print(f"{len(cands)} openly licensed video files found")
-    cands = [c for c in cands if c["bytes"] < 2e9][: args.max_files]
+
+    # Construction / forklift words in the title first; drop obvious off-topic matches.
+    def relevance(c: dict) -> int:
+        t = c["title"].lower()
+        return -sum(w in t for w in ("construction", "baustelle", "site", "forklift", "warehouse", "scaffold", "worker", "bouw"))
+
+    cands = sorted((c for c in cands if c["bytes"] < 2e9 and relevance(c) < 0), key=relevance)[: args.max_files]
     model = YOLO(args.weights)
     rows = []
     for c in cands:
