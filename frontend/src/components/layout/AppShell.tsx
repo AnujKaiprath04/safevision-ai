@@ -1,6 +1,6 @@
 import { Menu } from "lucide-react";
 import { useState } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -17,6 +17,7 @@ import { UserMenu } from "./UserMenu";
 /** Signed-in layout: collapsible sidebar, top bar (search, notifications, profile) and the page. */
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
   useAlertStream();
   return (
     <div className="flex min-h-svh">
@@ -31,14 +32,15 @@ export function AppShell() {
         <SheetContent>
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">Go to a page</SheetDescription>
-          <div className="flex h-14 items-center border-b border-sidebar-border px-4">
+          <div className="flex h-16 items-center px-4">
             <Logo />
           </div>
           <SidebarNav onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-6">
+        <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4 lg:px-5">
+          <div className="glass flex h-14 items-center gap-2 rounded-2xl border border-white/60 px-3 dark:border-white/10 sm:px-4">
           <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
             <Menu />
           </Button>
@@ -48,9 +50,10 @@ export function AppShell() {
             <ThemeToggle />
             <UserMenu />
           </div>
+          </div>
         </header>
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8">
-          <div className="mx-auto w-full max-w-7xl">
+          <div key={pathname} className="mx-auto w-full max-w-7xl animate-page-in">
             <Outlet />
           </div>
         </main>

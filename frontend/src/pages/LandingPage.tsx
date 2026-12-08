@@ -17,7 +17,7 @@ const RESULTS = [
 ];
 
 const FEATURES = [
-  { icon: HardHat, title: "PPE and zone rules", body: "Spots missing helmets, vests and masks inside the zones you draw, and confirms over several frames before alerting." },
+  { icon: HardHat, title: "PPE and zone rules", body: "Spots missing helmets, vests, goggles and gloves inside the zones you draw, and confirms over several frames before alerting." },
   { icon: Bell, title: "Live alerts with a reason", body: "Each alert comes with a snapshot, a risk score broken into its factors, and a heatmap of what the model looked at." },
   { icon: LineChart, title: "Compliance analytics", body: "Trends by zone, camera and shift, so you can see where things are slipping before an accident does it for you." },
   { icon: Bot, title: "Safety Copilot", body: "Ask about alerts and your SOPs in plain English. Every answer cites the alert or document it came from." },
@@ -25,21 +25,55 @@ const FEATURES = [
   { icon: Eye, title: "Audit trail", body: "Every sign-in and change is logged with who did it and when, and the log can't be edited." },
 ];
 
+/** Decorative preview of what an alert looks like. Clearly labelled as an example, not live data. */
+function ExampleAlert() {
+  return (
+    <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-sm lg:block">
+      <div className="bg-accent-gradient absolute -inset-6 -z-10 rounded-[2.5rem] opacity-25 blur-3xl" />
+      <div className="glass rotate-1 space-y-4 rounded-3xl border border-white/60 p-6 transition-transform duration-500 hover:rotate-0 dark:border-white/10">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Example alert</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-sev-high/40 bg-sev-high/12 px-2.5 py-0.5 text-xs font-medium">
+            <HardHat className="size-3 text-sev-high" /> High · 72
+          </span>
+        </div>
+        <div>
+          <p className="text-lg font-semibold">No helmet</p>
+          <p className="text-sm text-muted-foreground">Scaffold zone · camera 2</p>
+        </div>
+        <div className="space-y-2 rounded-2xl bg-white/50 p-4 text-sm dark:bg-white/5">
+          <p className="font-medium">Why it fired</p>
+          <p className="text-muted-foreground">Helmet missing in 8 of the last 10 frames, inside a PPE-required zone.</p>
+          <div className="h-2 overflow-hidden rounded-full bg-muted">
+            <div className="bg-accent-gradient h-full w-[72%] rounded-full" />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <span className="bg-accent-gradient flex-1 rounded-xl py-2 text-center text-sm font-medium text-primary-foreground">Acknowledge</span>
+          <span className="flex-1 rounded-xl border border-white/70 bg-white/55 py-2 text-center text-sm font-medium dark:border-white/10 dark:bg-white/5">
+            False alarm
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LandingPage() {
   const status = useAuthStore((s) => s.status);
   const signedIn = status === "authenticated";
   const cta = signedIn ? { to: "/dashboard", label: "Open dashboard" } : { to: "/login", label: "Sign in" };
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
+    <div className="min-h-svh text-foreground">
       <a
         href="#content"
         className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>
-      <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+        <div className="glass mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-white/60 px-4 dark:border-white/10">
           <Logo />
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -51,13 +85,14 @@ export function LandingPage() {
       </header>
 
       <main id="content">
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="max-w-3xl space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
+          <div className="animate-page-in space-y-6">
+            <p className="glass inline-flex items-center gap-2 rounded-full border border-white/60 px-3 py-1 text-xs text-muted-foreground dark:border-white/10">
               <ShieldCheck className="size-3.5" aria-hidden="true" /> Final-year project · computer vision for site safety
             </p>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              See PPE problems as they happen, and understand why they were flagged.
+            <h1 className="text-4xl font-bold tracking-tight sm:text-6xl sm:leading-[1.05]">
+              See PPE problems <span className="text-accent-gradient">as they happen</span>, and understand why they were
+              flagged.
             </h1>
             <p className="text-lg text-muted-foreground">
               SafeVision watches your existing cameras for missing protective equipment in the zones that need it, sends an alert
@@ -74,17 +109,18 @@ export function LandingPage() {
               </Button>
             </div>
           </div>
+          <ExampleAlert />
         </section>
 
-        <section id="results" aria-labelledby="results-heading" className="border-y bg-muted/40">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <section id="results" aria-labelledby="results-heading" className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="glass rounded-3xl border border-white/60 p-8 dark:border-white/10 sm:p-10">
             <h2 id="results-heading" className="mb-6 text-sm font-medium tracking-wide text-muted-foreground uppercase">
               Measured results
             </h2>
             <ul className="grid gap-6 sm:grid-cols-3">
               {RESULTS.map((r) => (
                 <li key={r.label} className="space-y-1">
-                  <p className="text-4xl font-semibold tabular-nums">{r.value}</p>
+                  <p className="text-accent-gradient text-5xl font-bold tracking-tight tabular-nums">{r.value}</p>
                   <p className="font-medium">{r.label}</p>
                   <p className="text-sm text-muted-foreground">{r.note}</p>
                 </li>
@@ -103,8 +139,11 @@ export function LandingPage() {
           </h2>
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <li key={f.title} className="space-y-2 rounded-lg border p-5">
-                <span className="flex size-9 items-center justify-center rounded-md bg-accent text-accent-foreground">
+              <li
+                key={f.title}
+                className="glass group space-y-2 rounded-2xl border border-white/60 p-6 transition-transform duration-300 hover:-translate-y-1 dark:border-white/10"
+              >
+                <span className="bg-accent-gradient flex size-10 items-center justify-center rounded-xl text-primary-foreground shadow-md shadow-primary/25 transition-transform duration-300 group-hover:scale-110">
                   <f.icon className="size-5" aria-hidden="true" />
                 </span>
                 <h3 className="font-medium">{f.title}</h3>
@@ -115,7 +154,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t">
+      <footer className="mt-8 border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground sm:px-6">
           <span>SafeVision AI · B.Tech final-year project</span>
           <Link to={cta.to} className="underline-offset-4 hover:underline">

@@ -4,34 +4,43 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * SafeVision design tokens.
- * Neutral greys + ONE accent (blue). Red / amber / green are reserved for
+ * SafeVision design tokens ("glass" theme).
+ * Cool-tinted neutrals + ONE accent (blue, with a violet end for gradients).
+ * Surfaces are translucent and blurred over a soft aurora backdrop (see body::before). Red / amber / green are reserved for
  * severity only and always appear with an icon and text, never colour alone.
- * All text/background pairs meet WCAG 2.1 AA (4.5:1) in both themes.
+ * All text/background pairs meet WCAG 2.1 AA (4.5:1) in both themes, checked against the
+ * strongest point of the aurora backdrop (the translucent surfaces only make it lighter/darker).
  */
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.205 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.205 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.205 0 0);
-  --primary: oklch(0.488 0.217 264.4); /* accent blue, 6.1:1 on white */
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.955 0 0);
-  --muted-foreground: oklch(0.47 0 0); /* 5.3:1 on background */
-  --accent: oklch(0.945 0.02 264);
-  --accent-foreground: oklch(0.3 0.1 264);
+  --radius: 0.875rem;
+  --background: oklch(0.975 0.008 264);
+  --foreground: oklch(0.2 0.02 264);
+  --card: oklch(1 0 0 / 0.66); /* frosted glass */
+  --card-foreground: oklch(0.2 0.02 264);
+  --popover: oklch(1 0 0 / 0.86);
+  --popover-foreground: oklch(0.2 0.02 264);
+  --primary: oklch(0.5 0.22 264); /* accent blue, 6.4:1 with white */
+  --primary-2: oklch(0.48 0.23 292); /* violet gradient end, 7:1 with white, >=4.5:1 as text on the backdrop */
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.01 264 / 0.7);
+  --secondary-foreground: oklch(0.2 0.02 264);
+  --muted: oklch(0.94 0.012 264 / 0.7);
+  --muted-foreground: oklch(0.46 0.02 264); /* 6.2:1 on glass cards, 4.7:1 on the strongest backdrop tint */
+  --accent: oklch(0.93 0.04 268 / 0.75);
+  --accent-foreground: oklch(0.32 0.12 268);
   --destructive: oklch(0.53 0.21 27);
-  --border: oklch(0.905 0 0);
-  --input: oklch(0.885 0 0);
-  --ring: oklch(0.488 0.217 264.4);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.3 0 0);
-  --sidebar-border: oklch(0.92 0 0);
+  --border: oklch(0.45 0.05 264 / 0.14);
+  --input: oklch(0.45 0.05 264 / 0.2);
+  --ring: oklch(0.5 0.22 264);
+  --sidebar: oklch(1 0 0 / 0.55);
+  --sidebar-foreground: oklch(0.3 0.02 264);
+  --sidebar-border: oklch(1 0 0 / 0.7);
+  --glass-edge: oklch(1 0 0 / 0.75); /* bright top edge on glass panels */
+  --glass-shadow: 0 1px 2px oklch(0.3 0.05 264 / 0.06), 0 12px 32px -12px oklch(0.35 0.08 264 / 0.18);
+  --aurora-1: oklch(0.8 0.12 250 / 0.7);
+  --aurora-2: oklch(0.8 0.13 300 / 0.6);
+  --aurora-3: oklch(0.86 0.1 195 / 0.6);
+  --aurora-4: oklch(0.85 0.09 340 / 0.45);
   /* Severity scale (only for alerts / risk). */
   --sev-critical: oklch(0.5 0.2 27);
   --sev-high: oklch(0.56 0.19 41);
@@ -39,8 +48,8 @@
   --sev-low: oklch(0.52 0.13 150);
   --sev-ok: oklch(0.52 0.13 150);
   /* Charts (Phase 4): hairline grid, baseline, and a one-hue sequential ramp (light -> dark). */
-  --chart-grid: #e7e7e7;
-  --chart-axis: #c2c2c2;
+  --chart-grid: rgb(60 70 110 / 0.12);
+  --chart-axis: rgb(60 70 110 / 0.3);
   --seq-1: #cce3fd;
   --seq-2: #9dc8f7;
   --seq-3: #6aabf1;
@@ -51,35 +60,42 @@
 }
 
 .dark {
-  --background: oklch(0.17 0 0);
-  --foreground: oklch(0.96 0 0);
-  --card: oklch(0.21 0 0);
-  --card-foreground: oklch(0.96 0 0);
-  --popover: oklch(0.21 0 0);
-  --popover-foreground: oklch(0.96 0 0);
-  --primary: oklch(0.7 0.15 260);
-  --primary-foreground: oklch(0.17 0.02 264);
-  --secondary: oklch(0.26 0 0);
-  --secondary-foreground: oklch(0.96 0 0);
-  --muted: oklch(0.26 0 0);
-  --muted-foreground: oklch(0.72 0 0);
-  --accent: oklch(0.28 0.04 264);
-  --accent-foreground: oklch(0.92 0.03 264);
+  --background: oklch(0.15 0.03 268);
+  --foreground: oklch(0.96 0.005 264);
+  --card: oklch(0.26 0.035 268 / 0.5);
+  --card-foreground: oklch(0.96 0.005 264);
+  --popover: oklch(0.22 0.035 268 / 0.9);
+  --popover-foreground: oklch(0.96 0.005 264);
+  --primary: oklch(0.72 0.15 258);
+  --primary-2: oklch(0.72 0.16 300);
+  --primary-foreground: oklch(0.16 0.03 268);
+  --secondary: oklch(1 0 0 / 0.07);
+  --secondary-foreground: oklch(0.96 0.005 264);
+  --muted: oklch(1 0 0 / 0.06);
+  --muted-foreground: oklch(0.75 0.02 264);
+  --accent: oklch(0.72 0.15 258 / 0.16);
+  --accent-foreground: oklch(0.93 0.04 264);
   --destructive: oklch(0.68 0.19 25);
-  --border: oklch(0.3 0 0);
-  --input: oklch(0.34 0 0);
-  --ring: oklch(0.7 0.15 260);
-  --sidebar: oklch(0.2 0 0);
-  --sidebar-foreground: oklch(0.88 0 0);
-  --sidebar-border: oklch(0.28 0 0);
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.14);
+  --ring: oklch(0.72 0.15 258);
+  --sidebar: oklch(0.24 0.035 268 / 0.45);
+  --sidebar-foreground: oklch(0.88 0.01 264);
+  --sidebar-border: oklch(1 0 0 / 0.08);
+  --glass-edge: oklch(1 0 0 / 0.1);
+  --glass-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -16px oklch(0 0 0 / 0.6);
+  --aurora-1: oklch(0.45 0.17 260 / 0.55);
+  --aurora-2: oklch(0.42 0.19 300 / 0.45);
+  --aurora-3: oklch(0.5 0.1 200 / 0.25);
+  --aurora-4: oklch(0.4 0.14 340 / 0.2);
   --sev-critical: oklch(0.7 0.19 25);
   --sev-high: oklch(0.74 0.16 45);
   --sev-medium: oklch(0.82 0.14 85);
   --sev-low: oklch(0.75 0.14 150);
   --sev-ok: oklch(0.75 0.14 150);
   /* Dark ramp runs the other way: more incidents = brighter, i.e. more contrast with the surface. */
-  --chart-grid: #303030;
-  --chart-axis: #474747;
+  --chart-grid: rgb(255 255 255 / 0.08);
+  --chart-axis: rgb(255 255 255 / 0.2);
   --seq-1: #0e3d7e;
   --seq-2: #1757ac;
   --seq-3: #2370cd;
@@ -98,6 +114,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-2: var(--primary-2);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -129,6 +146,20 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    min-height: 100svh;
+  }
+  /* Aurora backdrop: soft colour fields behind every translucent surface. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(40rem 32rem at 8% -5%, var(--aurora-1), transparent 70%),
+      radial-gradient(36rem 30rem at 100% 0%, var(--aurora-2), transparent 70%),
+      radial-gradient(44rem 36rem at 85% 105%, var(--aurora-3), transparent 70%),
+      radial-gradient(30rem 26rem at 0% 100%, var(--aurora-4), transparent 70%);
   }
   /* Visible focus ring for keyboard users everywhere. */
   :focus-visible {
@@ -140,4 +171,32 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Frosted-glass panel: translucent fill, blur, a bright top edge and a soft long shadow. */
+@utility glass {
+  background-color: var(--card);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: inset 0 1px 0 0 var(--glass-edge), var(--glass-shadow);
+}
+
+/* The accent gradient (blue -> violet) used on primary actions and highlights. */
+@utility bg-accent-gradient {
+  background-image: linear-gradient(135deg, var(--primary), var(--primary-2));
+}
+@utility text-accent-gradient {
+  background-image: linear-gradient(120deg, var(--primary), var(--primary-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Gentle entrance for each page. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-page-in {
+  animation: page-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

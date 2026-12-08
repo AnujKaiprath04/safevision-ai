@@ -119,7 +119,7 @@ function Tour() {
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
         tabIndex={-1}
-        className="fixed w-80 max-w-[calc(100vw-24px)] space-y-3 rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg outline-none"
+        className="fixed w-80 max-w-[calc(100vw-24px)] space-y-3 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-2xl backdrop-blur-xl outline-none"
         style={cardStyle}
       >
         <p className="text-xs text-muted-foreground">
